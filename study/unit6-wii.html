@@ -34,9 +34,11 @@ button{font:inherit;color:inherit}
 .tile{position:relative;border:0;padding:0;border-radius:22px;background:linear-gradient(#fff,#f1f2f4);box-shadow:inset 0 0 0 3px #d4d6db,0 3px 0 #c9ccd2;overflow:hidden;transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s;aspect-ratio:16/10;max-height:100%;width:100%;align-self:center}
 .tile.empty{background:linear-gradient(#e2e4e8,#d9dbe0);box-shadow:inset 0 0 0 3px #cfd2d7}
 .tile:not(.empty):hover,.tile:not(.empty):focus-visible{transform:scale(1.07);box-shadow:inset 0 0 0 4px var(--blue),0 0 0 4px rgba(52,190,237,.35),0 10px 22px rgba(0,0,0,.15);outline:none;z-index:2}
-.tile svg{position:absolute;inset:0;width:100%;height:100%}
-.tile .lbl{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-weight:800;font-size:clamp(11px,1.35vw,18px);color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.35);padding:0 6px;line-height:1.15}
-.tile .num{position:absolute;left:8%;top:7%;font-weight:800;font-size:clamp(10px,1.1vw,14px);background:rgba(255,255,255,.88);color:var(--ink);border-radius:10px;padding:1px 9px}
+.tile .ico{position:absolute;left:50%;top:12%;height:52%;aspect-ratio:1;transform:translateX(-50%);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.tile:not(.empty):hover .ico,.tile:not(.empty):focus-visible .ico{transform:translateX(-50%) scale(1.12) rotate(-4deg)}
+.tile::before{content:"";position:absolute;inset:3px 3px auto;height:42%;border-radius:19px 19px 50% 50%/19px 19px 14px 14px;background:linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,0));pointer-events:none}
+.tile .lbl{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-weight:800;font-size:clamp(11px,1.35vw,18px);padding:0 6px;line-height:1.15}
+.tile .num{position:absolute;left:9%;top:8%;font-weight:700;font-size:clamp(10px,1vw,13px);color:#a3a6ad}
 /* bottom bar */
 #bar{position:relative;height:clamp(110px,17vh,150px);flex:none}
 #bar svg.base{position:absolute;inset:0;width:100%;height:100%}
@@ -51,10 +53,20 @@ button{font:inherit;color:inherit}
 #chan{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;background:#f4f5f7}
 #chan.on{display:flex;animation:zoomIn .38s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes zoomIn{from{transform:scale(.35);opacity:0;border-radius:40px}to{transform:none;opacity:1}}
-#banner{flex:none;position:relative;height:clamp(84px,13vh,120px);color:#fff;display:flex;align-items:center;padding:0 clamp(16px,5vw,64px);overflow:hidden}
-#banner h2{margin:0;font-size:clamp(22px,3.6vw,40px);line-height:1.05;text-shadow:0 3px 4px rgba(0,0,0,.25);position:relative}
-#banner small{display:block;font-size:clamp(13px,1.6vw,17px);opacity:.92;font-weight:500}
-#banner::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.09) 0 18px,transparent 18px 44px);animation:slide 6s linear infinite}
+#banner{flex:none;position:relative;height:clamp(84px,13vh,116px);display:flex;align-items:center;gap:clamp(12px,2vw,22px);padding:0 clamp(16px,5vw,64px);background:linear-gradient(#fff,#eef0f3);border-bottom:4px solid var(--blue)}
+#bi{display:flex;flex:none}#banner svg{width:clamp(44px,7vh,72px);height:clamp(44px,7vh,72px)}
+#banner h2{margin:0;font-size:clamp(22px,3.6vw,38px);line-height:1.05}
+#banner small{display:block;font-size:clamp(13px,1.6vw,17px);color:var(--soft);font-weight:500}
+#prev{position:fixed;inset:0;z-index:15;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,5vh,48px);background:repeating-linear-gradient(0deg,#eef0f3 0 2px,#e6e8ec 2px 4px);padding:20px}
+#prev.on{display:flex;animation:zoomIn .4s cubic-bezier(.2,.9,.3,1.15)}
+#pv{width:min(880px,92vw);aspect-ratio:16/8;border-radius:28px;background:linear-gradient(#fff,#f1f2f4);box-shadow:inset 0 0 0 4px #d4d6db,0 12px 30px rgba(0,0,0,.12);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:4%;padding:4% 6%;overflow:hidden;position:relative}
+#pv svg{width:100%;height:auto;animation:float 3.2s ease-in-out infinite}
+#pv h2{margin:0;font-size:clamp(26px,4.6vw,52px);line-height:1.05}
+#pv p{margin:10px 0 0;color:var(--soft);font-size:clamp(14px,1.8vw,20px)}
+#pv .tnum{font-weight:800;color:#a3a6ad;font-size:clamp(14px,1.6vw,18px)}
+@keyframes float{50%{transform:translateY(-8px) rotate(-2deg)}}
+#prev .btns{display:flex;gap:clamp(14px,5vw,80px)}
+@media(max-width:600px){#pv{grid-template-columns:minmax(0,1fr);aspect-ratio:auto;text-align:center}#pv svg{width:40%;margin:0 auto}}
 @keyframes slide{to{background-position:200px 0}}
 #body{flex:1;overflow:auto;padding:clamp(16px,3vw,36px) clamp(14px,5vw,64px) 30px}
 .wrap{max-width:1000px;margin:0 auto}
@@ -142,8 +154,9 @@ ul.clean{margin:6px 0;padding-left:20px}ul.clean li{margin:4px 0}
  </div>
 </div>
 
+<div id="prev"><div id="pv"></div><div class="btns"><button class="pill" id="pMenu">Wii Menu</button><button class="pill" id="pStart">Start</button></div></div>
 <div id="chan">
- <div id="banner"><h2 id="bt"></h2></div>
+ <div id="banner"><span id="bi"></span><h2 id="bt"></h2></div>
  <div id="body"><div class="wrap" id="content"></div></div>
  <div id="foot"><button class="pill" id="back">Wii Menu</button><button class="pill" id="next">Next channel</button></div>
 </div>
@@ -295,33 +308,32 @@ const dot=(q,p,col)=>`<circle cx="${X(q)}" cy="${Y(p)}" r="6" fill="${col}" stro
 /* ================= CHANNELS ================= */
 const CH_LIST=[
 {id:'eff',n:'6.1',name:'Efficiency',sub:'Socially efficient vs inefficient outcomes',c1:'#3ec4f0',c2:'#1f8fd0',art:'scale'},
-{id:'ext',n:'6.2',name:'Externalities',sub:'Spillovers, DWL, taxes and subsidies',c1:'#8fd14f',c2:'#3d9b35',art:'factory'},
+{id:'ext',n:'6.2',name:'Externalities',sub:'Spillovers, DWL, taxes and subsidies',c1:'#a6dd6b',c2:'#3d9b35',art:'factory'},
 {id:'pub',n:'6.3',name:'Public Goods',sub:'Nonexclusion, nonrival, free riders',c1:'#ffb547',c2:'#f07c1e',art:'light'},
 {id:'mono',n:'6.4',name:'Gov’t &amp; Monopoly',sub:'Antitrust, price ceilings, per-unit vs lump sum',c1:'#c48bf2',c2:'#7c4bc8',art:'crown'},
 {id:'ineq',n:'6.5',name:'Inequality',sub:'Lorenz curve, Gini, types of taxes',c1:'#ff8aa8',c2:'#e04a76',art:'banana'},
 {id:'build',n:'',name:'Graph Builder',sub:'Fill in every label on your 4 folder graphs (+2 bonus)',c1:'#34d1b2',c2:'#139a86',art:'build'},
 {id:'which',n:'',name:'Name That Graph',sub:'What type of graph is this?',c1:'#ff9f5a',c2:'#e2581e',art:'which'},
 {id:'tips',n:'',name:'Teacher’s Tricks',sub:'Every shortcut from the slides on one page',c1:'#5fd0f5',c2:'#2a7fd4',art:'note'},
-{id:'cards',n:'',name:'Name That Concept',sub:'Flashcards from the class review game',c1:'#ffd84a',c2:'#e0a800',art:'cards'},
+{id:'cards',n:'',name:'Name That Concept',sub:'Flashcards from the class review game',c1:'#ffd84a',c2:'#c78f00',art:'cards'},
 {id:'quiz',n:'',name:'Quiz Show',sub:'Old AP exam questions from your slides + more',c1:'#4b5bd8',c2:'#2a2f8f',art:'quiz'}
 ];
-const ART={
-scale:`<g transform="translate(160 70)"><rect x="-4" y="0" width="8" height="70" fill="#fff"/><rect x="-30" y="66" width="60" height="10" rx="5" fill="#fff"/><g style="transform-origin:0 6px;animation:sw 3s ease-in-out infinite"><rect x="-80" y="2" width="160" height="7" rx="3" fill="#fff"/><path d="M-80 9l-18 34h36z M80 9l-18 34h36z" fill="none" stroke="#fff" stroke-width="3"/><rect x="-102" y="42" width="44" height="8" rx="4" fill="#fff"/><rect x="58" y="42" width="44" height="8" rx="4" fill="#fff"/><text x="-80" y="36" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">MB</text><text x="80" y="36" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">MC</text></g></g>`,
-factory:`<g transform="translate(95 60)"><rect x="0" y="40" width="130" height="62" fill="#fff"/><path d="M0 40l30-18v18l30-18v18l30-18v18" fill="#fff"/><rect x="100" y="0" width="18" height="44" fill="#fff"/><g fill="rgba(255,255,255,.85)"><circle cx="110" cy="-6" r="10" style="animation:puff 2.4s linear infinite"/><circle cx="118" cy="-6" r="8" style="animation:puff 2.4s linear infinite .8s"/><circle cx="104" cy="-6" r="9" style="animation:puff 2.4s linear infinite 1.6s"/></g><rect x="14" y="60" width="18" height="16" fill="#3d9b35" opacity=".5"/><rect x="44" y="60" width="18" height="16" fill="#3d9b35" opacity=".5"/><rect x="74" y="60" width="18" height="16" fill="#3d9b35" opacity=".5"/></g>`,
-light:`<g transform="translate(160 40)"><path d="M-14 120 -8 30h16l6 90z" fill="#fff"/><rect x="-12" y="18" width="24" height="14" rx="3" fill="#fff"/><path d="M-14 18 0 4 14 18z" fill="#fff"/><g style="transform-origin:0 25px;animation:beam 3s ease-in-out infinite"><path d="M0 25 120 0v50z" fill="rgba(255,255,255,.45)"/></g><rect x="-6" y="50" width="12" height="10" fill="#f07c1e" opacity=".5"/><rect x="-7" y="78" width="14" height="10" fill="#f07c1e" opacity=".5"/></g>`,
-crown:`<g transform="translate(160 62)" style="animation:bob 2.6s ease-in-out infinite"><path d="M-60 50-70-10-30 20 0-26 30 20 70-10 60 50z" fill="#fff"/><rect x="-60" y="50" width="120" height="14" rx="4" fill="#fff"/><circle cx="0" cy="22" r="9" fill="#7c4bc8" opacity=".6"/><circle cx="-34" cy="32" r="6" fill="#7c4bc8" opacity=".5"/><circle cx="34" cy="32" r="6" fill="#7c4bc8" opacity=".5"/></g>`,
-banana:`<g transform="translate(110 22)"><path d="M0 120 L110 10" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M0 120 Q90 120 110 10 Q60 90 0 120z" fill="rgba(255,255,255,.6)" style="animation:pulse 2.4s ease-in-out infinite"/><path d="M0 120 Q90 120 110 10" fill="none" stroke="#fff" stroke-width="5"/><path d="M0 0v120h120" fill="none" stroke="#fff" stroke-width="4"/></g>`,
-note:`<g transform="translate(160 75) rotate(-6)" style="animation:bob 3s ease-in-out infinite"><rect x="-70" y="-50" width="140" height="100" rx="10" fill="#fff"/><g stroke="#2a7fd4" stroke-width="5" stroke-linecap="round" opacity=".55"><path d="M-50-25h90M-50-5h70M-50 15h85M-50 35h50"/></g><circle cx="52" cy="-30" r="12" fill="#ffd84a"/></g>`,
-cards:`<g transform="translate(160 78)"><rect x="-60" y="-46" width="110" height="80" rx="12" fill="rgba(255,255,255,.55)" transform="rotate(-12)"/><g style="animation:flip 3.2s ease-in-out infinite;transform-origin:0 0"><rect x="-55" y="-40" width="110" height="80" rx="12" fill="#fff"/><text x="0" y="12" text-anchor="middle" font-size="40" font-weight="800" fill="#e0a800">?</text></g></g>`,
-build:`<g transform="translate(95 28)"><path d="M0 0v122h135" fill="none" stroke="#fff" stroke-width="5"/><path d="M12 22 122 112M12 112 122 22" stroke="#fff" stroke-width="5" stroke-linecap="round"/><g style="animation:pulse 2s ease-in-out infinite"><rect x="78" y="0" width="56" height="24" rx="12" fill="#fff"/><text x="106" y="17" text-anchor="middle" font-size="14" font-weight="800" fill="#139a86">MSC</text></g><circle cx="67" cy="67" r="13" fill="#fff"/><text x="67" y="73" text-anchor="middle" font-size="16" font-weight="800" fill="#139a86">1</text></g>`,
-which:`<g transform="translate(95 28)"><path d="M0 0v122h135" fill="none" stroke="#fff" stroke-width="5"/><path d="M12 22 122 112M12 112 122 22M12 52 122 142" stroke="rgba(255,255,255,.8)" stroke-width="4" stroke-linecap="round"/><g style="animation:pulse 1.6s ease-in-out infinite"><circle cx="110" cy="20" r="22" fill="#fff"/><text x="110" y="30" text-anchor="middle" font-size="28" font-weight="800" fill="#e2581e">?</text></g></g>`,
-quiz:`<g transform="translate(160 72)"><circle r="54" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="20 12" style="animation:spin 8s linear infinite"/><text y="22" text-anchor="middle" font-size="64" font-weight="800" fill="#fff">A</text></g>`
-};
 const css=document.createElement('style');css.textContent='@keyframes sw{50%{transform:rotate(7deg)}0%,100%{transform:rotate(-7deg)}}@keyframes puff{from{transform:translate(0,0);opacity:.9}to{transform:translate(30px,-50px) scale(2);opacity:0}}@keyframes beam{50%{transform:rotate(-20deg)}}@keyframes bob{50%{transform:translate(160px,56px)}}@keyframes pulse{50%{opacity:.25}}@keyframes flip{0%,40%{transform:scaleX(1)}50%{transform:scaleX(0)}60%,100%{transform:scaleX(1)}}@keyframes spin{to{transform:rotate(360deg)}}';
 document.head.appendChild(css);
-// fix bob keyframes for each group (they have their own translate) -> use wrapper translate instead
-const tileSVG=c=>`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g${c.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.c1}"/><stop offset="1" stop-color="${c.c2}"/></linearGradient></defs><rect x="10" y="10" width="300" height="180" rx="16" fill="url(#g${c.id})"/><ellipse cx="160" cy="18" rx="150" ry="18" fill="rgba(255,255,255,.25)"/>${ART[c.art].replace(/animation:bob[^;"]*;?/,'').replace('transform="translate(160 62)" style=""','transform="translate(160 62)"')}</svg>`;
-$('#grid').innerHTML=CH_LIST.map(c=>`<button class="tile" data-id="${c.id}" aria-label="${c.name}">${tileSVG(c)}${c.n?`<span class="num">${c.n}</span>`:''}<span class="lbl">${c.name}</span></button>`).join('')+'<div class="tile empty"></div>'.repeat(2);
+const ICO={
+eff:(K,L)=>`<rect x="47" y="22" width="6" height="58" rx="3" fill="${K}"/><rect x="30" y="78" width="40" height="8" rx="4" fill="${K}"/><rect x="12" y="24" width="76" height="6" rx="3" fill="${K}"/><path d="M22 30 10 56M22 30 34 56M78 30 66 56M78 30 90 56" stroke="${K}" stroke-width="2.5"/><path d="M6 56a16 9 0 0 0 32 0z" fill="${L}"/><path d="M62 56a16 9 0 0 0 32 0z" fill="${L}"/><circle cx="50" cy="20" r="7" fill="${L}" stroke="${K}" stroke-width="3"/>`,
+ext:(K,L)=>`<rect x="12" y="52" width="76" height="34" rx="3" fill="${K}"/><path d="M12 53 31 40v13l19-13v13l19-13v13" fill="${K}"/><rect x="72" y="24" width="12" height="30" fill="${K}"/><circle cx="80" cy="15" r="8" fill="${L}"/><circle cx="66" cy="12" r="6" fill="${L}"/><circle cx="92" cy="9" r="5" fill="${L}"/><rect x="21" y="62" width="11" height="11" rx="2" fill="#fff"/><rect x="40" y="62" width="11" height="11" rx="2" fill="#fff"/><rect x="59" y="62" width="11" height="11" rx="2" fill="#fff"/>`,
+pub:(K,L)=>`<path d="M64 24 96 10v30z" fill="${L}"/><path d="M40 84 44 33h12l4 51z" fill="${K}"/><rect x="40" y="20" width="20" height="14" rx="2" fill="${L}" stroke="${K}" stroke-width="3"/><path d="M37 21 50 8 63 21z" fill="${K}"/><path d="M43 48h14M42 64h16" stroke="#fff" stroke-width="6"/><rect x="24" y="82" width="52" height="7" rx="3.5" fill="${K}"/>`,
+mono:(K,L)=>`<path d="M16 72 10 28l24 22 16-32 16 32 24-22-6 44z" fill="${K}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><rect x="15" y="75" width="70" height="11" rx="4" fill="${K}"/><circle cx="50" cy="56" r="7" fill="${L}"/><circle cx="30" cy="62" r="5" fill="${L}"/><circle cx="70" cy="62" r="5" fill="${L}"/>`,
+ineq:(K,L)=>`<rect x="12" y="12" width="76" height="76" rx="8" fill="none" stroke="${L}" stroke-width="4"/><path d="M18 82Q72 82 82 18L18 82z" fill="${L}"/><path d="M18 82 82 18" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M18 82Q72 82 82 18" fill="none" stroke="${K}" stroke-width="5" stroke-linecap="round"/>`,
+build:(K,L)=>`<path d="M14 12v74h74" fill="none" stroke="${K}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 28 72 76M24 76 72 28" stroke="${L}" stroke-width="5" stroke-linecap="round"/><g transform="rotate(38 70 32)"><rect x="64" y="4" width="13" height="40" rx="2" fill="${K}"/><rect x="64" y="4" width="13" height="7" rx="2" fill="${L}"/><path d="M64 44h13l-6.5 13z" fill="#f6c27a"/></g>`,
+which:(K,L)=>`<path d="M14 12v74h74" fill="none" stroke="${K}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 32 66 76M24 76 66 32" stroke="${L}" stroke-width="5" stroke-linecap="round"/><circle cx="64" cy="36" r="17" fill="#fff" stroke="${K}" stroke-width="6"/><path d="M76 49 90 63" stroke="${K}" stroke-width="9" stroke-linecap="round"/><text x="64" y="43" text-anchor="middle" font-size="22" font-weight="800" fill="${K}" font-family="M PLUS Rounded 1c,sans-serif">?</text>`,
+tips:(K,L)=>`<path d="M50 10a27 27 0 0 0-16 49c3 3 5 7 5 11h22c0-4 2-8 5-11A27 27 0 0 0 50 10z" fill="${L}" stroke="${K}" stroke-width="5" stroke-linejoin="round"/><rect x="38" y="75" width="24" height="7" rx="3.5" fill="${K}"/><rect x="41" y="85" width="18" height="6" rx="3" fill="${K}"/><path d="M43 54 50 38l7 16" fill="none" stroke="${K}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+cards:(K,L)=>`<rect x="10" y="26" width="50" height="62" rx="8" fill="${L}" transform="rotate(-12 35 57)"/><rect x="38" y="14" width="50" height="64" rx="8" fill="#fff" stroke="${K}" stroke-width="5"/><text x="63" y="56" text-anchor="middle" font-size="26" font-weight="800" fill="${K}" font-family="M PLUS Rounded 1c,sans-serif">Aa</text>`,
+quiz:(K,L)=>`<path d="M30 22 24 12M50 16V4M70 22l6-10" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M26 60a24 26 0 0 1 48 0z" fill="${L}"/><ellipse cx="50" cy="60" rx="24" ry="7" fill="${L}"/><path d="M14 64h72v12a36 12 0 0 1-72 0z" fill="${K}"/><ellipse cx="50" cy="64" rx="36" ry="10" fill="${K}"/><ellipse cx="50" cy="61" rx="24" ry="6" fill="${L}"/><ellipse cx="42" cy="42" rx="5" ry="8" fill="#fff" opacity=".6"/>`
+};
+const icon=c=>`<svg viewBox="0 0 100 100" aria-hidden="true">${ICO[c.id](c.c2,c.c1)}</svg>`;
+$('#grid').innerHTML=CH_LIST.map(c=>`<button class="tile" data-id="${c.id}" aria-label="${c.name}"><span class="ico">${icon(c)}</span>${c.n?`<span class="num">${c.n}</span>`:''}<span class="lbl" style="color:${c.c2}">${c.name}</span></button>`).join('')+'<div class="tile empty"></div>'.repeat(2);
 
 /* ================= LESSON CONTENT ================= */
 const L={};
@@ -453,18 +465,23 @@ let cur=-1;
 const AUTO={quiz:'quiz',which:'quiz',build:'lab',eff:'lab',ext:'lab',mono:'lab',pub:'study',ineq:'study',tips:'study',cards:'study'};
 function openCh(i){
  cur=i;const c=CH_LIST[i];sfx('open');if(mmode==='auto')setTrack(AUTO[c.id]||'study');
- $('#banner').style.background=`linear-gradient(135deg,${c.c1},${c.c2})`;
- $('#bt').innerHTML=`${c.n?c.n+' &middot; ':''}${c.name}<small>${c.sub}</small>`;
+ $('#prev').classList.remove('on');$('#bi').innerHTML=icon(c);
+ $('#bt').style.color=c.c2;$('#bt').innerHTML=`${c.n?c.n+' &middot; ':''}${c.name}<small>${c.sub}</small>`;
  $('#content').innerHTML=L[c.id]();$('#body').scrollTop=0;
  const ch=$('#chan');ch.classList.remove('on');void ch.offsetWidth;ch.classList.add('on');
  (INIT[c.id]||(()=>{}))();
  $('#back').focus({preventScroll:true});
 }
 function closeCh(){sfx('back');if(mmode==='auto')setTrack('plaza');$('#chan').classList.remove('on');cur=-1}
-$('#grid').addEventListener('click',e=>{const t=e.target.closest('.tile[data-id]');if(!t)return;openCh(CH_LIST.findIndex(c=>c.id===t.dataset.id))});
+let pi=-1;
+function showPrev(i){pi=i;const c=CH_LIST[i];sfx('pop');$('#pv').innerHTML=`${icon(c)}<div>${c.n?`<div class="tnum">Topic ${c.n}</div>`:''}<h2 style="color:${c.c2}">${c.name}</h2><p>${c.sub}</p></div>`;
+ const p=$('#prev');p.classList.remove('on');void p.offsetWidth;p.classList.add('on');$('#pStart').focus({preventScroll:true})}
+$('#grid').addEventListener('click',e=>{const t=e.target.closest('.tile[data-id]');if(!t)return;showPrev(CH_LIST.findIndex(c=>c.id===t.dataset.id))});
+$('#pStart').onclick=()=>openCh(pi);
+$('#pMenu').onclick=()=>{sfx('back');$('#prev').classList.remove('on')};
 $('#back').onclick=closeCh;
 $('#next').onclick=()=>openCh((cur+1)%CH_LIST.length);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&cur>=0)closeCh()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(cur>=0)closeCh();else if($('#prev').classList.contains('on'))$('#pMenu').click()});
 
 /* ================= INTERACTIVES ================= */
 const INIT={};
