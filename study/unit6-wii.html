@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Unit 6 Wii study menu</title>
-<meta name="claude:search" content="An AP Microeconomics Unit 6 study guide built to look like a game console's channel menu, with a blue pointing-hand cursor and its own looping background music. Each channel opens an interactive lesson: market efficiency, externality graphs with tax and subsidy fixes, public goods sorting, monopoly regulation, Lorenz curves and taxes, flashcards and a practice quiz.">
+<meta name="claude:search" content="An AP Microeconomics Unit 6 study guide built to look like a game console channel menu, with a blue pointing-hand cursor and four original looping music tracks. Channels teach market efficiency, externalities, public goods, monopoly regulation and inequality, plus a fill-in-the-graph labeling game, a name-that-graph game, folder vocabulary flashcards and a practice quiz.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -104,6 +104,13 @@ ul.clean{margin:6px 0;padding-left:20px}ul.clean li{margin:4px 0}
 .fc.flip{transform:rotateY(180deg)}
 .fc>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;display:grid;place-items:center;padding:24px;text-align:center;box-shadow:inset 0 0 0 3px #d4d6db;background:#fff;font-size:19px}
 .fc>div.back{transform:rotateY(180deg);background:linear-gradient(#5fd0f5,#22a6dc);color:#fff;font-size:clamp(26px,4vw,36px);font-weight:800;box-shadow:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:0;border-radius:14px;padding:8px 14px;min-height:44px;background:linear-gradient(#fff,#f1f2f4);box-shadow:inset 0 0 0 3px #d4d6db;font-weight:700;font-size:15px;transition:transform .15s cubic-bezier(.3,1.6,.5,1),box-shadow .15s}
+.chip:hover{transform:scale(1.05)}.chip.sel{box-shadow:inset 0 0 0 4px var(--blue);background:#e6f7fd;transform:scale(1.07)}.chip.used{opacity:.25;pointer-events:none}
+.slot circle{transition:fill .2s}.slot:hover circle{fill:#e6f7fd}.slot.bad circle{fill:#fdeceb;stroke:#e2463c}.slot.bad{animation:shk .35s}
+@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#wO{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}#wO .opt{font-size:15px;padding:10px 12px}
+#nowp{position:absolute;right:clamp(10px,4vw,60px);bottom:2px;width:clamp(64px,9vw,92px);text-align:center;font-size:11px;color:#8e9099;white-space:nowrap;overflow:visible}
 /* cursor */
 #hand{position:fixed;left:0;top:0;width:52px;height:64px;z-index:100;pointer-events:none;transform-origin:19px 4px;will-change:transform;display:none;filter:drop-shadow(2px 4px 3px rgba(0,0,0,.28))}
 @media(pointer:fine){#hand{display:block}}
@@ -131,7 +138,7 @@ ul.clean{margin:6px 0;padding-left:20px}ul.clean li{margin:4px 0}
    <path d="M0 22 H230 C290 22 300 62 360 62 H640 C700 62 710 22 770 22 H1000" fill="none" stroke="#34beed" stroke-width="4" vector-effect="non-scaling-stroke"/></svg>
   <div id="clock"><b id="time">--:--</b><span id="date"></span></div>
   <button class="round" id="wiiBtn" aria-label="How to use">Wii</button>
-  <button class="round" id="muteBtn" aria-label="Music on or off"><svg viewBox="0 0 24 24"><path id="noteP" d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/><path id="slash" d="M3 3l18 18" stroke="#e2463c" stroke-width="2.6" stroke-linecap="round" style="display:none"/></svg></button>
+  <span id="nowp">♪ Auto: Plaza</span><button class="round" id="muteBtn" aria-label="Music on or off"><svg viewBox="0 0 24 24"><path id="noteP" d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/><path id="slash" d="M3 3l18 18" stroke="#e2463c" stroke-width="2.6" stroke-linecap="round" style="display:none"/></svg></button>
  </div>
 </div>
 
@@ -160,7 +167,7 @@ ul.clean{margin:6px 0;padding-left:20px}ul.clean li{margin:4px 0}
 <script>
 {
 /* ================= AUDIO: original menu loop + sound effects ================= */
-let ac=null,master=null,musicGain=null,muted=false,nextT=0,step=0,timer=null;
+let mmode='auto',ac=null,master=null,musicGain=null,muted=false,nextT=0,step=0,timer=null;
 const mtof=m=>440*2**((m-69)/12);
 function initAudio(){
  if(ac)return;
@@ -183,20 +190,71 @@ function hat(t,vol){
  const s=ac.createBufferSource(),hp=ac.createBiquadFilter(),g=ac.createGain();
  hp.type='highpass';hp.frequency.value=7000;g.gain.value=vol;s.buffer=b;s.connect(hp);hp.connect(g);g.connect(musicGain);s.start(t);
 }
-const BPM=94,S16=60/BPM/4;
-const CH=[[53,57,60,64],[50,53,57,60],[55,58,62,65],[48,52,58,62],[57,60,64,67],[50,53,57,60],[55,58,62,65],[48,53,55,58]];
-const BASS=[41,38,43,36,45,38,43,36];
-const MEL=[[[0,69,3],[3,72,3],[6,76,4],[10,74,2],[12,72,4]],[[0,77,4],[4,76,2],[6,74,4],[10,69,6]],[[0,70,3],[3,74,3],[6,77,4],[10,76,2],[12,74,4]],[[0,76,4],[4,79,4],[8,74,8]],
- [[0,72,3],[3,76,3],[6,79,4],[10,81,2],[12,79,4]],[[0,77,4],[4,74,4],[8,69,4],[12,72,4]],[[0,70,2],[2,74,4],[6,79,4],[10,77,2],[12,74,4]],[[0,72,8],[8,70,4],[12,67,4]]];
+function noise(t,vol,freq,dur,type='highpass'){
+ const n=Math.floor(ac.sampleRate*dur),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+ f.type=type;f.frequency.value=freq;g.gain.value=vol;s.buffer=b;s.connect(f);f.connect(g);g.connect(musicGain);s.start(t);
+}
+function kick(t,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(musicGain);o.start(t);o.stop(t+.25)}
+function piano(t,m,dur,vol){const f=mtof(m);tone(t,f,dur,'triangle',vol,musicGain,.004);tone(t,f*2,dur*.35,'sine',vol*.35,musicGain,.003)}
+function flute(t,m,dur,vol){const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain();
+ o.type='triangle';o.frequency.value=mtof(m);l.frequency.value=5.2;lg.gain.value=mtof(m)*.012;l.connect(lg);lg.connect(o.frequency);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.06);g.gain.setValueAtTime(vol,t+dur*.7);g.gain.exponentialRampToValueAtTime(.0001,t+dur*1.2);
+ o.connect(g);g.connect(musicGain);o.start(t);l.start(t);o.stop(t+dur*1.3);l.stop(t+dur*1.3)}
+/* four original tracks */
+const TR={
+ plaza:{name:'Plaza',bpm:94,sw:.28,dr:'menu',lead:'vib',
+  ch:[[53,57,60,64],[50,53,57,60],[55,58,62,65],[48,52,58,62],[57,60,64,67],[50,53,57,60],[55,58,62,65],[48,53,55,58]],
+  bass:[41,38,43,36,45,38,43,36],
+  mel:[[[0,69,3],[3,72,3],[6,76,4],[10,74,2],[12,72,4]],[[0,77,4],[4,76,2],[6,74,4],[10,69,6]],[[0,70,3],[3,74,3],[6,77,4],[10,76,2],[12,74,4]],[[0,76,4],[4,79,4],[8,74,8]],
+   [[0,72,3],[3,76,3],[6,79,4],[10,81,2],[12,79,4]],[[0,77,4],[4,74,4],[8,69,4],[12,72,4]],[[0,70,2],[2,74,4],[6,79,4],[10,77,2],[12,74,4]],[[0,72,8],[8,70,4],[12,67,4]]]},
+ quiz:{name:'Quiz Show',bpm:128,sw:0,dr:'quiz',lead:'sq',
+  ch:[[48,55,60,64],[45,52,57,60],[41,53,57,60],[43,55,59,62]],bass:[36,45,41,43],
+  mel:[[[0,72,2],[2,76,2],[4,79,2],[6,76,1],[7,79,1],[8,84,4],[12,79,2],[14,76,2]],[[0,81,2],[2,79,2],[4,76,2],[6,72,2],[8,74,2],[10,76,2],[12,69,4]],
+   [[0,77,2],[2,81,2],[4,84,2],[6,81,2],[8,79,4],[12,77,2],[14,76,2]],[[0,74,2],[2,79,2],[4,83,2],[6,79,2],[8,86,6],[14,83,2]],
+   [[0,72,2],[2,76,2],[4,79,2],[6,76,1],[7,79,1],[8,84,4],[12,79,2],[14,76,2]],[[0,81,2],[2,79,2],[4,76,2],[6,72,2],[8,74,2],[10,76,2],[12,69,4]],
+   [[0,77,2],[2,76,2],[4,74,2],[6,72,2],[8,74,4],[12,77,4]],[[0,74,2],[2,76,2],[4,77,2],[6,79,2],[8,72,8]]]},
+ lab:{name:'Graph Lab',bpm:104,sw:.12,dr:'bossa',lead:'flute',
+  ch:[[51,55,58,62],[48,51,55,58],[53,56,60,63],[46,50,53,56]],bass:[39,36,41,34],
+  mel:[[[0,70,3],[3,74,3],[6,75,6],[12,74,2],[14,72,2]],[[0,70,4],[4,67,2],[6,70,4],[10,72,6]],[[0,68,3],[3,72,3],[6,75,4],[10,77,2],[12,75,4]],[[0,74,6],[6,72,2],[8,70,8]],
+   [[0,79,4],[4,77,2],[6,75,4],[10,74,2],[12,75,4]],[[0,72,6],[6,70,2],[8,67,4],[12,70,4]],[[0,72,3],[3,75,3],[6,80,4],[10,79,2],[12,77,4]],[[0,74,4],[4,70,4],[8,75,8]]]},
+ study:{name:'Study Hall',bpm:72,sw:.18,dr:'none',lead:'piano',arp:1,
+  ch:[[50,54,57,61],[47,50,54,57],[43,47,50,54],[45,49,52,54]],bass:[38,35,31,33],
+  mel:[[[0,78,6],[8,76,4],[12,74,4]],[[0,74,8],[8,73,4],[12,71,4]],[[0,71,6],[6,74,2],[8,78,8]],[[0,76,12],[12,73,4]],
+   [[0,81,6],[8,78,4],[12,76,4]],[[0,78,8],[8,76,4],[12,74,4]],[[0,74,4],[4,71,4],[8,74,4],[12,79,4]],[[0,78,8],[8,76,4],[12,73,4]]]}
+};
+let trk='plaza';
+function setTrack(k){if(k===trk||!TR[k])return;trk=k;step=0;if(ac)nextT=Math.max(nextT,ac.currentTime+.05);const n=document.getElementById('nowp');if(n)n.textContent='♪ '+TR[k].name}
 function sched(){
  while(nextT<ac.currentTime+.15){
-  const bar=Math.floor(step/16)%8,s=step%16,swing=(s%2===1)?S16*.28:0,t=nextT+swing;
+  const T=TR[trk],S16=60/T.bpm/4,bar=Math.floor(step/16),cb=bar%T.ch.length,s=step%16,t=nextT+((s%2)?S16*T.sw:0),C=T.ch[cb],R=T.bass[cb];
   if(!muted){
-   if(s===0||s===6||s===10)CH[bar].forEach(m=>tone(t,mtof(m),s===0?1.1:.5,'triangle',.045,musicGain,.02));
-   if(s===0||s===7)tone(t,mtof(BASS[bar]),.55,'sine',.22,musicGain,.01);
-   if(s===10)tone(t,mtof(BASS[bar]+7),.3,'sine',.14,musicGain,.01);
-   if(s%4===2)hat(t,.05);
-   MEL[bar].forEach(([st,m,l])=>{if(st===s)vib(t,m,l*S16*1.6,.11)});
+   if(T.dr==='menu'){
+    if(s===0||s===6||s===10)C.forEach(m=>tone(t,mtof(m),s===0?1.1:.5,'triangle',.045,musicGain,.02));
+    if(s===0||s===7)tone(t,mtof(R),.55,'sine',.22,musicGain,.01);
+    if(s===10)tone(t,mtof(R+7),.3,'sine',.14,musicGain,.01);
+    if(s%4===2)noise(t,.05,7000,.05);
+   }else if(T.dr==='quiz'){
+    if(s===0||s===6||s===8||s===14)C.forEach(m=>tone(t,mtof(m+12),.18,'square',.012,musicGain,.005));
+    if(s%4===0)tone(t,mtof(R+(s===4||s===12?12:0)),.2,'triangle',.2,musicGain,.005);
+    if(s===0||s===8)kick(t,.5);if(s===4||s===12)noise(t,.16,1500,.12,'bandpass');
+    if(s%2===0)noise(t,.035,8000,.03);
+   }else if(T.dr==='bossa'){
+    if([0,3,6,10,12].includes(s))C.forEach(m=>tone(t,mtof(m),.32,'triangle',.035,musicGain,.01));
+    if(s===0||s===8)tone(t,mtof(R),.5,'sine',.24,musicGain,.01);
+    if(s===6||s===14)tone(t,mtof(R+7),.3,'sine',.16,musicGain,.01);
+    if([0,3,6,10,12].includes(s))noise(t,.07,2800,.03,'bandpass');
+    if(s%2===0)noise(t,.02,9000,.02);
+   }else{
+    if(s%2===0){const arp=[C[0],C[1],C[2],C[3],C[2]+12,C[3],C[2],C[1]];piano(t,arp[(s/2)%8]+12,S16*6,.045)}
+    if(s===0||s===8)tone(t,mtof(R),2,'sine',.15,musicGain,.03);
+   }
+   const M=T.mel[bar%T.mel.length];
+   M.forEach(([st,m,l])=>{if(st!==s)return;const d=l*S16;
+    if(T.lead==='vib')vib(t,m,d*1.6,.11);else if(T.lead==='sq'){tone(t,mtof(m),d*.9,'square',.03,musicGain,.005);tone(t,mtof(m),d,'sine',.07,musicGain,.005)}
+    else if(T.lead==='flute')flute(t,m,d,.07);else piano(t,m,d*2.2,.1)});
   }
   nextT+=S16;step++;
  }
@@ -210,8 +268,8 @@ function sfx(kind){
  if(kind==='good'){[72,76,79,84].forEach((m,i)=>tone(t+i*.07,mtof(m),.35,'triangle',.14,master,.004))}
  if(kind==='bad'){tone(t,180,.35,'square',.06,master,.005);tone(t+.12,140,.4,'square',.06,master,.005)}
 }
-function setMute(v){muted=v;if(musicGain)musicGain.gain.setTargetAtTime(v?0:.55,ac.currentTime,.1);
- document.getElementById('slash').style.display=v?'block':'none';try{localStorage.setItem('u6mute',v?'1':'0')}catch(e){}}
+function setMute(v){muted=v;if(musicGain)musicGain.gain.setTargetAtTime(v?0:.55,ac.currentTime,.1);if(!v&&ac)nextT=Math.max(nextT,ac.currentTime+.05);
+ document.getElementById('slash').style.display=v?'block':'none';}
 
 /* ================= CURSOR ================= */
 const hand=document.getElementById('hand');let hx=-100,hy=-100,tilt=-18,vx=0,press=1;
@@ -241,6 +299,8 @@ const CH_LIST=[
 {id:'pub',n:'6.3',name:'Public Goods',sub:'Nonexclusion, nonrival, free riders',c1:'#ffb547',c2:'#f07c1e',art:'light'},
 {id:'mono',n:'6.4',name:'Gov’t &amp; Monopoly',sub:'Antitrust, price ceilings, per-unit vs lump sum',c1:'#c48bf2',c2:'#7c4bc8',art:'crown'},
 {id:'ineq',n:'6.5',name:'Inequality',sub:'Lorenz curve, Gini, types of taxes',c1:'#ff8aa8',c2:'#e04a76',art:'banana'},
+{id:'build',n:'',name:'Graph Builder',sub:'Fill in every label on your 4 folder graphs (+2 bonus)',c1:'#34d1b2',c2:'#139a86',art:'build'},
+{id:'which',n:'',name:'Name That Graph',sub:'What type of graph is this?',c1:'#ff9f5a',c2:'#e2581e',art:'which'},
 {id:'tips',n:'',name:'Teacher’s Tricks',sub:'Every shortcut from the slides on one page',c1:'#5fd0f5',c2:'#2a7fd4',art:'note'},
 {id:'cards',n:'',name:'Name That Concept',sub:'Flashcards from the class review game',c1:'#ffd84a',c2:'#e0a800',art:'cards'},
 {id:'quiz',n:'',name:'Quiz Show',sub:'Old AP exam questions from your slides + more',c1:'#4b5bd8',c2:'#2a2f8f',art:'quiz'}
@@ -253,13 +313,15 @@ crown:`<g transform="translate(160 62)" style="animation:bob 2.6s ease-in-out in
 banana:`<g transform="translate(110 22)"><path d="M0 120 L110 10" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M0 120 Q90 120 110 10 Q60 90 0 120z" fill="rgba(255,255,255,.6)" style="animation:pulse 2.4s ease-in-out infinite"/><path d="M0 120 Q90 120 110 10" fill="none" stroke="#fff" stroke-width="5"/><path d="M0 0v120h120" fill="none" stroke="#fff" stroke-width="4"/></g>`,
 note:`<g transform="translate(160 75) rotate(-6)" style="animation:bob 3s ease-in-out infinite"><rect x="-70" y="-50" width="140" height="100" rx="10" fill="#fff"/><g stroke="#2a7fd4" stroke-width="5" stroke-linecap="round" opacity=".55"><path d="M-50-25h90M-50-5h70M-50 15h85M-50 35h50"/></g><circle cx="52" cy="-30" r="12" fill="#ffd84a"/></g>`,
 cards:`<g transform="translate(160 78)"><rect x="-60" y="-46" width="110" height="80" rx="12" fill="rgba(255,255,255,.55)" transform="rotate(-12)"/><g style="animation:flip 3.2s ease-in-out infinite;transform-origin:0 0"><rect x="-55" y="-40" width="110" height="80" rx="12" fill="#fff"/><text x="0" y="12" text-anchor="middle" font-size="40" font-weight="800" fill="#e0a800">?</text></g></g>`,
+build:`<g transform="translate(95 28)"><path d="M0 0v122h135" fill="none" stroke="#fff" stroke-width="5"/><path d="M12 22 122 112M12 112 122 22" stroke="#fff" stroke-width="5" stroke-linecap="round"/><g style="animation:pulse 2s ease-in-out infinite"><rect x="78" y="0" width="56" height="24" rx="12" fill="#fff"/><text x="106" y="17" text-anchor="middle" font-size="14" font-weight="800" fill="#139a86">MSC</text></g><circle cx="67" cy="67" r="13" fill="#fff"/><text x="67" y="73" text-anchor="middle" font-size="16" font-weight="800" fill="#139a86">1</text></g>`,
+which:`<g transform="translate(95 28)"><path d="M0 0v122h135" fill="none" stroke="#fff" stroke-width="5"/><path d="M12 22 122 112M12 112 122 22M12 52 122 142" stroke="rgba(255,255,255,.8)" stroke-width="4" stroke-linecap="round"/><g style="animation:pulse 1.6s ease-in-out infinite"><circle cx="110" cy="20" r="22" fill="#fff"/><text x="110" y="30" text-anchor="middle" font-size="28" font-weight="800" fill="#e2581e">?</text></g></g>`,
 quiz:`<g transform="translate(160 72)"><circle r="54" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="20 12" style="animation:spin 8s linear infinite"/><text y="22" text-anchor="middle" font-size="64" font-weight="800" fill="#fff">A</text></g>`
 };
 const css=document.createElement('style');css.textContent='@keyframes sw{50%{transform:rotate(7deg)}0%,100%{transform:rotate(-7deg)}}@keyframes puff{from{transform:translate(0,0);opacity:.9}to{transform:translate(30px,-50px) scale(2);opacity:0}}@keyframes beam{50%{transform:rotate(-20deg)}}@keyframes bob{50%{transform:translate(160px,56px)}}@keyframes pulse{50%{opacity:.25}}@keyframes flip{0%,40%{transform:scaleX(1)}50%{transform:scaleX(0)}60%,100%{transform:scaleX(1)}}@keyframes spin{to{transform:rotate(360deg)}}';
 document.head.appendChild(css);
 // fix bob keyframes for each group (they have their own translate) -> use wrapper translate instead
 const tileSVG=c=>`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g${c.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.c1}"/><stop offset="1" stop-color="${c.c2}"/></linearGradient></defs><rect x="10" y="10" width="300" height="180" rx="16" fill="url(#g${c.id})"/><ellipse cx="160" cy="18" rx="150" ry="18" fill="rgba(255,255,255,.25)"/>${ART[c.art].replace(/animation:bob[^;"]*;?/,'').replace('transform="translate(160 62)" style=""','transform="translate(160 62)"')}</svg>`;
-$('#grid').innerHTML=CH_LIST.map(c=>`<button class="tile" data-id="${c.id}" aria-label="${c.name}">${tileSVG(c)}${c.n?`<span class="num">${c.n}</span>`:''}<span class="lbl">${c.name}</span></button>`).join('')+'<div class="tile empty"></div>'.repeat(4);
+$('#grid').innerHTML=CH_LIST.map(c=>`<button class="tile" data-id="${c.id}" aria-label="${c.name}">${tileSVG(c)}${c.n?`<span class="num">${c.n}</span>`:''}<span class="lbl">${c.name}</span></button>`).join('')+'<div class="tile empty"></div>'.repeat(2);
 
 /* ================= LESSON CONTENT ================= */
 const L={};
@@ -325,11 +387,14 @@ L.tips=()=>`
 <tr><td>Government fix</td><td>per-unit <b>tax</b></td><td>per-unit <b>subsidy</b></td></tr></tbody></table></div>
 <div class="two"><div class="card"><h3>Formulas &amp; rules</h3><ul class="clean"><li>Efficient: <b>MB = MC</b> / socially optimal: <b>MSB = MSC</b></li><li>Market failure = the invisible hand doesn't work</li><li>4 failures: public goods, externalities, monopolies, unequal income</li><li>Public good = <b>non-exclusionary + non-rival</b></li><li>Free rider = benefits without paying</li><li>Socially optimal price for a monopoly: <b>P = MC</b> (may need a subsidy)</li><li>Fair-return price: <b>P = ATC</b> (normal profit)</li><li>Gini = A ÷ (A + B); higher = more unequal</li></ul></div>
 <div class="card"><h3>Graph drawing checklist</h3><ul class="clean"><li>Label both axes (P and Q)</li><li>Label every curve: D = MPB, MSB, S = MPC, MSC</li><li>Mark Q<sub>e</sub> (market) and Q<sub>o</sub> (socially optimal) with dashed lines</li><li>Shade the DWL triangle between the two Q's; its point aims at the market Q</li><li>Natural monopoly: D, MR, MC, ATC, with P<sub>M</sub>, P<sub>FR</sub>, P<sub>SO</sub></li><li>Lorenz: 45° line = perfect equality, bow below it = actual</li></ul></div></div>
+<div class="card"><h3>Per-unit vs lump-sum (your worksheet tables)</h3><table><thead><tr><th>Change</th><th>ATC</th><th>MC</th><th>Output</th><th>Price</th></tr></thead><tbody>
+<tr><td>Lump-sum tax, competitive firm</td><td>↑</td><td>–</td><td>–</td><td>–</td></tr><tr><td>Per-unit subsidy, competitive firm</td><td>↓</td><td>↓</td><td>↑</td><td>–</td></tr>
+<tr><td>Lump-sum subsidy, monopoly</td><td>↓</td><td>–</td><td>–</td><td>–</td></tr><tr><td>Per-unit tax, monopoly</td><td>↑</td><td>↑</td><td>↓</td><td>↑</td></tr>
+<tr><td>Per-unit tax, whole market</td><td colspan="2">supply ↓</td><td>↓</td><td>↑</td></tr><tr><td>Per-unit subsidy, whole market</td><td colspan="2">supply ↑</td><td>↑</td><td>↓</td></tr></tbody></table>
+<p>One competitive firm is a price taker, so <b>its</b> price never changes. A whole market's price does.</p></div>
+<div class="two"><div class="card"><h3>Rival × excludable grid</h3><table><thead><tr><th></th><th>Excludable</th><th>Nonexcludable</th></tr></thead><tbody><tr><td><b>Rival</b></td><td>Private good<br><small>bean burrito</small></td><td>Common resource<br><small>king crab in the Pacific</small></td></tr><tr><td><b>Nonrival</b></td><td>Club / toll good<br><small>cable TV shows</small></td><td><b>Public good</b><br><small>lighthouse, national defense</small></td></tr></tbody></table><p>A public good's marginal cost for one more user is <b>zero</b>, and <b>public provision</b> gets the socially optimal quantity.</p></div>
+<div class="card"><h3>Math you'll be asked</h3><ul class="clean"><li><b>DWL</b> = ½ × base × height (the triangle between Q<sub>fm</sub> and Q<sub>so</sub>)</li><li><b>Per-unit tax/subsidy needed</b> = the vertical gap between the private and social curves</li><li><b>Lump-sum subsidy</b> for a monopoly at P = MC = (ATC − P) × Q. Worksheet: (16 − 12) × 41 = $164</li><li><b>Allocatively efficient</b> Q: where P (or MSB) = MC (or MSC)</li><li><b>Gini</b> = A ÷ (A + B)</li></ul></div></div>
 <div class="card"><h3>Quick traps</h3><ul class="clean"><li>A fixed-cost change does <b>not</b> change a firm's price or quantity.</li><li>One firm's tech breakthrough: price <b>no change</b>, its quantity and profit <b>increase</b>.</li><li>Short-run supply curve of a competitive firm = <b>MC above minimum AVC</b>.</li><li>A pollution rule improves efficiency if the <b>MC of abatement &lt; the MB of abatement</b>.</li><li>"Increase in the price of oil" isn't an externality. Oil leaking into the Gulf is.</li><li>Islanders who don't want a bridge because it ruins the vibe = <b>externality</b>.</li></ul></div>`;
-const CARDS=[['Market Failure','When the free market fails to satisfy society’s wants (the invisible hand doesn’t work)'],['Invisible Hand','Self-interest + profit incentive leads firms to make what society wants, no government needed'],['Public Good','A good that is non-exclusionary and non-rival (shared consumption)'],['Free Rider','Someone who benefits from a good without paying for it'],['Nonexclusion','You can’t stop people from enjoying the benefits, even if they don’t pay'],['Non-rival','One person’s consumption doesn’t reduce the usefulness to others'],['Positive Externality','A benefit that spills over to someone other than the decision maker (flu shot)'],['Negative Externality','A cost that spills over to someone other than the decision maker (pollution)'],['Marginal Social Cost','The private cost of one more unit PLUS the external cost'],['Marginal Social Benefit','Society’s demand: private benefit PLUS the external benefit'],['Deadweight Loss','Lost total surplus when the quantity isn’t socially optimal'],['Common Pool Problem','Shared resources (oceans, air, public bathrooms) get overused or polluted. AKA Tragedy of the Commons'],['Perverse Incentive','A rule that accidentally rewards the opposite behavior (shoot, shovel, shut up)'],['Per-unit Tax','The fix for a negative externality: tax equal to the external cost'],['Per-unit Subsidy','The fix for a positive externality: subsidy equal to the external benefit'],['Antitrust Laws','Laws that prevent monopolies and promote competition'],['Sherman Act','1890 law making it a felony to monopolize or conspire to monopolize'],['Natural Monopoly','One firm can supply the whole market at the lowest cost due to economies of scale'],['Socially Optimal Price','P = MC. Allocatively efficient, but a natural monopoly takes a loss'],['Fair-Return Price','P = ATC. The firm breaks even (normal profit)'],['Lorenz Curve','A graph comparing the actual income distribution to perfect equality'],['Gini Coefficient','Area A ÷ (A + B). Higher = more income inequality'],['Progressive Tax','Takes a larger % of income from high-income groups'],['Proportional Tax','Takes the same % of income from everyone (flat tax)'],['Regressive Tax','Takes a larger % of income from low-income groups (sales tax)'],['Transfer Payments','Government payments that shift the Lorenz curve toward equality'],['Overallocation','Too much is produced: MSC > MSB at the market quantity'],['Underallocation','Too little is produced: MSB > MSC at the market quantity'],['Public Sector','The part of the economy mainly controlled by the government'],['Private Sector','The part of the economy run by individuals and companies seeking profit']];
-L.cards=()=>`<div class="card"><p>Same idea as your teacher's "Name that Concept" review game. Read the clue, say the term out loud, then click the card to check.</p><div class="meter"><i id="cardM"></i></div>
-<div class="flash"><button class="fc" id="fc" aria-label="Flip card"><div id="fcF"></div><div class="back" id="fcB"></div></button></div>
-<div class="row" style="justify-content:center;margin-top:16px"><button class="pill sm" id="cMiss">Missed it</button><button class="pill sm" id="cGot">Got it</button><button class="pill sm" id="cShuf">Shuffle</button></div><p id="cardS" style="text-align:center"></p></div>`;
 const QZ=[
 ['A pure public good is a good that is','provided efficiently by markets|rivalrous and excludable in consumption|nonrivalrous and excludable in consumption|rivalrous and nonexcludable in consumption|nonrivalrous and nonexcludable in consumption',4,'Both criteria: can’t exclude + shared consumption. (2008 audit exam, your slide)'],
 ['An increase in the marginal social benefit of consuming a public good should result in','a decrease in public production of the good|an increase in the optimal quantity of the good|a decrease in the optimal quantity of the good|a decrease in the social costs of producing the good|a decrease in the social costs of consuming the good',1,'MSB shifts right, so the MSB = MSC point moves to a larger quantity. (2005 exam)'],
@@ -362,14 +427,32 @@ const QZ=[
 ['The government imposes a per-unit tax exactly equal to the external cost of a negative externality. Deadweight loss will','increase|decrease but not disappear|be zero|double|shift to consumers',2,'2010 FRQ: "indicating there is no deadweight loss." The tax makes MPC = MSC.'],
 ['Pollution abatement policies will improve efficiency if the','MB of abatement is less than the MC of abatement|MC of abatement is less than the MB of abatement|MC of abatement is positive|MB of abatement is positive|MC of abatement is zero',1,'Do more of anything while MB > MC. (2008 audit exam)'],
 ['Which shifts the Lorenz curve toward perfect equality?','A regressive sales tax|Government transfer payments|Cutting job training|Higher dropout rates|A lump-sum tax on the poor',1,'Your slide: transfer payments shift the Lorenz curve toward more equality.'],
+['The government grants a lump-sum subsidy to a profit-maximizing monopoly. In the short run: ATC, MC, output, price?','Decrease, decrease, increase, decrease|Decrease, no change, no change, no change|No change, decrease, increase, decrease|Increase, no change, decrease, increase|Decrease, no change, increase, no change',1,'Lump-sum = fixed cost. Only ATC moves, so MR = MC is in the same spot. (Your 6.3/6.4 worksheet #9)'],
+['The government imposes a per-unit tax on a profit-maximizing monopoly. In the short run: ATC, MC, output, price?','Increase, increase, decrease, increase|Increase, no change, no change, no change|Increase, increase, decrease, no change|No change, increase, decrease, increase|Decrease, decrease, increase, decrease',0,'Per-unit = variable cost: MC and ATC rise, MR = MC at a lower Q, and the monopoly charges a higher price. (Worksheet #10)'],
+['A per-unit subsidy is given to a perfectly competitive firm. In the short run: ATC, MC, output, price?','Decrease, decrease, increase, no change|Decrease, no change, no change, no change|Decrease, decrease, increase, decrease|Increase, increase, decrease, no change|No change, decrease, increase, no change',0,'MC falls, so the firm makes more. One firm is a price taker, so its price doesn’t change. (Worksheet #8)'],
+['A lump-sum tax is placed on a perfectly competitive firm. In the short run: ATC, MC, output, price?','Increase, increase, decrease, no change|Increase, no change, no change, no change|No change, no change, no change, no change|Increase, no change, decrease, increase|Decrease, no change, no change, no change',1,'Only ATC rises, so profit falls. MC is the same, so output and price stay the same. (Worksheet #7)'],
+['King crab in the Pacific Ocean is best described as','rival and excludable|rival and nonexcludable|nonrival and excludable|nonrival and nonexcludable|a public good',1,'If you catch it, I can’t (rival), but no one can stop you from fishing (nonexcludable). That’s a common resource, so it gets overfished.'],
+['TV shows broadcast through cable television networks are','rival and excludable|rival and nonexcludable|nonrival and excludable|nonrival and nonexcludable|a public good',2,'Your watching doesn’t use it up (nonrival), but they cut you off if you don’t pay (excludable).'],
+['What happens to the demand for a private good if it becomes nonexcludable?','Demand increases because more people can use it|Demand decreases because consumers can use it without paying|Demand doesn’t change|Supply increases|It becomes rival',1,'People free ride instead of paying, so the demand firms see drops. (Worksheet #3)'],
+['Which is a quality of a public good?','The marginal cost of one more user is zero|It is rival|It is excludable|The private market makes the socially optimal quantity|Its marginal cost is increasing',0,'One more person using national defense costs nothing extra. Public provision, not the private market, gets the socially optimal quantity.'],
+['At the socially optimal quantity of 41, a natural monopoly’s ATC is $16 and the regulated price is $12. What lump-sum subsidy keeps it in business?','$48|$164|$492|$656|$4',1,'Subsidy = (ATC − P) × Q = ($16 − $12) × 41 = $164. (Worksheet #11)'],
+['A negative production externality: free market Q = 20, socially optimal Q = 13, and MSC is $5 above MSB at Q = 20. What is the deadweight loss?','$35|$17.50|$50|$7|$100',1,'DWL = ½ × base × height = ½ × (20 − 13) × 5 = $17.50. (Worksheet #8)'],
+['To eliminate the DWL of a negative externality, the per-unit tax should equal','the price of the good|the vertical distance between MPC and MSC (the external cost)|the deadweight loss|the firm’s profit|the MR',1,'The tax shifts MPC up exactly onto MSC.'],
+['For a positive consumption externality, the per-unit subsidy that eliminates DWL equals','the vertical gap between MSB and MPB (the external benefit)|the market price|the DWL area|MSC − MPC|zero',0,'It shifts demand (MPB) up onto MSB. On the worksheet: P3 − P1.'],
+['At the market equilibrium for a good with a POSITIVE externality, marginal social benefit is','less than marginal social cost|greater than marginal social cost|equal to marginal social cost|zero|negative',1,'Society wants more, so MSB > MSC at Q market. For a negative externality, MSB < MSC. (Worksheet #7)'],
+['Why does a per-unit tax cause firms to decrease production in the short run?','It raises fixed cost|It increases the marginal cost of each additional unit, shifting supply left|It lowers the price|It raises demand|It lowers ATC',1,'Per-unit taxes hit variable cost, so MC (the supply curve) shifts up and left. (Worksheet #11)'],
+['Why won’t a lump-sum subsidy change how much a firm produces in the short run?','It changes marginal revenue|It doesn’t affect the marginal cost curve|It shifts demand|It raises AVC|It lowers price',1,'Output is set where MR = MC. A lump-sum subsidy only moves fixed cost and ATC. (Worksheet #12)'],
+['A graph shows S = MPC = MSC, D = MPB, and an MSB curve ABOVE D. What is it?','Negative externality in production|Negative externality in consumption|Positive externality in consumption|Positive externality in production|Natural monopoly',2,'Two demand-side curves = consumption. MSB above MPB = positive. (Worksheet #10)'],
+['A graph shows D = MPB = MSB, S = MPC, and an MSC curve BELOW S. What is it?','Negative externality in production|Negative externality in consumption|Positive externality in consumption|Positive externality in production|Natural monopoly',3,'Two supply-side curves = production. MSC below MPC = positive.'],
 ['Which of these is a TRUE public good?','Hamburgers|Satellite TV|Homes|Street lights|A toll highway',3,'Can’t exclude anyone, and your use doesn’t reduce mine. Satellite TV is excludable.']
 ];
 L.quiz=()=>`<div class="card" id="qz"></div>`;
 
 /* ================= CHANNEL OPEN/CLOSE ================= */
 let cur=-1;
+const AUTO={quiz:'quiz',which:'quiz',build:'lab',eff:'lab',ext:'lab',mono:'lab',pub:'study',ineq:'study',tips:'study',cards:'study'};
 function openCh(i){
- cur=i;const c=CH_LIST[i];sfx('open');
+ cur=i;const c=CH_LIST[i];sfx('open');if(mmode==='auto')setTrack(AUTO[c.id]||'study');
  $('#banner').style.background=`linear-gradient(135deg,${c.c1},${c.c2})`;
  $('#bt').innerHTML=`${c.n?c.n+' &middot; ':''}${c.name}<small>${c.sub}</small>`;
  $('#content').innerHTML=L[c.id]();$('#body').scrollTop=0;
@@ -377,7 +460,7 @@ function openCh(i){
  (INIT[c.id]||(()=>{}))();
  $('#back').focus({preventScroll:true});
 }
-function closeCh(){sfx('back');$('#chan').classList.remove('on');cur=-1}
+function closeCh(){sfx('back');if(mmode==='auto')setTrack('plaza');$('#chan').classList.remove('on');cur=-1}
 $('#grid').addEventListener('click',e=>{const t=e.target.closest('.tile[data-id]');if(!t)return;openCh(CH_LIST.findIndex(c=>c.id===t.dataset.id))});
 $('#back').onclick=closeCh;
 $('#next').onclick=()=>openCh((cur+1)%CH_LIST.length);
@@ -385,6 +468,193 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&cur>=0)closeCh()});
 
 /* ================= INTERACTIVES ================= */
 const INIT={};
+const CARDS=[
+['Socially Efficient Price','The price where MSB = MSC. For a monopoly it’s the price where P = MC (allocative efficiency, no DWL)',1],
+['Socially Optimal Quantity','The quantity where MSB = MSC. Allocatively efficient, no deadweight loss',1],
+['Marginal Social Cost (MSC)','The full cost to society of one more unit: private cost (MPC) + external cost',1],
+['Marginal Social Benefit (MSB)','The full benefit to society of one more unit: private benefit (MPB) + external benefit',1],
+['Free Market Quantity','The quantity the market makes on its own, where MPB = MPC. It ignores externalities',1],
+['Free Rider Problem','When people enjoy the benefits of a good without paying, so private firms can’t profit and the good is underproduced',1],
+['Public Goods','Goods that are non-exclusionary AND non-rival, so the government has to provide them (national defense, lighthouse)',1],
+['Negative Externality','A situation that results in a COST for someone other than the original decision maker. Leads to overallocation',1],
+['Positive Externality','A situation that results in a BENEFIT for someone other than the original decision maker. Leads to underallocation',1],
+['Deadweight Loss','The lost total surplus when the quantity produced isn’t the socially optimal quantity (the shaded triangle)',1],
+['Non-exclusion','You can’t keep people from enjoying the good, even if they don’t pay',1],
+['Non-rival','One person’s consumption doesn’t reduce its usefulness to others. It isn’t used up',1],
+['Natural Monopoly','One firm can supply the whole market at the lowest cost because of economies of scale (ATC still falling)',1],
+['Price Ceiling','A legal maximum price. Used to regulate a monopoly at P = MC or P = ATC',1],
+['Per-unit Tax','A tax on each unit sold. Raises MC, AVC and ATC, so output falls. Fixes a negative externality',1],
+['Per-unit Subsidy','A payment for each unit. Lowers MC, AVC and ATC, so output rises. Fixes a positive externality',1],
+['Lump-sum Tax','A one-time fixed tax. Raises ATC and AFC only. MC, output and price don’t change',1],
+['Lump-sum Subsidy','A one-time fixed payment. Lowers ATC only. Covers a regulated monopoly’s loss: (ATC − P) × Q',1],
+['Fair Return Quantity','The quantity where a regulated monopoly’s price equals ATC (P = ATC). The firm earns normal profit',1],
+['Income Inequality','Unequal distribution of the money people EARN each year (wages, salaries, interest)',1],
+['Wealth Inequality','Unequal distribution of what people OWN (homes, stocks, savings) minus what they owe',1],
+['Transfer Payment','Government money given with nothing produced in return (welfare, Social Security, unemployment). Shifts the Lorenz curve toward equality',1],
+['Gini Coefficient','Area A ÷ (Area A + Area B). 0 = perfect equality; closer to 1 = more inequality',1],
+['Progressive Taxes','Take a larger % of income from high-income groups (federal income tax)',1],
+['Proportional Taxes','Take the same % of income from everyone (flat tax, the 1% Medicare tax)',1],
+['Regressive Taxes','Take a larger % of income from low-income groups (sales tax, a $1 toll)',1],
+['Lorenz Curve','A graph of the actual income distribution compared to the 45° line of perfect equality',1],
+['Market Failure','When the free market fails to satisfy society’s wants (the invisible hand doesn’t work)',0],
+['Invisible Hand','Self-interest + the profit incentive lead firms to make what society wants, with no government needed',0],
+['Rival','A good where less is available when someone else consumes it (bean burrito, king crab)',0],
+['Excludable','A good that can’t be used unless it’s paid for (cable TV, burrito)',0],
+['Common Pool Problem','Shared resources (oceans, air, public bathrooms) get overused or polluted. AKA the Tragedy of the Commons',0],
+['Perverse Incentive','A rule that accidentally rewards the opposite behavior (shoot, shovel and shut up)',0],
+['Antitrust Laws','Laws that prevent monopolies and promote competition',0],
+['Sherman Act','The 1890 law making it a felony to monopolize or conspire to monopolize',0],
+['Overallocation','Too much is produced: MSC > MSB at the market quantity (negative externality)',0],
+['Underallocation','Too little is produced: MSB > MSC at the market quantity (positive externality)',0],
+['Public Sector','The part of the economy mainly controlled by the government',0],
+['Private Sector','The part of the economy run by individuals and companies that seek profit',0]];
+L.cards=()=>`<div class="card"><p>Like your teacher's "Name that Concept" game. Read the clue, say the answer out loud, then tap the card to flip it. Cards you miss come back later in the deck.</p>
+<div class="row"><button class="pill sm on" id="dF">Folder terms (${CARDS.filter(c=>c[2]).length})</button><button class="pill sm" id="dA">All terms (${CARDS.length})</button><button class="pill sm" id="dD">Clue first</button></div><div class="meter"><i id="cardM"></i></div>
+<div class="flash"><button class="fc" id="fc" aria-label="Flip card"><div id="fcF"></div><div class="back" id="fcB"></div></button></div>
+<div class="row" style="justify-content:center;margin-top:16px"><button class="pill sm" id="cMiss">Missed it</button><button class="pill sm" id="cGot">Got it</button><button class="pill sm" id="cShuf">Shuffle</button></div><p id="cardS" style="text-align:center"></p></div>`;
+INIT.cards=()=>{
+ let fold=true,termFirst=false,deck,pos,got;const fc=$('#fc');
+ const shuffle=()=>{deck=CARDS.map((c,i)=>i).filter(i=>!fold||CARDS[i][2]).sort(()=>Math.random()-.5);pos=0;got=0;show()};
+ const show=()=>{fc.classList.remove('flip');const c=CARDS[deck[pos%deck.length]];
+  setTimeout(()=>{$('#fcF').textContent=termFirst?c[0]:c[1];$('#fcB').textContent=termFirst?c[1]:c[0];$('#fcB').style.fontSize=termFirst?'19px':''},150);
+  $('#cardM').style.width=(pos/deck.length*100)+'%';$('#cardS').textContent=`Card ${Math.min(pos+1,deck.length)} of ${deck.length}  ·  got ${got}`};
+ fc.onclick=()=>{fc.classList.toggle('flip');sfx('pop')};
+ $('#cGot').onclick=()=>{got++;sfx('good');pos++;if(pos>=deck.length){toast(`Deck done: ${got} got it`);shuffle()}else show()};
+ $('#cMiss').onclick=()=>{sfx('bad');deck.push(deck[pos]);pos++;show()};
+ $('#cShuf').onclick=()=>{sfx('pop');shuffle()};
+ $('#dF').onclick=()=>{fold=true;$('#dF').classList.add('on');$('#dA').classList.remove('on');sfx('pop');shuffle()};
+ $('#dA').onclick=()=>{fold=false;$('#dA').classList.add('on');$('#dF').classList.remove('on');sfx('pop');shuffle()};
+ $('#dD').onclick=()=>{termFirst=!termFirst;$('#dD').textContent=termFirst?'Term first':'Clue first';sfx('pop');show()};
+ shuffle();
+};
+/* ================= GRAPH BUILDER (fill in the graph) ================= */
+const BX=q=>40+q*34;
+const GB=(()=>{
+ const D=q=>9-.8*q,S=q=>1+.8*q;
+ const ext=(k,tab,t,f)=>{
+  const c={np:[q=>3+.8*q,3.75,6,'MSC',.3,7.5],nc:[q=>7-.8*q,3.75,4,'MSB',.3,7.8],pc:[q=>11-.8*q,6.25,6,'MSB',2.5,9.4],pp:[q=>-1+.8*q,6.25,4,'MSC',1.6,9.4]}[k];
+  const [soc,qo,po,sn,a,b]=c,prod=sn==='MSC',neg=k[0]==='n';
+  const cx=(X(qo)+X(5)*2)/3,cy=(Y(po)+Y(soc(5))+Y(5))/3;
+  return {tab,t,f,
+   draw:()=>axes()+ln(D,.4,9.4,'#1f8fd0',4)+ln(S,.2,9.4,'#3d9b35',4)+ln(soc,a,b,'#e04a76',3.5,'8 6')+vdash(5,5)+vdash(qo,po,'#e04a76')+dot(5,5,'#3c3c44')+dot(qo,po,'#e04a76'),
+   dwl:`${X(qo)},${Y(po)} ${X(5)},${Y(soc(5))} ${X(5)},${Y(5)}`,
+   slots:[[X(9.4)+20,Y(D(9.4)),prod?'D = MPB = MSB':'D = MPB',prod?'D=MSB':'D=MPB'],[X(9.4)+20,Y(S(9.4)),prod?'S = MPC':'S = MPC = MSC',prod?'S=MPC':'S=MSC'],
+    [X(b)+20,Y(soc(b)),sn,sn],[X(5),288,'Free market quantity','Qfm'],[X(qo),288,'Socially optimal quantity','Qso'],[cx+(neg?-4:4),cy,'Deadweight loss','DWL']],
+   extra:['MR','ATC'],
+   q:['Which policy fixes this externality?',['Per-unit tax equal to the external cost','Per-unit subsidy equal to the external benefit','Lump-sum tax','Price ceiling at P = MC'],neg?0:1],
+   w:neg?`<p>${prod?'Producers only count their private cost (MPC), but production also puts a cost on other people, so <b>MSC is above MPC</b>.':'Consumers only count their private benefit (MPB), but consuming it hurts other people, so <b>MSB is below MPB</b>.'} The free market makes <b>Q<sub>fm</sub></b> (where MPB = MPC). That's <b>more</b> than the socially optimal <b>Q<sub>so</sub></b> (where MSB = MSC), so there's <b>overallocation</b> and a <b>deadweight loss</b> triangle.</p><p><b>Policy:</b> a <b>per-unit tax equal to the external cost</b>. It ${prod?'shifts supply (MPC) up onto MSC':'shifts the private curve down onto MSB'}, so the market makes Q<sub>so</sub> and the DWL goes away.</p><p><b>Tips:</b> Negative = Left (Q<sub>so</sub> &lt; Q<sub>fm</sub>). ${prod?'Production = the supply side is doubled.':'Consumption = the demand side is doubled.'} The DWL triangle points toward Q<sub>fm</sub>. At Q<sub>fm</sub>, MSB &lt; MSC.</p>`
+    :`<p>${prod?'Producing it creates benefits for others, so society’s cost is lower: <b>MSC is below MPC</b>.':'Consumers only count their private benefit (MPB), but others benefit too (flu shots, education), so <b>MSB is above MPB</b>.'} The free market makes <b>Q<sub>fm</sub></b> (MPB = MPC). That's <b>less</b> than the socially optimal <b>Q<sub>so</sub></b> (MSB = MSC), so there's <b>underallocation</b> and a <b>deadweight loss</b>.</p><p><b>Policy:</b> a <b>per-unit subsidy equal to the external benefit</b>. It ${prod?'shifts supply down onto MSC':'shifts demand (MPB) up onto MSB'}, so the market makes Q<sub>so</sub> and the DWL goes away.</p><p><b>Tips:</b> Positive = Right (Q<sub>so</sub> &gt; Q<sub>fm</sub>). ${prod?'Production = the supply side is doubled.':'Consumption = the demand side is doubled.'} At Q<sub>fm</sub>, MSB &gt; MSC. Subsidy size = the vertical gap between the two curves.</p>`};
+ };
+ const MD=q=>10-q,MMR=q=>10-2*q,MMC=()=>2,AT=q=>2+8/q,QF=(8+Math.sqrt(32))/2;
+ const mono={tab:'c. Natural monopoly',t:'c. Natural monopoly (unregulated, fair return, socially optimal)',f:1,
+  draw:()=>{let atc='';for(let x=.9;x<=9.7;x+=.1)atc+=`${X(x)},${Y(Math.min(10.4,AT(x)))} `;
+   const h=(q,p,col)=>`<line x1="40" y1="${Y(p)}" x2="${X(q)}" y2="${Y(p)}" stroke="${col}" stroke-width="2" stroke-dasharray="4 4"/>`+vdash(q,p,col)+dot(q,p,col);
+   return axes()+`<polyline points="${atc}" fill="none" stroke="#f07c1e" stroke-width="3.5"/>`+ln(MD,0,9.7,'#1f8fd0',4)+ln(MMR,0,4.9,'#1f8fd0',2.5,'6 5')+ln(MMC,0,9.7,'#e04a76',3.5)+h(4,6,'#7c4bc8')+h(QF,MD(QF),'#139a86')+h(8,2,'#e04a76')+vdash(4,2,'#7c4bc8')},
+  slots:[[132,60,'Demand (D = AR = P)','D'],[X(4.6)+22,Y(.8),'MR','MR'],[X(9.7)+22,Y(2)+12,'MC','MC'],[X(9.7)+22,Y(AT(9.7))-14,'ATC','ATC'],
+   [X(4),288,'Unregulated quantity','Qm'],[X(QF),288,'Fair return quantity','Qfr'],[X(8),288,'Socially optimal quantity','Qso'],
+   [20,Y(6),'Unregulated price','Pm'],[20,Y(MD(QF)),'Fair return price','Pfr'],[20,Y(2),'Socially optimal price','Pso']],
+  extra:['MSC','Lorenz curve'],
+  q:['How could the government help the firm make the socially optimal quantity?',['Set a price ceiling at P = MC and give a lump-sum subsidy to cover the loss','Put a per-unit tax on the monopoly','Set a price ceiling at P = ATC with no subsidy','Break it into many small firms'],0],
+  w:`<p>A <b>natural monopoly</b> has economies of scale: ATC is still <b>falling</b> where demand crosses MC, so one firm can supply the market cheapest.</p><ul class="clean"><li><b>Unregulated:</b> MR = MC gives <b>Q<sub>m</sub></b>, then go up to demand for <b>P<sub>m</sub></b>. Too little output, P &gt; MC, DWL.</li><li><b>Fair return:</b> price ceiling where <b>P = ATC</b> gives Q<sub>fr</sub>. Normal profit (break-even).</li><li><b>Socially optimal:</b> price ceiling where <b>P = MC</b> gives Q<sub>so</sub>. No DWL, but P &lt; ATC, so the firm takes a loss.</li></ul><p><b>How the government gets Q<sub>so</sub>:</b> set the ceiling at P = MC and give a <b>lump-sum subsidy</b> equal to the loss: <b>(ATC − P) × Q<sub>so</sub></b>. Lump-sum doesn't change MC, so output stays at Q<sub>so</sub>.</p><p><b>Tips:</b> Don't tax a monopoly; taxes limit supply, and that's already the problem. Order on the Q axis: Q<sub>m</sub> &lt; Q<sub>fr</sub> &lt; Q<sub>so</sub>. Order on the P axis: P<sub>m</sub> &gt; P<sub>fr</sub> &gt; P<sub>so</sub>.</p>`};
+ const gx=x=>60+x*300,gy=y=>270-y*250,LC=x=>x**2.6;
+ const lor={tab:'d. Lorenz curve',t:'d. Lorenz curve (perfect equality vs actual inequality)',f:1,
+  draw:()=>{let p='';for(let i=0;i<=50;i++)p+=`${gx(i/50)},${gy(LC(i/50))} `;
+   return `<line x1="60" y1="20" x2="60" y2="270" stroke="#3c3c44" stroke-width="2.5"/><line x1="60" y1="270" x2="360" y2="270" stroke="#3c3c44" stroke-width="2.5"/><line x1="360" y1="20" x2="360" y2="270" stroke="#e3e5e9" stroke-width="2"/>`+
+    `<polygon points="${gx(0)},${gy(0)} ${gx(1)},${gy(1)} ${p.trim().split(' ').reverse().join(' ')}" fill="rgba(255,216,74,.45)"/>`+
+    `<line x1="${gx(0)}" y1="${gy(0)}" x2="${gx(1)}" y2="${gy(1)}" stroke="#1f8fd0" stroke-width="3.5"/><polyline points="${p}" fill="none" stroke="#e04a76" stroke-width="4"/>`+
+    [.2,.4,.6,.8].map(x=>`<circle cx="${gx(x)}" cy="${gy(LC(x))}" r="4" fill="#e04a76"/>`).join('')+[20,40,60,80,100].map(v=>txt(gx(v/100),286,v,'#8b8d96','middle',11,500)).join('')},
+  slots:[[128,160,'Perfect equality (45° line)','Equality'],[290,206,'Lorenz curve (actual)','Lorenz'],[222,172,'Area A','A'],[338,250,'Area B','B'],[210,302,'% of families (households)','% families'],[30,140,'% of income','% inc']],
+  extra:['MSB','Deadweight loss'],
+  q:['How do you calculate the Gini coefficient from this graph?',['Area A ÷ (Area A + Area B)','Area B ÷ Area A','Area A × Area B','The slope of the Lorenz curve'],0],
+  w:`<p>The straight <b>45° line is perfect equality</b>: the bottom 20% of families get 20% of the income, 40% get 40%, and so on. The bowed <b>Lorenz curve</b> is the <b>actual</b> distribution. The bigger the "banana" between them, the more inequality.</p><p><b>Gini coefficient = Area A ÷ (Area A + Area B).</b> A + B is the whole triangle under the 45° line (half the box), so Gini = A ÷ 0.5. With quintile data (like 5%, 10%, 15%, 25%, 45%), add up the cumulative shares, find Area B as trapezoids under the curve, then A = 0.5 − B.</p><p><b>Tips:</b> Gini 0 = perfect equality; closer to 1 = more inequality. Transfer payments and progressive taxes shift the curve toward the 45° line. A Lorenz curve shows how income is <b>split</b>, not how much people make.</p>`};
+ return [ext('np','a. Negative production','a. Negative production externality',1),ext('pc','b. Positive consumption','b. Positive consumption externality',1),mono,lor,
+  ext('nc','Bonus: negative consumption','Bonus: negative consumption externality',0),ext('pp','Bonus: positive production','Bonus: positive production externality',0)];
+})();
+L.build=()=>`<div class="card"><p>These are the 4 graphs from your folder's <b>Interior Left</b> (a–d), plus 2 bonus externality graphs. Tap a label chip, then tap the numbered spot it belongs on. Finish the labels and answer the policy question, and you'll get what to write beside the graph in your own handwriting.</p><div class="row" id="gbTabs"></div></div>
+<div class="card"><h3 id="gbT"></h3><div class="two"><div class="fig"><svg id="gbG" viewBox="0 0 440 310"></svg></div><div><p class="big" id="gbS"></p><div class="chips" id="gbChips"></div><div id="gbQ"></div></div></div></div>
+<div class="card tip" id="gbW" style="display:none"></div>`;
+INIT.build=()=>{
+ let si=0,sel=null,filled,miss,chips;
+ const done=store.get('u6built',{});
+ const tabs=()=>{$('#gbTabs').innerHTML=GB.map((s,i)=>`<button class="pill sm${i===si?' on':''}" data-i="${i}">${done[i]?'✓ ':''}${s.tab}</button>`).join('')};
+ const load=i=>{si=i;sel=null;filled=new Set();miss=0;const s=GB[i];chips=s.slots.map(x=>x[2]).concat(s.extra).sort(()=>Math.random()-.5);
+  $('#gbT').textContent=s.t;$('#gbQ').innerHTML='';$('#gbW').style.display='none';tabs();render()};
+ const render=()=>{const s=GB[si],di=s.slots.findIndex(x=>x[3]==='DWL');
+  let g=(s.dwl&&filled.has(di)?`<polygon points="${s.dwl}" fill="rgba(226,70,60,.28)"/>`:'')+s.draw();
+  g+=s.slots.map((sl,j)=>{const [x,y,,sh]=sl;if(filled.has(j)){const w=sh.length*7.6+16;return `<g><rect x="${x-w/2}" y="${y-11}" width="${w}" height="22" rx="11" fill="#2fb35a"/>${txt(x,y+4.5,sh,'#fff','middle',12.5,800)}</g>`}
+   return `<g class="slot" data-j="${j}" role="button"><circle cx="${x}" cy="${y}" r="12" fill="#fff" stroke="#34beed" stroke-width="3"/>${txt(x,y+4.5,j+1,'#0b84c6','middle',13,800)}</g>`}).join('');
+  $('#gbG').innerHTML=g;
+  $('#gbChips').innerHTML=chips.map(c=>`<button class="chip${c===sel?' sel':''}${s.slots.some((x,j)=>x[2]===c&&filled.has(j))?' used':''}">${c}</button>`).join('');
+  $('#gbS').innerHTML=filled.size<s.slots.length?`${filled.size} / ${s.slots.length} labels &middot; ${miss} miss${miss===1?'':'es'}`:`<span class="g">All labels right!</span> ${miss?miss+' miss'+(miss===1?'':'es'):'Perfect run.'}`;
+  if(filled.size===s.slots.length&&!$('#gbQ').innerHTML){const [ask,op,ans]=s.q;
+   $('#gbQ').innerHTML=`<p class="q" style="font-size:18px">${ask}</p><div class="opts">${op.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+   $('#gbQ').querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const ok=+b.dataset.i===ans;sfx(ok?'good':'bad');
+    if(!ok){b.classList.add('no');b.disabled=true;miss++;return}
+    b.classList.add('ok');$('#gbQ').querySelectorAll('.opt').forEach(x=>x.disabled=true);
+    const w=$('#gbW');w.style.display='block';w.innerHTML=`<h3>What to write beside graph ${s.tab.split('.')[0]}</h3>`+s.w;done[si]=1;store.set('u6built',done);tabs();
+    setTimeout(()=>w.scrollIntoView({behavior:'smooth',block:'start'}),150)}}};
+ $('#gbTabs').onclick=e=>{const b=e.target.closest('button');if(b){sfx('pop');load(+b.dataset.i)}};
+ $('#gbChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;sel=b.textContent===sel?null:b.textContent;sfx('pop');render()};
+ $('#gbG').onclick=e=>{const g=e.target.closest('.slot');if(!g)return;if(!sel){toast('Tap a label chip first');return}
+  const j=+g.dataset.j;if(GB[si].slots[j][2]===sel){filled.add(j);sel=null;sfx('good');render()}
+  else{miss++;sfx('bad');g.classList.add('bad');setTimeout(()=>render(),380);$('#gbS').innerHTML=`<span class="r">Not that spot.</span> ${filled.size} / ${GB[si].slots.length} labels`}};
+ load(0);
+};
+
+/* ================= NAME THAT GRAPH ================= */
+const WT=[['np','Negative externality in production'],['nc','Negative externality in consumption'],['pc','Positive externality in consumption'],['pp','Positive externality in production'],['nm','Natural monopoly'],['lor','Lorenz curve'],['unit','Per-unit tax or subsidy on a firm'],['lump','Lump-sum tax or subsidy on a firm'],['pub','Public good: MSB = MSC']];
+const WHY={np:'Two SUPPLY-side curves (MPC and MSC) → production. MSC is ABOVE MPC (an extra cost) → negative. Q<sub>o</sub> is LEFT of Q<sub>e</sub>. Fix: per-unit tax.',
+ nc:'Two DEMAND-side curves (MPB and MSB) → consumption. MSB is BELOW MPB → negative. Q<sub>o</sub> is LEFT of Q<sub>e</sub>. Fix: per-unit tax.',
+ pc:'Two DEMAND-side curves → consumption. MSB is ABOVE MPB (extra benefit) → positive. Q<sub>o</sub> is RIGHT of Q<sub>e</sub>. Fix: per-unit subsidy.',
+ pp:'Two SUPPLY-side curves → production. MSC is BELOW MPC → positive. Q<sub>o</sub> is RIGHT of Q<sub>e</sub>. Fix: per-unit subsidy.',
+ nm:'Demand + MR below it + a falling ATC that is still above MC where MC crosses demand → natural monopoly (economies of scale).',
+ lor:'A 45° line plus a bowed curve, % of families vs % of income → Lorenz curve. Bigger banana = more inequality.',
+ unit:'MC moved (MC₁ → MC₂) and so did quantity → per-unit (changes variable cost). Tax = MC up, Q down; subsidy = MC down, Q up.',
+ lump:'Only ATC moved; MC and Q stayed put → lump-sum (changes fixed cost only).',
+ pub:'Only social curves (D = MSB, S = MSC) and one optimal quantity where they cross → the socially optimal amount of a public good.'};
+function wgraph(k){
+ const R=(a,b)=>a+Math.random()*(b-a),col='#3c3c44';
+ const lab=(x,y,s)=>txt(x+5,y+4,s,col,'start',13);
+ const seg=(c,s)=>{let qa=.2,qb=9.0;if(s>0){qa=Math.max(qa,(.3-c)/s);qb=Math.min(qb,(10.4-c)/s)}else{qa=Math.max(qa,(10.4-c)/s);qb=Math.min(qb,(.3-c)/s)}return [qa,qb]};
+ const L2=(c,s,name)=>{const [a,b]=seg(c,s);return `<line x1="${X(a)}" y1="${Y(c+s*a)}" x2="${X(b)}" y2="${Y(c+s*b)}" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`+lab(X(b),Y(c+s*b),name)};
+ if(['np','nc','pc','pp'].includes(k)){
+  const a=R(.7,.9),c1=R(8.6,9.4),c2=R(.8,1.3),kk=R(1.6,2.4),qe=(c1-c2)/(2*a);
+  const prod=k==='np'||k==='pp',sg=k[0]==='n'?1:-1;let g=axes();
+  if(prod){const c3=c2+sg*kk,qo=(c1-c3)/(2*a);g+=L2(c1,-a,'D=MPB=MSB')+L2(c2,a,'S=MPC')+L2(c3,a,'MSC')+vdash(qe,c1-a*qe)+vdash(qo,c1-a*qo)+txt(X(qe),288,'Qe',col,'middle')+txt(X(qo),288,'Qo',col,'middle')}
+  else{const c3=c1-sg*kk,qo=(c3-c2)/(2*a);g+=L2(c2,a,'S=MPC=MSC')+L2(c1,-a,'D=MPB')+L2(c3,-a,'MSB')+vdash(qe,c2+a*qe)+vdash(qo,c2+a*qo)+txt(X(qe),288,'Qe',col,'middle')+txt(X(qo),288,'Qo',col,'middle')}
+  return g}
+ if(k==='nm'){let atc='';for(let x=.9;x<=9.6;x+=.1)atc+=`${X(x)},${Y(Math.min(10.4,2+8/x))} `;
+  return axes()+`<polyline points="${atc}" fill="none" stroke="${col}" stroke-width="3"/>`+L2(10,-1,'D=AR=P')+`<line x1="${X(0)}" y1="${Y(10)}" x2="${X(4.9)}" y2="${Y(.2)}" stroke="${col}" stroke-width="2.5" stroke-dasharray="6 5"/>`+lab(X(4.9),Y(.2)-6,'MR')+`<line x1="${X(0)}" y1="${Y(2)}" x2="${X(9.6)}" y2="${Y(2)}" stroke="${col}" stroke-width="3"/>`+lab(X(9.6),Y(2)+10,'MC')+lab(X(9.6),Y(2+8/9.6)-12,'ATC')}
+ if(k==='lor'){const gx=x=>60+x*300,gy=y=>270-y*250,e=R(2,3.2);let p='';for(let i=0;i<=40;i++)p+=`${gx(i/40)},${gy((i/40)**e)} `;
+  return `<line x1="60" y1="20" x2="60" y2="270" stroke="${col}" stroke-width="2.5"/><line x1="60" y1="270" x2="360" y2="270" stroke="${col}" stroke-width="2.5"/><line x1="60" y1="270" x2="360" y2="20" stroke="${col}" stroke-width="3"/><polyline points="${p}" fill="none" stroke="${col}" stroke-width="3"/>`+txt(66,18,'% of income',col,'start',12)+txt(360,292,'% of families',col,'end',12)}
+ if(k==='unit'||k==='lump'){const P=7,t=Math.random()<.5?1.5:-1,F=k==='lump'?(t>0?9:2):4,tt=k==='unit'?t:0;
+  const poly=(f,a,b,dash)=>{let s='';for(let x=a;x<=b;x+=.1)s+=`${X(x)},${Y(f(x))} `;return `<polyline points="${s}" fill="none" stroke="${col}" stroke-width="3" ${dash?'stroke-dasharray="6 5"':''}/>`};
+  let g=axes()+`<line x1="40" y1="${Y(P)}" x2="390" y2="${Y(P)}" stroke="${col}" stroke-width="3"/>`+txt(48,Y(P)-8,'P = MR',col,'start');
+  g+=poly(q=>1+q/2+4/q,.9,9,1)+lab(X(9),Y(1+4.5+4/9)+(tt+(F-4)/9>0?10:-10),'ATC₁')+poly(q=>1+tt+q/2+F/q,1.05,9,0)+lab(X(9),Y(1+tt+4.5+F/9)+(tt+(F-4)/9>0?-10:10),'ATC₂');
+  if(k==='unit'){g+=poly(q=>1+q,0,8.4,1)+lab(X(8.4),Y(9.4),'MC₁')+poly(q=>1+tt+q,Math.max(0,-tt),8.4-tt,0)+lab(X(8.4-tt),Y(9.4),'MC₂')+vdash(6,P)+vdash(6-tt,P)+txt(X(6),288,'Q₁',col,'middle')+txt(X(6-tt),288,'Q₂',col,'middle')}
+  else g+=poly(q=>1+q,0,8.4,0)+lab(X(8.4),Y(9.4),'MC')+vdash(6,P)+txt(X(6),288,'Q₁ = Q₂',col,'middle');
+  return g}
+ const n=R(3,6.5),c=R(3,6),d0=c+1.44*n;
+ return axes()+L2(d0,-1.44,'D=MSB')+`<line x1="40" y1="${Y(c)}" x2="380" y2="${Y(c)}" stroke="${col}" stroke-width="3"/>`+lab(330,Y(c)-14,'S=MSC')+vdash(n,c)+txt(X(n),288,'Q*',col,'middle');
+}
+L.which=()=>`<div class="card"><p>Same idea as worksheet question 10: look at the curve labels and decide what kind of graph it is. The curves are all the same color, like on the test.</p><div style="display:flex;justify-content:space-between;font-weight:700"><span id="wR"></span><span id="wS"></span></div><div class="meter"><i id="wM"></i></div>
+<div class="two"><div class="fig"><svg id="wG" viewBox="0 0 440 310"></svg></div><div><div class="opts" id="wO"></div><div class="exp" id="wE"></div></div></div></div>`;
+INIT.which=()=>{
+ const N=12;let r,sc,last,k;
+ const start=()=>{r=0;sc=0;last='';next()};
+ const next=()=>{if(r>=N){const pct=Math.round(sc/N*100);$('#wG').innerHTML=txt(220,140,`${sc} / ${N}`,'#3c3c44','middle',44,800)+txt(220,180,pct>=90?'Graph master!':'Run it again','#0b84c6','middle',20,700);
+   $('#wO').innerHTML=`<button class="pill" id="wA">Play again</button>`;$('#wE').style.display='none';$('#wA').onclick=()=>{sfx('open');start()};sfx(pct>=90?'good':'pop');$('#wM').style.width='100%';return}
+  do{k=WT[Math.floor(Math.random()*WT.length)][0]}while(k===last);last=k;
+  $('#wG').innerHTML=wgraph(k);$('#wR').textContent=`Graph ${r+1} of ${N}`;$('#wS').textContent=`Score ${sc}`;$('#wM').style.width=(r/N*100)+'%';
+  $('#wO').innerHTML=WT.map(([id,n])=>`<button class="opt" data-k="${id}">${n}</button>`).join('');$('#wE').style.display='none'};
+ $('#wO').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const ok=b.dataset.k===k;
+  $('#wO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.k===k)x.classList.add('ok')});if(!ok)b.classList.add('no');
+  if(ok)sc++;sfx(ok?'good':'bad');const ex=$('#wE');ex.style.display='block';
+  ex.innerHTML=`<b class="${ok?'g':'r'}">${ok?'Correct!':'Not quite.'}</b> ${WHY[k]}<div class="row"><button class="pill sm" id="wN">${r+1<N?'Next graph':'See score'}</button></div>`;
+  $('#wN').onclick=()=>{r++;sfx('pop');next()};$('#wN').focus({preventScroll:true})};
+ start();
+};
+
 INIT.eff=()=>{
  const A=[4,3,2,1,0],J=[5,4,3,2,1],r=$('#parkR');
  const draw=()=>{const n=+r.value,msb=A[n-1]+J[n-1];
@@ -498,17 +768,6 @@ INIT.ineq=()=>{
  $('#taxSort').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const it=b.closest('.item');if(it.classList.contains('done'))return;const ok=b.dataset.a===T[+it.dataset.i][1];
   it.classList.add('done',ok?'ok':'no');sfx(ok?'good':'bad');dn++;if(ok)ri++;$('#taxScore').textContent=`${ri} / ${dn} correct`};
 };
-INIT.cards=()=>{
- let deck=CARDS.map((c,i)=>i),pos=0,got=0;const fc=$('#fc');
- const shuffle=()=>{deck.sort(()=>Math.random()-.5);pos=0;got=0;show()};
- const show=()=>{fc.classList.remove('flip');const c=CARDS[deck[pos%deck.length]];
-  setTimeout(()=>{$('#fcF').textContent=c[1];$('#fcB').textContent=c[0]},150);
-  $('#cardM').style.width=(pos/deck.length*100)+'%';$('#cardS').textContent=`Card ${Math.min(pos+1,deck.length)} of ${deck.length}  ·  got ${got}`};
- fc.onclick=()=>{fc.classList.toggle('flip');sfx('pop')};
- $('#cGot').onclick=()=>{got++;sfx('good');pos++;if(pos>=deck.length){toast(`Deck done: ${got}/${deck.length}`);shuffle()}else show()};
- $('#cMiss').onclick=()=>{sfx('bad');deck.push(deck[pos]);pos++;show()};
- $('#cShuf').onclick=()=>{sfx('pop');shuffle()};shuffle();
-};
 INIT.quiz=()=>{
  const N=15;let set,qi,score,miss;const box=$('#qz');
  const start=()=>{set=QZ.map((q,i)=>i).sort(()=>Math.random()-.5).slice(0,N);qi=0;score=0;miss=[];render()};
@@ -534,9 +793,13 @@ INIT.quiz=()=>{
 const tick=()=>{const d=new Date();let h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');const ap=h>=12?'PM':'AM';h=h%12||12;
  $('#time').textContent=`${h}:${m}`;$('#date').textContent=d.toLocaleDateString(undefined,{weekday:'short'})+' '+(d.getMonth()+1)+'/'+d.getDate()+'  '+ap};
 tick();setInterval(tick,10000);
-$('#muteBtn').onclick=()=>{initAudio();setMute(!muted);toast(muted?'Music off':'Music on')};
+const MODES=['auto','plaza','quiz','lab','study','off'];
+function applyMode(){if(mmode==='off'){setMute(true);$('#nowp').textContent='Music off'}else{setMute(false);setTrack(mmode==='auto'?(cur>=0?AUTO[CH_LIST[cur].id]||'study':'plaza'):mmode);$('#nowp').textContent='\u266A '+(mmode==='auto'?'Auto: ':'')+TR[trk].name}
+ try{localStorage.setItem('u6music',mmode)}catch(e){}}
+$('#muteBtn').onclick=()=>{initAudio();mmode=MODES[(MODES.indexOf(mmode)+1)%MODES.length];applyMode();
+ toast(mmode==='off'?'Music off':mmode==='auto'?'Music: Auto (changes with each channel)':'Music: '+TR[mmode].name)};
 $('#wiiBtn').onclick=()=>{sfx('pop');toast('Pick a channel. Esc or "Wii Menu" goes back.')};
-const startUp=()=>{initAudio();try{if(localStorage.getItem('u6mute')==='1')setMute(true)}catch(e){}sfx('open');const w=$('#warn');w.style.transition='opacity .4s';w.style.opacity=0;setTimeout(()=>w.remove(),400)};
+const startUp=()=>{initAudio();try{const m=localStorage.getItem('u6music');if(MODES.includes(m))mmode=m}catch(e){}applyMode();sfx('open');const w=$('#warn');w.style.transition='opacity .4s';w.style.opacity=0;setTimeout(()=>w.remove(),400)};
 $('#warn').addEventListener('click',startUp,{once:true});
 $('#warn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '||e.key==='a')$('#warn').click()});
 }
