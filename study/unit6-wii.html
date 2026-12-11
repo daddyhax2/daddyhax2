@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 6 Wii study menu</title>
+<meta name="claude:search" content="An AP Microeconomics Unit 6 study guide built to look like a game console's channel menu, with a blue pointing-hand cursor and its own looping background music. Each channel opens an interactive lesson: market efficiency, externality graphs with tax and subsidy fixes, public goods sorting, monopoly regulation, Lorenz curves and taxes, flashcards and a practice quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly console menu, calm and playful, like turning on the console after school.
+   IDEA: the page IS the channel menu: tiles, channel preview screen, clock bar, pointer hand.
+   PICTURE: a 4x3 grid of glossy channel tiles with tiny animated scenes; each opens a working lesson.
+   COLOUR and TYPE: console white and pale grey stripes, the console's sky blue #34beed, ink #3c3c44; M PLUS Rounded.
+   LAYOUT: grid fills the first screen, curved clock bar pinned at the bottom; channels open full screen. */
+:root{color-scheme:light;--blue:#34beed;--deep:#0b84c6;--ink:#3c3c44;--soft:#8b8d96;--tile:#fdfdfd;--good:#2fb35a;--bad:#e2463c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;
+ background:repeating-linear-gradient(0deg,#eef0f3 0 2px,#e6e8ec 2px 4px)}
+@media(pointer:fine){body,button,a,input,label{cursor:none}}
+button{font:inherit;color:inherit}
+/* ---------- warning screen ---------- */
+#warn{position:fixed;inset:0;z-index:50;background:#fff;display:grid;place-items:center;text-align:center;padding:24px}
+#warn h1{font-size:clamp(26px,4vw,40px);margin:0 0 10px;color:#222;display:flex;gap:12px;align-items:center;justify-content:center}
+#warn .tri{width:40px;height:36px}
+#warn p{max-width:640px;margin:8px auto;font-size:17px;color:#444}
+#warn .press{margin-top:34px;font-size:20px;color:#666;animation:blink 1.6s ease-in-out infinite}
+.abtn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e9e9ec;border:2px solid #bbb;font-weight:800;color:#555;vertical-align:middle;margin:0 4px}
+@keyframes blink{50%{opacity:.25}}
+/* ---------- menu ---------- */
+#menu{position:fixed;inset:0;display:flex;flex-direction:column}
+#grid{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:clamp(10px,1.6vw,22px);padding:clamp(14px,3vw,40px) clamp(14px,5vw,80px) 12px;max-width:1240px;width:100%;margin:0 auto;transition:opacity .35s}
+.tile{position:relative;border:0;padding:0;border-radius:22px;background:linear-gradient(#fff,#f1f2f4);box-shadow:inset 0 0 0 3px #d4d6db,0 3px 0 #c9ccd2;overflow:hidden;transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s;aspect-ratio:16/10;max-height:100%;width:100%;align-self:center}
+.tile.empty{background:linear-gradient(#e2e4e8,#d9dbe0);box-shadow:inset 0 0 0 3px #cfd2d7}
+.tile:not(.empty):hover,.tile:not(.empty):focus-visible{transform:scale(1.07);box-shadow:inset 0 0 0 4px var(--blue),0 0 0 4px rgba(52,190,237,.35),0 10px 22px rgba(0,0,0,.15);outline:none;z-index:2}
+.tile svg{position:absolute;inset:0;width:100%;height:100%}
+.tile .lbl{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-weight:800;font-size:clamp(11px,1.35vw,18px);color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.35);padding:0 6px;line-height:1.15}
+.tile .num{position:absolute;left:8%;top:7%;font-weight:800;font-size:clamp(10px,1.1vw,14px);background:rgba(255,255,255,.88);color:var(--ink);border-radius:10px;padding:1px 9px}
+/* bottom bar */
+#bar{position:relative;height:clamp(110px,17vh,150px);flex:none}
+#bar svg.base{position:absolute;inset:0;width:100%;height:100%}
+#clock{position:absolute;left:50%;top:18%;transform:translateX(-50%);text-align:center;color:#8e9099;white-space:nowrap}
+#clock b{display:block;font-size:clamp(30px,5vw,52px);font-weight:500;letter-spacing:2px;line-height:1}
+#clock span{font-size:clamp(14px,2vw,22px);color:#9a9ca4}
+.round{position:absolute;bottom:22%;width:clamp(64px,9vw,92px);height:clamp(64px,9vw,92px);border-radius:50%;border:0;background:radial-gradient(circle at 50% 35%,#fff,#e4e6ea 70%);box-shadow:inset 0 0 0 3px #c6c9cf,0 3px 6px rgba(0,0,0,.15);font-weight:800;color:#9a9ca4;font-size:clamp(14px,2vw,22px);transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.round:hover,.round:focus-visible{transform:scale(1.1);box-shadow:inset 0 0 0 4px var(--blue),0 0 0 4px rgba(52,190,237,.3);outline:none;color:var(--deep)}
+#wiiBtn{left:clamp(10px,4vw,60px)}#muteBtn{right:clamp(10px,4vw,60px)}
+#muteBtn svg{width:46%;height:46%}
+/* ---------- channel preview + screen ---------- */
+#chan{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;background:#f4f5f7}
+#chan.on{display:flex;animation:zoomIn .38s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes zoomIn{from{transform:scale(.35);opacity:0;border-radius:40px}to{transform:none;opacity:1}}
+#banner{flex:none;position:relative;height:clamp(84px,13vh,120px);color:#fff;display:flex;align-items:center;padding:0 clamp(16px,5vw,64px);overflow:hidden}
+#banner h2{margin:0;font-size:clamp(22px,3.6vw,40px);line-height:1.05;text-shadow:0 3px 4px rgba(0,0,0,.25);position:relative}
+#banner small{display:block;font-size:clamp(13px,1.6vw,17px);opacity:.92;font-weight:500}
+#banner::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.09) 0 18px,transparent 18px 44px);animation:slide 6s linear infinite}
+@keyframes slide{to{background-position:200px 0}}
+#body{flex:1;overflow:auto;padding:clamp(16px,3vw,36px) clamp(14px,5vw,64px) 30px}
+.wrap{max-width:1000px;margin:0 auto}
+#foot{flex:none;height:86px;display:flex;justify-content:center;align-items:center;gap:clamp(12px,4vw,60px);background:linear-gradient(#e8eaee,#d9dce1);border-top:3px solid var(--blue)}
+.pill{min-width:min(220px,40vw);height:56px;border-radius:30px;border:0;background:linear-gradient(#fff,#e9ebee);box-shadow:inset 0 0 0 3px #c4c7cd,0 3px 0 #b8bbc2;font-weight:800;font-size:18px;color:#666;transition:transform .15s cubic-bezier(.3,1.6,.5,1),box-shadow .15s;padding:0 18px}
+.pill:hover,.pill:focus-visible{transform:scale(1.06);box-shadow:inset 0 0 0 4px var(--blue),0 0 0 4px rgba(52,190,237,.3);color:var(--deep);outline:none}
+.pill.sm{height:44px;min-width:0;font-size:15px}
+.pill.on{background:linear-gradient(#5fd0f5,#22a6dc);color:#fff;box-shadow:inset 0 0 0 3px #1690c4}
+/* lesson content */
+.card{background:#fff;border-radius:20px;box-shadow:inset 0 0 0 3px #e0e2e6;padding:clamp(16px,2.5vw,26px);margin:0 0 18px}
+.card h3{margin:0 0 8px;font-size:clamp(20px,2.4vw,26px);line-height:1.15}
+.card p{margin:6px 0}
+.tip{background:#e6f7fd;box-shadow:inset 0 0 0 3px #a9e3f7}
+.tip h3{color:var(--deep)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.fig svg{width:100%;height:auto;display:block;background:#fbfcfd;border-radius:14px;box-shadow:inset 0 0 0 2px #e3e5e9}
+.big{font-size:clamp(18px,2.2vw,22px);font-weight:700}
+.tag{display:inline-block;border-radius:10px;padding:0 9px;font-weight:700;font-size:14px;background:#eef0f3}
+.g{color:var(--good)}.r{color:var(--bad)}.b{color:var(--deep)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:2px solid #eef0f3;text-align:right}
+th:first-child,td:first-child{text-align:left}
+tr.hl td{background:#e6f7fd;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--blue);height:30px}
+.sort{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.item{background:#f6f7f9;border-radius:16px;padding:12px;box-shadow:inset 0 0 0 2px #e3e5e9}
+.item b{display:block;margin-bottom:6px}
+.item .row{margin:6px 0 0;gap:6px}
+.item .why{font-size:14px;margin-top:8px;display:none}
+.item.done .why{display:block}
+.item.ok{box-shadow:inset 0 0 0 3px var(--good)}.item.no{box-shadow:inset 0 0 0 3px var(--bad)}
+ul.clean{margin:6px 0;padding-left:20px}ul.clean li{margin:4px 0}
+/* quiz */
+.q{font-size:clamp(18px,2.2vw,22px);font-weight:700;margin:4px 0 14px;line-height:1.35}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;border:0;border-radius:16px;padding:12px 16px;background:linear-gradient(#fff,#f1f2f4);box-shadow:inset 0 0 0 3px #d4d6db;font-size:16px;transition:transform .15s cubic-bezier(.3,1.6,.5,1),box-shadow .15s;min-height:48px}
+.opt:hover:not(:disabled){transform:scale(1.02);box-shadow:inset 0 0 0 4px var(--blue)}
+.opt.ok{box-shadow:inset 0 0 0 4px var(--good);background:#eafaf0}
+.opt.no{box-shadow:inset 0 0 0 4px var(--bad);background:#fdeceb}
+.meter{height:14px;border-radius:8px;background:#e5e7eb;overflow:hidden;margin:6px 0 14px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#5fd0f5,#22a6dc);transition:width .4s}
+.exp{margin-top:14px;border-radius:14px;padding:12px 14px;background:#f3f4f6;display:none}
+.flash{perspective:900px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transition:transform .5s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d;border:0;width:100%;background:none;padding:0}
+.fc.flip{transform:rotateY(180deg)}
+.fc>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;display:grid;place-items:center;padding:24px;text-align:center;box-shadow:inset 0 0 0 3px #d4d6db;background:#fff;font-size:19px}
+.fc>div.back{transform:rotateY(180deg);background:linear-gradient(#5fd0f5,#22a6dc);color:#fff;font-size:clamp(26px,4vw,36px);font-weight:800;box-shadow:none}
+/* cursor */
+#hand{position:fixed;left:0;top:0;width:52px;height:64px;z-index:100;pointer-events:none;transform-origin:19px 4px;will-change:transform;display:none;filter:drop-shadow(2px 4px 3px rgba(0,0,0,.28))}
+@media(pointer:fine){#hand{display:block}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);opacity:0;background:#fff;border-radius:18px;box-shadow:inset 0 0 0 3px var(--blue),0 8px 20px rgba(0,0,0,.18);padding:10px 20px;font-weight:700;z-index:60;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+#toast.on{transform:translate(-50%,0);opacity:1}
+@media(max-width:700px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));overflow:auto;grid-auto-rows:auto}.tile{aspect-ratio:16/10}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="warn" role="button" tabindex="0">
+ <div>
+  <h1><svg class="tri" viewBox="0 0 40 36"><path d="M20 2 38 34H2z" fill="#ffd400" stroke="#222" stroke-width="3" stroke-linejoin="round"/><rect x="18" y="12" width="4" height="12" rx="2" fill="#222"/><circle cx="20" cy="29" r="2.4" fill="#222"/></svg>STUDY WARNING &ndash; UNIT 6</h1>
+  <p>Market Failure and the Role of Government. Topics 6.1 to 6.5, built from your class slides and the old AP exam questions your teacher used.</p>
+  <p>Play every channel, then hit the Quiz channel until you're scoring 90% or higher.</p>
+  <div class="press">Press <span class="abtn">A</span> (click) to continue.</div>
+ </div>
+</div>
+
+<div id="menu">
+ <div id="grid"></div>
+ <div id="bar">
+  <svg class="base" viewBox="0 0 1000 150" preserveAspectRatio="none"><defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f4f6"/><stop offset="1" stop-color="#d8dbe0"/></linearGradient></defs>
+   <path d="M0 22 H230 C290 22 300 62 360 62 H640 C700 62 710 22 770 22 H1000 V150 H0Z" fill="url(#bg1)"/>
+   <path d="M0 22 H230 C290 22 300 62 360 62 H640 C700 62 710 22 770 22 H1000" fill="none" stroke="#34beed" stroke-width="4" vector-effect="non-scaling-stroke"/></svg>
+  <div id="clock"><b id="time">--:--</b><span id="date"></span></div>
+  <button class="round" id="wiiBtn" aria-label="How to use">Wii</button>
+  <button class="round" id="muteBtn" aria-label="Music on or off"><svg viewBox="0 0 24 24"><path id="noteP" d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/><path id="slash" d="M3 3l18 18" stroke="#e2463c" stroke-width="2.6" stroke-linecap="round" style="display:none"/></svg></button>
+ </div>
+</div>
+
+<div id="chan">
+ <div id="banner"><h2 id="bt"></h2></div>
+ <div id="body"><div class="wrap" id="content"></div></div>
+ <div id="foot"><button class="pill" id="back">Wii Menu</button><button class="pill" id="next">Next channel</button></div>
+</div>
+<div id="toast"></div>
+
+<svg id="hand" viewBox="-4 -4 56 68" aria-hidden="true">
+ <defs><g id="hs">
+  <rect x="13" y="0" width="12" height="30" rx="6"/>
+  <rect x="6" y="20" width="36" height="34" rx="13"/>
+  <circle cx="30" cy="22" r="6"/><circle cx="36.5" cy="25" r="5.6"/>
+  <ellipse cx="7" cy="36" rx="6" ry="10" transform="rotate(-25 7 36)"/>
+ </g>
+ <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fd3ff"/><stop offset="1" stop-color="#1886d6"/></linearGradient></defs>
+ <use href="#hs" fill="#0a4f86" stroke="#0a4f86" stroke-width="7" stroke-linejoin="round"/>
+ <use href="#hs" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+ <use href="#hs" fill="url(#hg)"/>
+ <path d="M15 4v20" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/>
+ <text x="24" y="47" text-anchor="middle" font-family="M PLUS Rounded 1c,sans-serif" font-weight="800" font-size="20" fill="#fff" stroke="#0a4f86" stroke-width="1">1</text>
+</svg>
+
+<script>
+{
+/* ================= AUDIO: original menu loop + sound effects ================= */
+let ac=null,master=null,musicGain=null,muted=false,nextT=0,step=0,timer=null;
+const mtof=m=>440*2**((m-69)/12);
+function initAudio(){
+ if(ac)return;
+ try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+ master=ac.createGain();master.gain.value=.8;master.connect(ac.destination);
+ musicGain=ac.createGain();musicGain.gain.value=.55;musicGain.connect(master);
+ nextT=ac.currentTime+.1;timer=setInterval(sched,40);
+}
+function tone(t,f,dur,type,vol,dest,att=.01){
+ const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05);
+}
+function vib(t,m,dur,vol){ // soft mallet: sine + octave overtone, gentle tremolo
+ const f=mtof(m);tone(t,f,dur,'sine',vol,musicGain,.005);tone(t,f*4,dur*.25,'sine',vol*.18,musicGain,.002);
+}
+function hat(t,vol){
+ const n=ac.sampleRate*.05,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+ const s=ac.createBufferSource(),hp=ac.createBiquadFilter(),g=ac.createGain();
+ hp.type='highpass';hp.frequency.value=7000;g.gain.value=vol;s.buffer=b;s.connect(hp);hp.connect(g);g.connect(musicGain);s.start(t);
+}
+const BPM=94,S16=60/BPM/4;
+const CH=[[53,57,60,64],[50,53,57,60],[55,58,62,65],[48,52,58,62],[57,60,64,67],[50,53,57,60],[55,58,62,65],[48,53,55,58]];
+const BASS=[41,38,43,36,45,38,43,36];
+const MEL=[[[0,69,3],[3,72,3],[6,76,4],[10,74,2],[12,72,4]],[[0,77,4],[4,76,2],[6,74,4],[10,69,6]],[[0,70,3],[3,74,3],[6,77,4],[10,76,2],[12,74,4]],[[0,76,4],[4,79,4],[8,74,8]],
+ [[0,72,3],[3,76,3],[6,79,4],[10,81,2],[12,79,4]],[[0,77,4],[4,74,4],[8,69,4],[12,72,4]],[[0,70,2],[2,74,4],[6,79,4],[10,77,2],[12,74,4]],[[0,72,8],[8,70,4],[12,67,4]]];
+function sched(){
+ while(nextT<ac.currentTime+.15){
+  const bar=Math.floor(step/16)%8,s=step%16,swing=(s%2===1)?S16*.28:0,t=nextT+swing;
+  if(!muted){
+   if(s===0||s===6||s===10)CH[bar].forEach(m=>tone(t,mtof(m),s===0?1.1:.5,'triangle',.045,musicGain,.02));
+   if(s===0||s===7)tone(t,mtof(BASS[bar]),.55,'sine',.22,musicGain,.01);
+   if(s===10)tone(t,mtof(BASS[bar]+7),.3,'sine',.14,musicGain,.01);
+   if(s%4===2)hat(t,.05);
+   MEL[bar].forEach(([st,m,l])=>{if(st===s)vib(t,m,l*S16*1.6,.11)});
+  }
+  nextT+=S16;step++;
+ }
+}
+function sfx(kind){
+ if(!ac||muted&&kind==='tick')return;const t=ac.currentTime;
+ if(kind==='tick')tone(t,2400,.04,'sine',.05,master,.002);
+ if(kind==='pop'){tone(t,660,.12,'sine',.18,master,.003);tone(t+.05,990,.14,'sine',.12,master,.003)}
+ if(kind==='open'){[60,64,67,72].forEach((m,i)=>tone(t+i*.06,mtof(m+12),.3,'sine',.12,master,.004))}
+ if(kind==='back'){[72,67,60].forEach((m,i)=>tone(t+i*.06,mtof(m+12),.25,'sine',.1,master,.004))}
+ if(kind==='good'){[72,76,79,84].forEach((m,i)=>tone(t+i*.07,mtof(m),.35,'triangle',.14,master,.004))}
+ if(kind==='bad'){tone(t,180,.35,'square',.06,master,.005);tone(t+.12,140,.4,'square',.06,master,.005)}
+}
+function setMute(v){muted=v;if(musicGain)musicGain.gain.setTargetAtTime(v?0:.55,ac.currentTime,.1);
+ document.getElementById('slash').style.display=v?'block':'none';try{localStorage.setItem('u6mute',v?'1':'0')}catch(e){}}
+
+/* ================= CURSOR ================= */
+const hand=document.getElementById('hand');let hx=-100,hy=-100,tilt=-18,vx=0,press=1;
+addEventListener('pointermove',e=>{vx=e.clientX-hx;hx=e.clientX;hy=e.clientY});
+addEventListener('pointerdown',()=>press=.88);addEventListener('pointerup',()=>press=1);
+(function loop(){tilt+=((-18+Math.max(-14,Math.min(14,vx*.8)))-tilt)*.15;vx*=.8;
+ hand.style.transform=`translate(${hx-19}px,${hy-4}px) rotate(${tilt}deg) scale(${press})`;requestAnimationFrame(loop)})();
+document.addEventListener('pointerover',e=>{if(e.target.closest('button,.tile,input,[role=button]'))sfx('tick')});
+
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* graph helpers (data coords 0..10 → svg 400x300 with margins) */
+const X=q=>40+q*34,Y=p=>270-p*25;
+const ln=(f,a,b,col,w=3,dash='')=>`<line x1="${X(a)}" y1="${Y(f(a))}" x2="${X(b)}" y2="${Y(f(b))}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
+const txt=(x,y,s,col='#3c3c44',anchor='start',size=13,w=700)=>`<text x="${x}" y="${y}" fill="${col}" font-size="${size}" font-weight="${w}" text-anchor="${anchor}" font-family="M PLUS Rounded 1c,sans-serif">${s}</text>`;
+const axes=(xl='Q',yl='P')=>`<line x1="40" y1="20" x2="40" y2="270" stroke="#3c3c44" stroke-width="2.5"/><line x1="40" y1="270" x2="390" y2="270" stroke="#3c3c44" stroke-width="2.5"/>${txt(26,24,yl,'#3c3c44','middle',15)}${txt(388,290,xl,'#3c3c44','end',15)}`;
+const vdash=(q,p,col='#9a9ca4')=>`<line x1="${X(q)}" y1="${Y(p)}" x2="${X(q)}" y2="270" stroke="${col}" stroke-width="2" stroke-dasharray="4 4"/>`;
+const dot=(q,p,col)=>`<circle cx="${X(q)}" cy="${Y(p)}" r="6" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+
+/* ================= CHANNELS ================= */
+const CH_LIST=[
+{id:'eff',n:'6.1',name:'Efficiency',sub:'Socially efficient vs inefficient outcomes',c1:'#3ec4f0',c2:'#1f8fd0',art:'scale'},
+{id:'ext',n:'6.2',name:'Externalities',sub:'Spillovers, DWL, taxes and subsidies',c1:'#8fd14f',c2:'#3d9b35',art:'factory'},
+{id:'pub',n:'6.3',name:'Public Goods',sub:'Nonexclusion, nonrival, free riders',c1:'#ffb547',c2:'#f07c1e',art:'light'},
+{id:'mono',n:'6.4',name:'Gov’t &amp; Monopoly',sub:'Antitrust, price ceilings, per-unit vs lump sum',c1:'#c48bf2',c2:'#7c4bc8',art:'crown'},
+{id:'ineq',n:'6.5',name:'Inequality',sub:'Lorenz curve, Gini, types of taxes',c1:'#ff8aa8',c2:'#e04a76',art:'banana'},
+{id:'tips',n:'',name:'Teacher’s Tricks',sub:'Every shortcut from the slides on one page',c1:'#5fd0f5',c2:'#2a7fd4',art:'note'},
+{id:'cards',n:'',name:'Name That Concept',sub:'Flashcards from the class review game',c1:'#ffd84a',c2:'#e0a800',art:'cards'},
+{id:'quiz',n:'',name:'Quiz Show',sub:'Old AP exam questions from your slides + more',c1:'#4b5bd8',c2:'#2a2f8f',art:'quiz'}
+];
+const ART={
+scale:`<g transform="translate(160 70)"><rect x="-4" y="0" width="8" height="70" fill="#fff"/><rect x="-30" y="66" width="60" height="10" rx="5" fill="#fff"/><g style="transform-origin:0 6px;animation:sw 3s ease-in-out infinite"><rect x="-80" y="2" width="160" height="7" rx="3" fill="#fff"/><path d="M-80 9l-18 34h36z M80 9l-18 34h36z" fill="none" stroke="#fff" stroke-width="3"/><rect x="-102" y="42" width="44" height="8" rx="4" fill="#fff"/><rect x="58" y="42" width="44" height="8" rx="4" fill="#fff"/><text x="-80" y="36" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">MB</text><text x="80" y="36" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">MC</text></g></g>`,
+factory:`<g transform="translate(95 60)"><rect x="0" y="40" width="130" height="62" fill="#fff"/><path d="M0 40l30-18v18l30-18v18l30-18v18" fill="#fff"/><rect x="100" y="0" width="18" height="44" fill="#fff"/><g fill="rgba(255,255,255,.85)"><circle cx="110" cy="-6" r="10" style="animation:puff 2.4s linear infinite"/><circle cx="118" cy="-6" r="8" style="animation:puff 2.4s linear infinite .8s"/><circle cx="104" cy="-6" r="9" style="animation:puff 2.4s linear infinite 1.6s"/></g><rect x="14" y="60" width="18" height="16" fill="#3d9b35" opacity=".5"/><rect x="44" y="60" width="18" height="16" fill="#3d9b35" opacity=".5"/><rect x="74" y="60" width="18" height="16" fill="#3d9b35" opacity=".5"/></g>`,
+light:`<g transform="translate(160 40)"><path d="M-14 120 -8 30h16l6 90z" fill="#fff"/><rect x="-12" y="18" width="24" height="14" rx="3" fill="#fff"/><path d="M-14 18 0 4 14 18z" fill="#fff"/><g style="transform-origin:0 25px;animation:beam 3s ease-in-out infinite"><path d="M0 25 120 0v50z" fill="rgba(255,255,255,.45)"/></g><rect x="-6" y="50" width="12" height="10" fill="#f07c1e" opacity=".5"/><rect x="-7" y="78" width="14" height="10" fill="#f07c1e" opacity=".5"/></g>`,
+crown:`<g transform="translate(160 62)" style="animation:bob 2.6s ease-in-out infinite"><path d="M-60 50-70-10-30 20 0-26 30 20 70-10 60 50z" fill="#fff"/><rect x="-60" y="50" width="120" height="14" rx="4" fill="#fff"/><circle cx="0" cy="22" r="9" fill="#7c4bc8" opacity=".6"/><circle cx="-34" cy="32" r="6" fill="#7c4bc8" opacity=".5"/><circle cx="34" cy="32" r="6" fill="#7c4bc8" opacity=".5"/></g>`,
+banana:`<g transform="translate(110 22)"><path d="M0 120 L110 10" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M0 120 Q90 120 110 10 Q60 90 0 120z" fill="rgba(255,255,255,.6)" style="animation:pulse 2.4s ease-in-out infinite"/><path d="M0 120 Q90 120 110 10" fill="none" stroke="#fff" stroke-width="5"/><path d="M0 0v120h120" fill="none" stroke="#fff" stroke-width="4"/></g>`,
+note:`<g transform="translate(160 75) rotate(-6)" style="animation:bob 3s ease-in-out infinite"><rect x="-70" y="-50" width="140" height="100" rx="10" fill="#fff"/><g stroke="#2a7fd4" stroke-width="5" stroke-linecap="round" opacity=".55"><path d="M-50-25h90M-50-5h70M-50 15h85M-50 35h50"/></g><circle cx="52" cy="-30" r="12" fill="#ffd84a"/></g>`,
+cards:`<g transform="translate(160 78)"><rect x="-60" y="-46" width="110" height="80" rx="12" fill="rgba(255,255,255,.55)" transform="rotate(-12)"/><g style="animation:flip 3.2s ease-in-out infinite;transform-origin:0 0"><rect x="-55" y="-40" width="110" height="80" rx="12" fill="#fff"/><text x="0" y="12" text-anchor="middle" font-size="40" font-weight="800" fill="#e0a800">?</text></g></g>`,
+quiz:`<g transform="translate(160 72)"><circle r="54" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="20 12" style="animation:spin 8s linear infinite"/><text y="22" text-anchor="middle" font-size="64" font-weight="800" fill="#fff">A</text></g>`
+};
+const css=document.createElement('style');css.textContent='@keyframes sw{50%{transform:rotate(7deg)}0%,100%{transform:rotate(-7deg)}}@keyframes puff{from{transform:translate(0,0);opacity:.9}to{transform:translate(30px,-50px) scale(2);opacity:0}}@keyframes beam{50%{transform:rotate(-20deg)}}@keyframes bob{50%{transform:translate(160px,56px)}}@keyframes pulse{50%{opacity:.25}}@keyframes flip{0%,40%{transform:scaleX(1)}50%{transform:scaleX(0)}60%,100%{transform:scaleX(1)}}@keyframes spin{to{transform:rotate(360deg)}}';
+document.head.appendChild(css);
+// fix bob keyframes for each group (they have their own translate) -> use wrapper translate instead
+const tileSVG=c=>`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g${c.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.c1}"/><stop offset="1" stop-color="${c.c2}"/></linearGradient></defs><rect x="10" y="10" width="300" height="180" rx="16" fill="url(#g${c.id})"/><ellipse cx="160" cy="18" rx="150" ry="18" fill="rgba(255,255,255,.25)"/>${ART[c.art].replace(/animation:bob[^;"]*;?/,'').replace('transform="translate(160 62)" style=""','transform="translate(160 62)"')}</svg>`;
+$('#grid').innerHTML=CH_LIST.map(c=>`<button class="tile" data-id="${c.id}" aria-label="${c.name}">${tileSVG(c)}${c.n?`<span class="num">${c.n}</span>`:''}<span class="lbl">${c.name}</span></button>`).join('')+'<div class="tile empty"></div>'.repeat(4);
+
+/* ================= LESSON CONTENT ================= */
+const L={};
+L.eff=()=>`
+<div class="card"><h3>The big idea: MB = MC</h3>
+<p>Make more of something as long as the <b>marginal benefit</b> is bigger than the <b>marginal cost</b>. Stop when they're equal.</p>
+<ul class="clean"><li><b>MB &gt; MC</b> → <span class="r">not enough</span> is being made (make more)</li><li><b>MC &gt; MB</b> → <span class="r">too much</span> is being made (make less)</li><li>Supply and demand in a normal competitive market lands right on MB = MC, so it's efficient with <b>no deadweight loss</b>.</li></ul></div>
+<div class="two"><div class="card"><h3>The invisible hand</h3><p>If people want computers and will pay for them, businesses have the <b>incentive</b> to make them for <b>profit</b>. Competition brings lower prices, better quality and more variety, and firms find the cheapest way to produce. Society's wants get met without the government stepping in.</p></div>
+<div class="card"><h3>Market failure</h3><p>When the free market <b>fails to satisfy society's wants</b> (the invisible hand doesn't work) and resources aren't allocated efficiently. Then the government might step in.</p><p class="big">The 4 market failures</p><ol><li>Public goods</li><li>Externalities (third-person side effects)</li><li>Imperfect competition (monopolies)</li><li>Unequal distribution of income</li></ol></div></div>
+<div class="card"><h3>Park builder: how many parks should society make?</h3>
+<p>Same table as your slides. Two people in society, and each extra park costs <b>$5</b>. Society's demand (MSB) = Adam + Jill added together. Slide the number of parks.</p>
+<div class="two"><div class="fig"><svg id="parkG" viewBox="0 0 400 300"></svg></div>
+<div><table><thead><tr><th>Parks</th><th>Adam</th><th>Jill</th><th>MSB</th><th>MSC</th></tr></thead><tbody id="parkT"></tbody></table>
+<input type="range" id="parkR" min="1" max="5" value="1" aria-label="Number of parks"><p id="parkV" class="big"></p></div></div></div>
+<div class="card tip"><h3>How your teacher asks it</h3><p>"What is the socially optimal quantity?" → find where <b>MSB = MSC</b>. "Why is it inefficient if only 1 park is made?" → <b>MSB &gt; MSC</b>, society wants more. "Why is it inefficient if 4 are made?" → <b>MSB &lt; MSC</b>, society wants less.</p></div>`;
+L.ext=()=>`
+<div class="card"><h3>What's an externality?</h3><p>A <b>third-person side effect</b>: an external benefit or cost to someone other than the original decision maker. It's a market failure because the free market <b>ignores</b> those external costs and benefits, so we get too much of some goods and too little of others.</p></div>
+<div class="card"><h3>Graph lab</h3><p>Pick a type, then press the fix. Watch the private curve slide onto the social curve and the deadweight loss disappear.</p>
+<div class="row" id="extBtns"></div>
+<div class="two"><div class="fig"><svg id="extG" viewBox="0 0 400 300"></svg></div><div id="extInfo"></div></div>
+<div class="row"><button class="pill sm" id="fixBtn">Apply the fix</button><button class="pill sm" id="resetBtn">Reset</button></div></div>
+<div class="two"><div class="card"><h3>Negative externality</h3><p>Costs spill over onto others (pollution, smoking). Example: <b>Zoram</b>, a chemical company, only looks at its <b>internal</b> costs, so its supply = MPC. Add the external costs and it's making too much.</p><ul class="clean"><li>Socially optimal Q is <b>less</b> than market Q</li><li><b>Overallocation</b></li><li>Fix: <b>per-unit tax</b> equal to the externality → no DWL</li></ul></div>
+<div class="card"><h3>Positive externality</h3><p>Benefits spill over onto others (flu shots, education, home renovation). Mom only looks at the <b>internal</b> benefit of her kid's flu shot, so her demand = MPB.</p><ul class="clean"><li>Socially optimal Q is <b>more</b> than market Q</li><li><b>Underallocation</b></li><li>Fix: <b>per-unit subsidy</b> equal to the externality</li></ul></div></div>
+<div class="two"><div class="card"><h3>Tragedy of the Commons</h3><p>a.k.a. the <b>Common Pool Problem</b>. Things available to everyone (air, oceans, lakes, public bathrooms) get polluted because no one has the incentive to keep them clean. Example: <b>overfishing</b> in the ocean.</p></div>
+<div class="card"><h3>Perverse incentives</h3><p>Rules can backfire. Making land developers report woodpecker nests made owners destroy the birds ("shoot, shovel and shut up"). Announcing two pollution inspections gives firms an incentive to pollute <b>more</b> before inspection.</p></div></div>
+<div class="card"><h3>Market fix: selling the right to pollute</h3><p>If a lake can absorb 500 gallons a year, the government sells each firm rights to pollute a set number of gallons. Now firms have a <b>self-interest</b> to cut pollution: clean firms can sell their extra rights, and dirty ones have to buy them.</p></div>
+<div class="card tip"><h3>From the 2010 &amp; 2011 FRQs your teacher showed</h3><ul class="clean"><li>A per-unit tax <b>equal to the externality</b> → <b>no deadweight loss</b>.</li><li>A <b>lump-sum tax</b> on the polluter → <b>DWL doesn't change</b>, because marginal cost doesn't change.</li><li>To get the graph points: MSC drawn <b>above</b> MPC, D = MSB sloping down, Q<sub>m</sub> at MPC = D, Q<sub>s</sub> &lt; Q<sub>m</sub>, DWL triangle shaded.</li></ul></div>`;
+L.pub=()=>`
+<div class="two"><div class="card"><h3>Public goods have 2 criteria</h3><p><span class="tag">1</span> <b>Non-exclusionary</b>: you can't keep people from enjoying it even if they don't pay. Ex: national defense.</p><p><span class="tag">2</span> <b>Shared consumption (non-rival)</b>: one person using it doesn't make it less useful to others. Ex: a city park.</p></div>
+<div class="card"><h3>Why the government has to provide them</h3><p>There's little chance for profit because of the <b>free-rider problem</b>: people who benefit without paying. If it's left to the free market, essential services would be <b>underproduced</b>.</p><p>The fix: <b>everyone pays a mandatory tax</b> and everyone gets the same benefit (like the "$1,000 for a 100% final" example).</p></div></div>
+<div class="two"><div class="card"><h3>Free riders</h3><ul class="clean"><li>Downloading music illegally</li><li>Watching a street performer and not paying</li><li>Teens who live at home with no job</li><li>Canada spends about $21.8B on its military vs the US's $660B. Canada free rides on US defense.</li></ul></div>
+<div class="card"><h3>Public vs private sector</h3><p><b>Public sector</b>: the part of the economy mainly controlled by the government. <b>Private sector</b>: run by individuals and companies seeking profit.</p></div></div>
+<div class="card"><h3>Sorting game: is it a TRUE public good?</h3><p>The list from your slide, plus a few extras. Remember, it has to be <b>both</b> non-exclusionary and non-rival.</p><div class="sort" id="pubSort"></div><p id="pubScore" class="big"></p></div>
+<div class="card tip"><h3>The trap</h3><p>"Provided by the government" doesn't automatically mean "public good." Public school and highways are paid for with taxes, but you can be excluded (enrollment, tolls) and they get crowded (rival). On a test, check both criteria.</p></div>`;
+L.mono=()=>`
+<div class="two"><div class="card"><h3>Antitrust laws</h3><p>Laws designed to <b>prevent monopolies and promote competition</b>. After the Civil War, a few firms took over railroads, steel, meatpacking and coal. The <b>Sherman Act of 1890</b>: anyone who monopolizes or conspires to monopolize is guilty of a felony.</p><p>Monopolies are a market failure because they destroy the key ingredient of the free market: <b>competition</b>.</p></div>
+<div class="card"><h3>Why regulate a monopoly?</h3><ul class="clean"><li>To keep prices low</li><li>To make monopolies efficient</li></ul><p><b>How?</b> Price controls (<b>price ceilings</b>).</p><p><b>Why don't taxes work?</b> Taxes limit supply, and limited supply is already the problem. A monopoly makes too little output and charges a price above MC.</p></div></div>
+<div class="card"><h3>Natural monopoly regulator</h3><p>One firm can make the socially optimal quantity at the lowest cost because of economies of scale (ATC is still falling there). Pick where the government puts the price ceiling.</p>
+<div class="row" id="monoBtns"></div>
+<div class="two"><div class="fig"><svg id="monoG" viewBox="0 0 400 300"></svg></div><div id="monoInfo"></div></div></div>
+<div class="card"><h3>Per-unit vs lump-sum: what moves?</h3><p>A perfectly competitive firm. Tap a change and see which curves shift.</p>
+<div class="row" id="costBtns"></div>
+<div class="two"><div class="fig"><svg id="costG" viewBox="0 0 400 300"></svg></div><div id="costInfo"></div></div></div>
+<div class="card tip"><h3>Memorize this line</h3><p><b>Per-unit</b> tax or subsidy hits <b>variable cost</b> → MC, AVC and ATC shift → <b>quantity changes</b>.<br><b>Lump-sum</b> tax or subsidy hits <b>fixed cost</b> → only AFC and ATC shift, <b>MC stays</b> → <b>quantity does NOT change</b>.</p></div>`;
+L.ineq=()=>`
+<div class="card"><h3>Why not just use the average?</h3><p>In 2003 the average American family made $66,863, but an average tells you <b>nothing about how income is distributed</b>. So the government splits families into five equal groups (<b>quintiles</b>, 20% each) from poorest to richest and compares them to perfect equality.</p></div>
+<div class="card"><h3>Lorenz curve lab</h3><p>Drag the slider. The bigger the "banana" between the line of perfect equality and the Lorenz curve, the more inequality.</p>
+<div class="two"><div class="fig"><svg id="lorG" viewBox="0 0 400 300"></svg></div>
+<div><input type="range" id="lorR" min="0" max="100" value="45" aria-label="Inequality"><p id="lorV" class="big"></p><table><thead><tr><th>Quintile</th><th>Share of income</th></tr></thead><tbody id="lorT"></tbody></table>
+<div class="row"><button class="pill sm" id="lorEx">Teacher's example</button><button class="pill sm" id="lorTr">Transfer payments</button></div></div></div></div>
+<div class="two"><div class="card"><h3>Gini coefficient</h3><p>A number for income distribution: <b>Area A ÷ (A + B)</b>, the size of the banana.</p><ul class="clean"><li><b>High</b> Gini → <b>more</b> inequality</li><li><b>Low</b> Gini → <b>less</b> inequality</li><li>Government <b>transfer payments</b> shift the Lorenz curve toward equality</li></ul></div>
+<div class="card"><h3>Welfare: the trade-off</h3><p>Welfare is a safety net (retirement, unemployment, workers' comp, health). The money comes from taxes. The downside: taxing the rich to give to the poor <b>reduces inequality but also reduces efficiency</b>.</p></div></div>
+<div class="card"><h3>Taxes: 2 purposes, 3 types</h3><p><b>Why tax?</b> (1) To pay for government: public goods, wages, welfare, Social Security. (2) To <b>influence behavior</b>: a tobacco excise tax raises money and discourages smoking.</p>
+<ul class="clean"><li><b class="b">Progressive</b>: takes a larger % from high incomes. Ex: federal income tax.</li><li><b class="b">Proportional</b> (flat): same % from everyone. Ex: 20% flat tax.</li><li><b class="b">Regressive</b>: takes a larger % from low incomes. Ex: sales tax, any consumption tax.</li></ul>
+<p class="big">Think: what % of their INCOME does it take?</p><div class="sort" id="taxSort"></div><p id="taxScore" class="big"></p></div>
+<div class="card tip"><h3>Inequality answers that keep showing up</h3><ul class="clean"><li>Best way to fight it: a <b>progressive</b> tax system.</li><li>The US redistributes mainly by <b>taxing different income levels at different rates</b>.</li><li><b>Job training for low-skill workers</b> reduces inequality.</li><li>Wage gaps come from schooling, occupation, marginal product and MRP. <b>Not</b> from "tastes for luxury goods."</li></ul></div>`;
+L.tips=()=>`
+<div class="card tip"><h3>Externality code (straight off the slides)</h3><table><thead><tr><th></th><th>Negative</th><th>Positive</th></tr></thead><tbody>
+<tr><td>Where's the socially optimal Q?</td><td><b>LEFT</b> (Q<sub>o</sub> &lt; Q<sub>e</sub>)</td><td><b>RIGHT</b> (Q<sub>o</sub> &gt; Q<sub>e</sub>)</td></tr>
+<tr><td>Consumption → doubles the <b>Demand</b> curve</td><td>MPB &gt; MSB</td><td>MSB &gt; MPB</td></tr>
+<tr><td>Production → doubles the <b>Supply</b> curve</td><td>MSC &gt; MPC</td><td>MPC &gt; MSC</td></tr>
+<tr><td>The market makes…</td><td>too much (overallocation)</td><td>too little (underallocation)</td></tr>
+<tr><td>Government fix</td><td>per-unit <b>tax</b></td><td>per-unit <b>subsidy</b></td></tr></tbody></table></div>
+<div class="two"><div class="card"><h3>Formulas &amp; rules</h3><ul class="clean"><li>Efficient: <b>MB = MC</b> / socially optimal: <b>MSB = MSC</b></li><li>Market failure = the invisible hand doesn't work</li><li>4 failures: public goods, externalities, monopolies, unequal income</li><li>Public good = <b>non-exclusionary + non-rival</b></li><li>Free rider = benefits without paying</li><li>Socially optimal price for a monopoly: <b>P = MC</b> (may need a subsidy)</li><li>Fair-return price: <b>P = ATC</b> (normal profit)</li><li>Gini = A ÷ (A + B); higher = more unequal</li></ul></div>
+<div class="card"><h3>Graph drawing checklist</h3><ul class="clean"><li>Label both axes (P and Q)</li><li>Label every curve: D = MPB, MSB, S = MPC, MSC</li><li>Mark Q<sub>e</sub> (market) and Q<sub>o</sub> (socially optimal) with dashed lines</li><li>Shade the DWL triangle between the two Q's; its point aims at the market Q</li><li>Natural monopoly: D, MR, MC, ATC, with P<sub>M</sub>, P<sub>FR</sub>, P<sub>SO</sub></li><li>Lorenz: 45° line = perfect equality, bow below it = actual</li></ul></div></div>
+<div class="card"><h3>Quick traps</h3><ul class="clean"><li>A fixed-cost change does <b>not</b> change a firm's price or quantity.</li><li>One firm's tech breakthrough: price <b>no change</b>, its quantity and profit <b>increase</b>.</li><li>Short-run supply curve of a competitive firm = <b>MC above minimum AVC</b>.</li><li>A pollution rule improves efficiency if the <b>MC of abatement &lt; the MB of abatement</b>.</li><li>"Increase in the price of oil" isn't an externality. Oil leaking into the Gulf is.</li><li>Islanders who don't want a bridge because it ruins the vibe = <b>externality</b>.</li></ul></div>`;
+const CARDS=[['Market Failure','When the free market fails to satisfy society’s wants (the invisible hand doesn’t work)'],['Invisible Hand','Self-interest + profit incentive leads firms to make what society wants, no government needed'],['Public Good','A good that is non-exclusionary and non-rival (shared consumption)'],['Free Rider','Someone who benefits from a good without paying for it'],['Nonexclusion','You can’t stop people from enjoying the benefits, even if they don’t pay'],['Non-rival','One person’s consumption doesn’t reduce the usefulness to others'],['Positive Externality','A benefit that spills over to someone other than the decision maker (flu shot)'],['Negative Externality','A cost that spills over to someone other than the decision maker (pollution)'],['Marginal Social Cost','The private cost of one more unit PLUS the external cost'],['Marginal Social Benefit','Society’s demand: private benefit PLUS the external benefit'],['Deadweight Loss','Lost total surplus when the quantity isn’t socially optimal'],['Common Pool Problem','Shared resources (oceans, air, public bathrooms) get overused or polluted. AKA Tragedy of the Commons'],['Perverse Incentive','A rule that accidentally rewards the opposite behavior (shoot, shovel, shut up)'],['Per-unit Tax','The fix for a negative externality: tax equal to the external cost'],['Per-unit Subsidy','The fix for a positive externality: subsidy equal to the external benefit'],['Antitrust Laws','Laws that prevent monopolies and promote competition'],['Sherman Act','1890 law making it a felony to monopolize or conspire to monopolize'],['Natural Monopoly','One firm can supply the whole market at the lowest cost due to economies of scale'],['Socially Optimal Price','P = MC. Allocatively efficient, but a natural monopoly takes a loss'],['Fair-Return Price','P = ATC. The firm breaks even (normal profit)'],['Lorenz Curve','A graph comparing the actual income distribution to perfect equality'],['Gini Coefficient','Area A ÷ (A + B). Higher = more income inequality'],['Progressive Tax','Takes a larger % of income from high-income groups'],['Proportional Tax','Takes the same % of income from everyone (flat tax)'],['Regressive Tax','Takes a larger % of income from low-income groups (sales tax)'],['Transfer Payments','Government payments that shift the Lorenz curve toward equality'],['Overallocation','Too much is produced: MSC > MSB at the market quantity'],['Underallocation','Too little is produced: MSB > MSC at the market quantity'],['Public Sector','The part of the economy mainly controlled by the government'],['Private Sector','The part of the economy run by individuals and companies seeking profit']];
+L.cards=()=>`<div class="card"><p>Same idea as your teacher's "Name that Concept" review game. Read the clue, say the term out loud, then click the card to check.</p><div class="meter"><i id="cardM"></i></div>
+<div class="flash"><button class="fc" id="fc" aria-label="Flip card"><div id="fcF"></div><div class="back" id="fcB"></div></button></div>
+<div class="row" style="justify-content:center;margin-top:16px"><button class="pill sm" id="cMiss">Missed it</button><button class="pill sm" id="cGot">Got it</button><button class="pill sm" id="cShuf">Shuffle</button></div><p id="cardS" style="text-align:center"></p></div>`;
+const QZ=[
+['A pure public good is a good that is','provided efficiently by markets|rivalrous and excludable in consumption|nonrivalrous and excludable in consumption|rivalrous and nonexcludable in consumption|nonrivalrous and nonexcludable in consumption',4,'Both criteria: can’t exclude + shared consumption. (2008 audit exam, your slide)'],
+['An increase in the marginal social benefit of consuming a public good should result in','a decrease in public production of the good|an increase in the optimal quantity of the good|a decrease in the optimal quantity of the good|a decrease in the social costs of producing the good|a decrease in the social costs of consuming the good',1,'MSB shifts right, so the MSB = MSC point moves to a larger quantity. (2005 exam)'],
+['Which of the following is the best example of a negative externality?','An increase in the price of oil due to environmental regulations|An increase in the price of oil due to OPEC|A decline in oil stock prices from bad management|Oil leakages from drilling platforms in the Gulf of Mexico|Declining restrictions on imported cars',3,'A cost to third parties (the Gulf, fishermen, beaches). Price changes aren’t externalities.'],
+['Half of an island’s residents oppose a bridge to the mainland because it will destroy the island’s quaint atmosphere. The most relevant concept is','externalities|natural monopoly|economic rent|imperfect competition|perfect competition',0,'The bridge creates a spillover cost to people who aren’t the decision maker.'],
+['A per-unit tax on pollution produced by a firm will affect the firm’s output and pollution in which ways?','Output increase, pollution increase|Output increase, pollution decrease|Output decrease, pollution increase|Output decrease, pollution decrease|No change, no change',3,'A per-unit tax raises MC, so supply shifts left: less output and less pollution.'],
+['If an industry ignores the external costs it generates, at the competitive market equilibrium output','price will be greater than the marginal social cost|price will be less than the marginal social cost|price will equal the marginal social cost|marginal private cost will equal marginal social cost|marginal private cost will be greater than marginal social cost',1,'MSC is above MPC. At Q_market, P = MPC, which is below MSC. That’s overallocation.'],
+['Which of the following is a government policy intended to address a market failure?','Taxing the use of toxic pesticides by farmers|Fining firms that outsource jobs|Subsidizing corn farmers facing rising costs|Taxing short-run profits in competitive markets|Subsidizing entry into a natural monopoly market',0,'Pesticides = negative externality; the tax fixes it. (2010 exam)'],
+['The primary purpose of antitrust laws is to','protect consumers from fraud|protect small businesses from foreign competition|prevent firms from monopolizing trade and promote competition|reduce lawsuits for businesses|let the government take private property',2,'Straight from the definition. Sherman Act, 1890.'],
+['Most economists argue that a monopoly is inefficient because it','has no incentive to minimize costs|produces too little output and sets a price above marginal cost|earns too much profit by charging any price it wants|produces too much output|usually makes unsafe products',1,'Allocative efficiency needs P = MC. A monopoly restricts Q and sets P > MC.'],
+['The government sets a price ceiling at the socially optimal price (P = MC) for a natural monopoly. What happens?','The firm earns economic profit|The firm breaks even|The firm takes a loss and needs a subsidy|Output falls|Deadweight loss increases',2,'For a natural monopoly ATC is still falling, so ATC > MC at Q_SO. P = MC is below ATC → loss.'],
+['The fair-return price for a regulated monopoly is where','P = MC|P = ATC|MR = MC|P = AVC|MR = 0',1,'Fair return = break-even = normal profit, so price equals ATC.'],
+['Why doesn’t the government just tax a monopoly to fix it?','A tax raises output too much|A tax limits supply, and limited supply is already the problem|Monopolies can’t be taxed|A tax lowers the price too much|A tax creates a positive externality',1,'Your slide: "Taxes limit supply and that’s the problem."'],
+['A perfectly competitive firm’s fixed costs increase. Its profit-maximizing price and quantity will','both increase|price increase, quantity decrease|both stay constant|both decrease|price decrease, quantity increase',2,'Fixed costs don’t affect MC, and the firm is a price taker. Only ATC and AFC shift.'],
+['A lump-sum tax is imposed on producers of a good that creates a negative externality. What happens to deadweight loss?','It disappears|It increases|It does not change, because marginal cost doesn’t change|It decreases by half|It becomes a positive externality',2,'2011 FRQ scoring guide: lump-sum = fixed cost, MC unchanged, so Q and DWL stay the same.'],
+['One firm in a perfectly competitive industry gets a technology breakthrough that lowers only its costs. Its price, quantity and profit:','decrease, decrease, decrease|decrease, increase, increase|no change, decrease, increase|no change, increase, increase|increase, increase, increase',3,'Still a price taker, so P stays. Lower MC → produces more → more profit.'],
+['The short-run supply curve for a firm in a perfectly competitive industry is','its entire MC curve|its AVC curve above MC|its ATC curve above MC|its MC curve above minimum ATC|its MC curve above minimum AVC',4,'Below minimum AVC the firm shuts down. (2008 audit exam)'],
+['In a Lorenz curve graph, Country X’s curve is closer to the 45° line than Country Z’s. Which is true?','People in X make more money than people in Z|Income is more equally distributed in X than in Z|The average income in X is higher|Z has a lower Gini coefficient|X has a bigger "banana"',1,'Closer to the line = smaller banana = more equal. Lorenz curves say nothing about how MUCH people earn.'],
+['Which of the following is most likely to reduce inequality in a country’s distribution of income?','An increase in population growth|Job training for low-skill workers|An increase in the trade deficit|Less funding for training unemployed workers|A regressive tax rate',1,'Training raises low-skill workers’ productivity and wages. (2008 audit exam)'],
+['A welfare program that taxes the labor income of the wealthy and gives it to low-income citizens will','increase inequality and efficiency|decrease inequality and efficiency|increase inequality, decrease efficiency|decrease inequality, increase efficiency|decrease inequality and not affect efficiency',1,'The equity vs efficiency trade-off: more equal, but weaker incentives to work.'],
+['In the United States, the federal government redistributes income primarily by','planning commissions that set wages|taxing different income levels at different rates|minimum-wage laws|giving the same goods to everyone|retraining structurally unemployed people',1,'Progressive income tax brackets. (2000 exam)'],
+['Which of the following will most likely lead to a more equal distribution of income?','A more regressive national sales tax|More progressive income taxes|A higher high school dropout rate|More structural unemployment|Higher earnings for owners of capital',1,'Progressive taxes take a bigger % from the rich. (2012 exam)'],
+['In a perfectly competitive market, a wage gap between two workers can be explained by differences in all of the following EXCEPT their','years of schooling|occupations|marginal products|marginal revenue products|tastes for luxury goods',4,'What you like to buy has nothing to do with what you get paid. (2012 exam)'],
+['An 8.25% sales tax is what kind of tax?','Progressive|Proportional|Regressive|Lump-sum|Excise only',2,'Poor families spend a bigger % of their income, so they pay a bigger % in sales tax.'],
+['A Medicare tax of 1% of every dollar earned is','progressive|proportional|regressive|a subsidy|a transfer payment',1,'Same % for everyone = proportional (flat).'],
+['A $1 per day toll road tax is','progressive|proportional|regressive|a lump-sum subsidy|a transfer payment',2,'$1 is a much bigger % of a poor person’s income.'],
+['Adam values parks at $4, $3, $2, $1, $0 and Jill at $5, $4, $3, $2, $1. Each park costs $5. How many parks are socially optimal?','1|2|3|4|5',2,'MSB = 9, 7, 5, 3, 1. MSB = MSC = $5 at the 3rd park.'],
+['In the market for flu shots (a positive externality), compared to the socially optimal quantity the free market produces','too much, so tax it|too little, so subsidize it|the right amount|too little, so tax it|too much, so subsidize it',1,'Positive = RIGHT. Q_optimal > Q_market → underallocation → per-unit subsidy.'],
+['Overfishing in the ocean is an example of','a positive externality|the tragedy of the commons|a natural monopoly|a progressive tax|allocative efficiency',1,'No one owns the ocean, so no one has an incentive to conserve. Common pool problem.'],
+['The government imposes a per-unit tax exactly equal to the external cost of a negative externality. Deadweight loss will','increase|decrease but not disappear|be zero|double|shift to consumers',2,'2010 FRQ: "indicating there is no deadweight loss." The tax makes MPC = MSC.'],
+['Pollution abatement policies will improve efficiency if the','MB of abatement is less than the MC of abatement|MC of abatement is less than the MB of abatement|MC of abatement is positive|MB of abatement is positive|MC of abatement is zero',1,'Do more of anything while MB > MC. (2008 audit exam)'],
+['Which shifts the Lorenz curve toward perfect equality?','A regressive sales tax|Government transfer payments|Cutting job training|Higher dropout rates|A lump-sum tax on the poor',1,'Your slide: transfer payments shift the Lorenz curve toward more equality.'],
+['Which of these is a TRUE public good?','Hamburgers|Satellite TV|Homes|Street lights|A toll highway',3,'Can’t exclude anyone, and your use doesn’t reduce mine. Satellite TV is excludable.']
+];
+L.quiz=()=>`<div class="card" id="qz"></div>`;
+
+/* ================= CHANNEL OPEN/CLOSE ================= */
+let cur=-1;
+function openCh(i){
+ cur=i;const c=CH_LIST[i];sfx('open');
+ $('#banner').style.background=`linear-gradient(135deg,${c.c1},${c.c2})`;
+ $('#bt').innerHTML=`${c.n?c.n+' &middot; ':''}${c.name}<small>${c.sub}</small>`;
+ $('#content').innerHTML=L[c.id]();$('#body').scrollTop=0;
+ const ch=$('#chan');ch.classList.remove('on');void ch.offsetWidth;ch.classList.add('on');
+ (INIT[c.id]||(()=>{}))();
+ $('#back').focus({preventScroll:true});
+}
+function closeCh(){sfx('back');$('#chan').classList.remove('on');cur=-1}
+$('#grid').addEventListener('click',e=>{const t=e.target.closest('.tile[data-id]');if(!t)return;openCh(CH_LIST.findIndex(c=>c.id===t.dataset.id))});
+$('#back').onclick=closeCh;
+$('#next').onclick=()=>openCh((cur+1)%CH_LIST.length);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&cur>=0)closeCh()});
+
+/* ================= INTERACTIVES ================= */
+const INIT={};
+INIT.eff=()=>{
+ const A=[4,3,2,1,0],J=[5,4,3,2,1],r=$('#parkR');
+ const draw=()=>{const n=+r.value,msb=A[n-1]+J[n-1];
+  $('#parkT').innerHTML=A.map((a,i)=>`<tr class="${i===n-1?'hl':''}"><td>${i+1}</td><td>$${a}</td><td>$${J[i]}</td><td>$${a+J[i]}</td><td>$5</td></tr>`).join('');
+  const v=$('#parkV');v.innerHTML=msb>5?`MSB $${msb} &gt; MSC $5 → <span class="r">society wants MORE</span>`:msb<5?`MSB $${msb} &lt; MSC $5 → <span class="r">society wants LESS</span>`:`MSB = MSC = $5 → <span class="g">socially optimal!</span>`;
+  const px=q=>40+q*66,py=p=>270-p*25;
+  $('#parkG').innerHTML=axes('Q','$')+[1,3,5,7,9].map(p=>txt(32,py(p)+4,p,'#8b8d96','end',12,500)).join('')+[1,2,3,4,5].map(q=>txt(px(q),288,q,'#8b8d96','middle',12,500)).join('')+
+   `<polyline points="${[1,2,3,4,5].map(q=>px(q)+','+py(A[q-1]+J[q-1])).join(' ')}" fill="none" stroke="#1f8fd0" stroke-width="4"/>`+
+   `<line x1="${px(0.4)}" y1="${py(5)}" x2="${px(5.3)}" y2="${py(5)}" stroke="#e04a76" stroke-width="4"/>`+txt(px(5.3),py(5)-8,'S = MSC','#e04a76','end')+txt(px(1.2),py(9)-6,'D = MSB','#1f8fd0')+
+   `<line x1="${px(n)}" y1="${py(msb)}" x2="${px(n)}" y2="270" stroke="#9a9ca4" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${px(n)}" cy="${py(msb)}" r="8" fill="${msb===5?'#2fb35a':'#ffb547'}" stroke="#fff" stroke-width="3"/>`;
+  if(msb===5)sfx('good')};
+ r.oninput=draw;draw();
+};
+INIT.ext=()=>{
+ const M={
+  np:{lab:'Negative (production)',soc:3,priv:'S',name:['S = MPC','MSC'],side:-1,info:'<b>Supply is doubled</b> because it’s production. MSC sits <b>above</b> MPC by the external cost. Market makes Q<sub>e</sub>, but society wants Q<sub>o</sub> (LEFT). <b>Overallocation</b>.',fix:'Per-unit TAX'},
+  nc:{lab:'Negative (consumption)',soc:7,priv:'D',name:['D = MPB','MSB'],side:-1,info:'<b>Demand is doubled</b> because it’s consumption (like smoking). MSB sits <b>below</b> MPB: MPB &gt; MSB. Q<sub>o</sub> is LEFT of Q<sub>e</sub>. <b>Overallocation</b>.',fix:'Per-unit TAX'},
+  pc:{lab:'Positive (consumption)',soc:11,priv:'D',name:['D = MPB','MSB'],side:1,info:'Flu shots! <b>Demand is doubled</b>. MSB sits <b>above</b> MPB. Q<sub>o</sub> is RIGHT of Q<sub>e</sub>. <b>Underallocation</b>.',fix:'Per-unit SUBSIDY'},
+  pp:{lab:'Positive (production)',soc:-1,priv:'S',name:['S = MPC','MSC'],side:1,info:'<b>Supply is doubled</b>. MPC &gt; MSC (the social cost is lower than the private cost). Q<sub>o</sub> is RIGHT. <b>Underallocation</b>.',fix:'Per-unit SUBSIDY'}};
+ let mode='np',t=0,anim=null;
+ $('#extBtns').innerHTML=Object.entries(M).map(([k,m])=>`<button class="pill sm" data-k="${k}">${m.lab}</button>`).join('');
+ const draw=()=>{const m=M[mode];[...$('#extBtns').children].forEach(b=>b.classList.toggle('on',b.dataset.k===mode));
+  const isS=m.priv==='S',base=isS?1:9,target=isS?m.soc:m.soc,off=(target-base)*t;
+  const D=q=>(isS?9:9+off)-.8*q,S=q=>(isS?1+off:1)+.8*q;
+  const soc=isS?(q=>m.soc+.8*q):(q=>m.soc-.8*q);
+  const qe=(isS?(9-(1+off)):((9+off)-1))/1.6,pe=D(qe);
+  const qo=isS?(9-m.soc)/1.6:(m.soc-1)/1.6,po=isS?9-.8*qo:1+.8*qo;
+  let g=axes();
+  if(Math.abs(qe-qo)>.02)g+=`<polygon points="${X(qo)},${Y(po)} ${X(qe)},${Y(soc(qe))} ${X(qe)},${Y(pe)}" fill="rgba(226,70,60,.28)" stroke="#e2463c" stroke-width="2"/>`;
+  g+=ln(D,.4,9.6,'#1f8fd0',4)+ln(S,0.2,9.6,'#3d9b35',4)+ln(soc,isS?0:1,isS?(m.soc>2?7.4:9.6):(m.soc>9?9.6:8.2),'#e04a76',3,'8 6');
+  g+=vdash(qe,pe)+vdash(qo,po,'#e04a76')+dot(qe,pe,'#3c3c44')+dot(qo,po,'#e04a76');
+  g+=txt(X(qe),288,'Qe','#3c3c44','middle')+txt(X(qo),288,'Qo','#e04a76','middle');
+  const done=t>.95;
+  if(done)g=g.replace(/<text[^>]*>Qo<\/text>/,'').replace('>Qe<','>Qe = Qo<');
+  g+=done?txt(225,18,isS?(m.side<0?'MPC + tax = MSC':'MPC − subsidy = MSC'):'MPB '+(m.side<0?'− tax':'+ subsidy')+' = MSB','#e04a76','middle',14)+txt(X(9.5),Y((isS?D:S)(9.5))+(isS?18:-8),isS?'D = MSB':'S = MSC',isS?'#1f8fd0':'#3d9b35','end'):isS?txt(X(9.5),Y(S(9.5))-8,m.name[0],'#3d9b35','end')+txt(X(m.soc>2?7.4:9.6),Y(soc(m.soc>2?7.4:9.6))-8,m.name[1],'#e04a76','end')+txt(X(9.6),Y(D(9.6))+18,'D = MSB','#1f8fd0','end')
+        :txt(X(9.6),Y(D(9.6))+(m.soc>9?18:-8),m.name[0],'#1f8fd0','end')+txt(X(m.soc>9?9.6:8.2),Y(soc(m.soc>9?9.6:8.2))+(m.soc>9?-8:18),m.name[1],'#e04a76','end')+txt(X(9.5),Y(S(9.5))-8,'S = MSC','#3d9b35','end');
+  if(Math.abs(qe-qo)>.02)g+=txt((X(qo)+X(qe))/2+(m.side<0?6:-6),Y((po+pe)/2)+4,'DWL','#b8322a','middle',12);
+  $('#extG').innerHTML=g;
+  $('#extInfo').innerHTML=`<p>${m.info}</p><p><b>Fix:</b> ${m.fix} equal to the externality.</p><p class="big">${t>=1?'<span class="g">Fixed: Qe = Qo, no deadweight loss.</span>':'DWL = the red triangle, pointing toward Qe.'}</p>`;
+ };
+ $('#extBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.k;t=0;cancelAnimationFrame(anim);sfx('pop');draw()};
+ $('#fixBtn').onclick=()=>{cancelAnimationFrame(anim);const st=performance.now();sfx('pop');
+  const go=n=>{t=Math.min(1,(n-st)/900);t=1-(1-t)**3;draw();if(t<1)anim=requestAnimationFrame(go);else sfx('good')};anim=requestAnimationFrame(go)};
+ $('#resetBtn').onclick=()=>{cancelAnimationFrame(anim);t=0;draw()};
+ draw();
+};
+INIT.pub=()=>{
+ const P=[['Hamburgers',0,'Private good: if I eat it you can’t (rival), and you have to pay (excludable).'],['Satellite TV',0,'Non-rival, but they can cut you off if you don’t pay. Excludable → not a public good.'],['Free public education',0,'Gov’t-provided, but class seats are limited (rival) and you can be excluded. Not a TRUE public good.'],['Homes',0,'Private good. Rival and excludable.'],['Street lights',1,'Everyone on the street gets the light; you can’t exclude anyone and it doesn’t get used up. TRUE public good.'],['Highways',0,'Tolls can exclude, and traffic makes them rival. Gov’t-provided, not a pure public good.'],['National defense',1,'The textbook example. Protects everyone, payer or not.'],['A huge fireworks show',1,'From the bell ringer: anyone can look up for free, which is why it’s hard to make money off it.'],['City park',1,'Your slide’s example of shared consumption.']];
+ let right=0,done=0;
+ $('#pubSort').innerHTML=P.map((p,i)=>`<div class="item" data-i="${i}"><b>${p[0]}</b><div class="row"><button class="pill sm" data-a="1">Public good</button><button class="pill sm" data-a="0">Not public</button></div><div class="why">${p[2]}</div></div>`).join('');
+ $('#pubSort').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const it=b.closest('.item');if(it.classList.contains('done'))return;
+  const ok=+b.dataset.a===P[+it.dataset.i][1];it.classList.add('done',ok?'ok':'no');sfx(ok?'good':'bad');done++;if(ok)right++;
+  $('#pubScore').textContent=`${right} / ${done} correct`+(done===P.length?(right===P.length?' – perfect!':' – read the red ones again.'):'')};
+};
+INIT.mono=()=>{
+ const D=q=>10-q,MR=q=>10-2*q,MC=()=>2,ATC=q=>2+8/q,qfr=(8+Math.sqrt(32))/2;
+ const S={un:['Unregulated',4,'Monopoly sets MR = MC: Q<sub>M</sub> = 4, then goes UP to demand for P<sub>M</sub> = $6. ATC = $4, so <b class="g">profit</b> (green box). Too little output, price above MC → <b>DWL</b>.'],
+  so:['Socially optimal (P = MC)',8,'Ceiling at P = MC = $2, Q = 8. <b>Allocatively efficient, no DWL.</b> But ATC = $3 &gt; P, so the firm takes a <b class="r">loss</b> (red box) and would need a <b>subsidy</b>.'],
+  fr:['Fair return (P = ATC)',qfr,'Ceiling where demand crosses ATC: P ≈ $3.17, Q ≈ 6.8. The firm breaks even (<b>normal profit</b>). More output than unregulated, a little DWL left.']};
+ let k='un';
+ $('#monoBtns').innerHTML=Object.entries(S).map(([k2,s])=>`<button class="pill sm" data-k="${k2}">${s[0]}</button>`).join('');
+ const draw=()=>{const [,q,info]=S[k],p=D(q),a=ATC(q);[...$('#monoBtns').children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  let g=axes();
+  if(k!=='fr')g+=`<rect x="40" y="${Y(Math.max(p,a))}" width="${X(q)-40}" height="${Math.abs(Y(p)-Y(a))}" fill="${p>a?'rgba(47,179,90,.3)':'rgba(226,70,60,.3)'}"/>`;
+  if(k==='un')g+=`<polygon points="${X(4)},${Y(6)} ${X(8)},${Y(2)} ${X(4)},${Y(2)}" fill="rgba(124,75,200,.22)"/>`+txt(X(5.1),Y(3.2),'DWL','#7c4bc8','middle',12);
+  let atc='';for(let x=.9;x<=9.8;x+=.1)atc+=`${X(x)},${Y(Math.min(10.5,ATC(x)))} `;
+  g+=`<polyline points="${atc}" fill="none" stroke="#f07c1e" stroke-width="3.5"/>`+ln(D,0,9.8,'#1f8fd0',4)+ln(MR,0,5,'#1f8fd0',2.5,'6 5')+ln(MC,0,9.8,'#e04a76',3.5);
+  g+=txt(X(9.8),Y(D(9.8))-6,'D','#1f8fd0','end')+txt(X(5.1),Y(0)-6,'MR','#1f8fd0')+txt(X(9.8),Y(2)-8,'MC','#e04a76','end')+txt(X(9.8),Y(ATC(9.8))-8,'ATC','#f07c1e','end');
+  g+=`<line x1="40" y1="${Y(p)}" x2="${X(q)}" y2="${Y(p)}" stroke="#9a9ca4" stroke-width="2" stroke-dasharray="4 4"/>`+vdash(q,p)+dot(q,p,'#7c4bc8')+txt(36,Y(p)+4,'$'+p.toFixed(2).replace('.00',''),'#7c4bc8','end',12);
+  if(k==='un')g+=vdash(4,MR(4),'#e04a76')+dot(4,2,'#e04a76');
+  $('#monoG').innerHTML=g;$('#monoInfo').innerHTML=`<p>${info}</p><table><tbody><tr><td>Price</td><td>$${p.toFixed(2)}</td></tr><tr><td>Quantity</td><td>${q.toFixed(1)}</td></tr><tr><td>ATC</td><td>$${a.toFixed(2)}</td></tr><tr class="hl"><td>Profit per unit</td><td>$${(p-a).toFixed(2)}</td></tr></tbody></table>`};
+ $('#monoBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;k=b.dataset.k;sfx('pop');draw()};draw();
+ // cost curves
+ const C={base:['Start',0,4],unit:['Per-unit tax',1.5,4],lump:['Lump-sum tax',0,8],sub:['Per-unit subsidy',-1,4]};let c='base';
+ $('#costBtns').innerHTML=Object.entries(C).map(([k2,s])=>`<button class="pill sm" data-k="${k2}">${s[0]}</button>`).join('');
+ const drawC=()=>{const [,t,F]=C[c];[...$('#costBtns').children].forEach(b=>b.classList.toggle('on',b.dataset.k===c));
+  const mc=q=>1+t+q,atc=q=>1+t+q/2+F/q,mc0=q=>1+q,atc0=q=>1+q/2+4/q,q=6-1-t;
+  const poly=(f,a,b)=>{let s='';for(let x=a;x<=b;x+=.1)s+=`${X(x)},${Y(f(x))} `;return s};
+  let g=axes()+`<line x1="40" y1="${Y(6)}" x2="390" y2="${Y(6)}" stroke="#1f8fd0" stroke-width="3.5"/>`+txt(388,Y(6)-8,'P = MR','#1f8fd0','end');
+  if(c!=='base')g+=`<polyline points="${poly(mc0,0,8.6)}" fill="none" stroke="#ccc" stroke-width="2.5" stroke-dasharray="5 5"/><polyline points="${poly(atc0,.75,9.4)}" fill="none" stroke="#ccc" stroke-width="2.5" stroke-dasharray="5 5"/>`;
+  g+=`<polyline points="${poly(mc,Math.max(0,-t),8.8-t)}" fill="none" stroke="#e04a76" stroke-width="4"/><polyline points="${poly(atc,F>4?1.2:.75,9.4)}" fill="none" stroke="#f07c1e" stroke-width="3.5"/>`;
+  g+=txt(X(8.6-t),Y(mc(8.6-t))+4,' MC','#e04a76')+txt(X(9.4),Y(atc(9.4))+16,'ATC','#f07c1e','end')+vdash(q,6)+dot(q,6,'#7c4bc8')+txt(X(q),288,'Q = '+q,'#7c4bc8','middle');
+  $('#costG').innerHTML=g;
+  $('#costInfo').innerHTML={base:'<p>Firm makes Q = 5 where P = MR = MC.</p>',unit:'<p><b>Per-unit tax</b> raises variable cost: <b>MC, AVC and ATC all shift up</b>. MC now hits P sooner → <b class="r">Q falls to 3.5</b>.</p>',lump:'<p><b>Lump-sum tax</b> raises fixed cost only: <b>ATC (and AFC) shift up, MC does not move</b>. → <b class="g">Q stays at 5</b>. Profit shrinks.</p>',sub:'<p><b>Per-unit subsidy</b> lowers variable cost: MC shifts down → <b class="g">Q rises to 6</b>. Supply increases.</p>'}[c]};
+ $('#costBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;c=b.dataset.k;sfx('pop');drawC()};drawC();
+};
+INIT.ineq=()=>{
+ const r=$('#lorR'),EX=[0,.05,.15,.30,.55,1];let ex=false,anim=null;
+ const gx=x=>40+x*330,gy=y=>270-y*250;
+ const draw=()=>{const a=1+(+r.value/100)*4,f=x=>ex?null:x**a;
+  const pts=ex?EX.map((y,i)=>[i/5,y]):Array.from({length:51},(_,i)=>[i/50,(i/50)**a]);
+  let area=0;for(let i=1;i<pts.length;i++)area+=(pts[i][0]-pts[i-1][0])*(pts[i][1]+pts[i-1][1])/2;const gini=1-2*area;
+  const cum=ex?EX:[0,.2,.4,.6,.8,1].map(x=>x**a),sh=[1,2,3,4,5].map(i=>cum[i]-cum[i-1]);
+  let g=`<line x1="40" y1="20" x2="40" y2="270" stroke="#3c3c44" stroke-width="2.5"/><line x1="40" y1="270" x2="370" y2="270" stroke="#3c3c44" stroke-width="2.5"/>`;
+  [20,40,60,80,100].forEach(v=>{g+=txt(gx(v/100),288,v,'#8b8d96','middle',12,500)+txt(34,gy(v/100)+4,v,'#8b8d96','end',12,500)+`<line x1="${gx(v/100)}" y1="20" x2="${gx(v/100)}" y2="270" stroke="#eef0f3"/>`});
+  g+=`<polygon points="${gx(0)},${gy(0)} ${gx(1)},${gy(1)} ${pts.slice().reverse().map(p=>gx(p[0])+','+gy(p[1])).join(' ')}" fill="rgba(255,216,74,.55)"/>`;
+  g+=`<line x1="${gx(0)}" y1="${gy(0)}" x2="${gx(1)}" y2="${gy(1)}" stroke="#1f8fd0" stroke-width="3.5"/><polyline points="${pts.map(p=>gx(p[0])+','+gy(p[1])).join(' ')}" fill="none" stroke="#e04a76" stroke-width="4"/>`;
+  if(ex)g+=EX.map((y,i)=>`<circle cx="${gx(i/5)}" cy="${gy(y)}" r="5" fill="#e04a76"/>`).join('');
+  g+=txt(gx(.45),gy(.55)-6,'Perfect equality','#1f8fd0','end')+txt(gx(.62),gy(.42)+2,'A','#9a7a00','middle',16)+txt(gx(.93),gy(.05),'B','#8b8d96','middle',16)+txt(gx(.6),gy(ex?.3:.6**a)+20,'Lorenz curve','#e04a76','start')+txt(46,14,'% of income','#8b8d96','start',12,500)+txt(368,262,'% of families','#8b8d96','end',12,500);
+  $('#lorG').innerHTML=g;
+  $('#lorV').innerHTML=`Gini ≈ ${gini.toFixed(2)} → ${gini<.2?'<span class="g">pretty equal</span>':gini<.4?'medium inequality':'<span class="r">lots of inequality</span>'}`;
+  $('#lorT').innerHTML=sh.map((s,i)=>`<tr${i===4?' class="hl"':''}><td>${['Poorest 20%','2nd 20%','3rd 20%','4th 20%','Richest 20%'][i]}</td><td>${(s*100).toFixed(0)}%</td></tr>`).join('')};
+ r.oninput=()=>{ex=false;draw()};
+ $('#lorEx').onclick=()=>{ex=true;sfx('pop');draw();toast('Slide example: 5%, 10%, 15%, 25%, 45%')};
+ $('#lorTr').onclick=()=>{ex=false;cancelAnimationFrame(anim);const from=+r.value,to=Math.max(5,from-30),st=performance.now();sfx('pop');
+  const go=n=>{const k=Math.min(1,(n-st)/900);r.value=from+(to-from)*(1-(1-k)**3);draw();if(k<1)anim=requestAnimationFrame(go);else sfx('good')};anim=requestAnimationFrame(go)};
+ draw();
+ const T=[['Toll road tax ($1 per day)','R','Same $1 is a bigger % of a poor person’s income.'],['State income tax where richer citizens pay a higher %','P','Higher % from higher incomes.'],['$0.45 tax on cigarettes','R','Flat amount per pack → bigger % of low incomes.'],['Medicare tax of 1% of every dollar earned','F','Same % for everyone.'],['8.25% California sales tax','R','Poor families spend more of their income, so it takes a bigger % of it.'],['Current federal income tax','P','Brackets: higher income, higher rate.'],['20% flat income tax','F','Same % for every group.']];
+ let ri=0,dn=0;
+ $('#taxSort').innerHTML=T.map((t,i)=>`<div class="item" data-i="${i}"><b>${t[0]}</b><div class="row"><button class="pill sm" data-a="P">Prog.</button><button class="pill sm" data-a="F">Prop.</button><button class="pill sm" data-a="R">Regr.</button></div><div class="why">${t[2]}</div></div>`).join('');
+ $('#taxSort').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const it=b.closest('.item');if(it.classList.contains('done'))return;const ok=b.dataset.a===T[+it.dataset.i][1];
+  it.classList.add('done',ok?'ok':'no');sfx(ok?'good':'bad');dn++;if(ok)ri++;$('#taxScore').textContent=`${ri} / ${dn} correct`};
+};
+INIT.cards=()=>{
+ let deck=CARDS.map((c,i)=>i),pos=0,got=0;const fc=$('#fc');
+ const shuffle=()=>{deck.sort(()=>Math.random()-.5);pos=0;got=0;show()};
+ const show=()=>{fc.classList.remove('flip');const c=CARDS[deck[pos%deck.length]];
+  setTimeout(()=>{$('#fcF').textContent=c[1];$('#fcB').textContent=c[0]},150);
+  $('#cardM').style.width=(pos/deck.length*100)+'%';$('#cardS').textContent=`Card ${Math.min(pos+1,deck.length)} of ${deck.length}  ·  got ${got}`};
+ fc.onclick=()=>{fc.classList.toggle('flip');sfx('pop')};
+ $('#cGot').onclick=()=>{got++;sfx('good');pos++;if(pos>=deck.length){toast(`Deck done: ${got}/${deck.length}`);shuffle()}else show()};
+ $('#cMiss').onclick=()=>{sfx('bad');deck.push(deck[pos]);pos++;show()};
+ $('#cShuf').onclick=()=>{sfx('pop');shuffle()};shuffle();
+};
+INIT.quiz=()=>{
+ const N=15;let set,qi,score,miss;const box=$('#qz');
+ const start=()=>{set=QZ.map((q,i)=>i).sort(()=>Math.random()-.5).slice(0,N);qi=0;score=0;miss=[];render()};
+ const render=()=>{
+  if(qi>=N){const pct=Math.round(score/N*100),best=Math.max(store.get('u6best',0),pct);store.set('u6best',best);
+   box.innerHTML=`<h3>Results</h3><p class="big">${score} / ${N} &middot; ${pct}% ${pct>=90?'<span class="g">Quiz-ready!</span>':pct>=75?'<span class="b">Close. Run it again.</span>':'<span class="r">Hit the lesson channels again.</span>'}</p><p>Best score on this device: ${best}%</p>`+
+    (miss.length?`<h3 style="margin-top:14px">Review what you missed</h3>`+miss.map(i=>{const q=QZ[i];return `<div class="item" style="margin:8px 0"><b>${q[0]}</b>Answer: <span class="g">${q[1].split('|')[q[2]]}</span><div style="font-size:14px;margin-top:4px">${q[3]}</div></div>`}).join(''):'')+
+    `<div class="row"><button class="pill" id="again">Play again (new mix)</button></div>`;
+   $('#again').onclick=()=>{sfx('open');start()};sfx(pct>=90?'good':'pop');return}
+  const q=QZ[set[qi]],opts=q[1].split('|');
+  box.innerHTML=`<div style="display:flex;justify-content:space-between;font-weight:700"><span>Question ${qi+1} of ${N}</span><span>Score ${score}</span></div><div class="meter"><i style="width:${qi/N*100}%"></i></div>
+   <p class="q">${q[0]}</p><div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}"><b>(${'ABCDE'[i]})</b> ${o}</button>`).join('')}</div><div class="exp" id="exp"></div>`;
+  box.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const pick=+b.dataset.i,ok=pick===q[2];
+   box.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true;if(i===q[2])x.classList.add('ok');else if(i===pick)x.classList.add('no')});
+   if(ok)score++;else miss.push(set[qi]);sfx(ok?'good':'bad');
+   const ex=$('#exp');ex.style.display='block';ex.innerHTML=`<b class="${ok?'g':'r'}">${ok?'Correct!':'Not quite.'}</b> ${q[3]}<div class="row"><button class="pill sm" id="nx">${qi+1<N?'Next question':'See results'}</button></div>`;
+   $('#nx').onclick=()=>{qi++;render();sfx('pop')};$('#nx').focus({preventScroll:true})};
+ };
+ start();
+};
+
+/* ================= clock, buttons, start ================= */
+const tick=()=>{const d=new Date();let h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');const ap=h>=12?'PM':'AM';h=h%12||12;
+ $('#time').textContent=`${h}:${m}`;$('#date').textContent=d.toLocaleDateString(undefined,{weekday:'short'})+' '+(d.getMonth()+1)+'/'+d.getDate()+'  '+ap};
+tick();setInterval(tick,10000);
+$('#muteBtn').onclick=()=>{initAudio();setMute(!muted);toast(muted?'Music off':'Music on')};
+$('#wiiBtn').onclick=()=>{sfx('pop');toast('Pick a channel. Esc or "Wii Menu" goes back.')};
+const startUp=()=>{initAudio();try{if(localStorage.getItem('u6mute')==='1')setMute(true)}catch(e){}sfx('open');const w=$('#warn');w.style.transition='opacity .4s';w.style.opacity=0;setTimeout(()=>w.remove(),400)};
+$('#warn').addEventListener('click',startUp,{once:true});
+$('#warn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '||e.key==='a')$('#warn').click()});
+}
+</script>
+</body>
+</html>
