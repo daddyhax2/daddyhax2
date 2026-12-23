@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Redline Cove</title>
+<meta name="claude:search" content="Redline Cove is a 3D arcade racing game set on a sunset island coast road. Pick one of three cars and race seven rivals over laps, drifting for turbo, slipstreaming and firing nitro. Works with keyboard, gamepad or touch. A kart-style speed racer, car game, driving game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Barlow:wght@500;600&display=swap">
+<style>
+:root { color-scheme: dark; --deep: #0b3a43; --deep2: #0f4a54; --cream: #fff3dc; --red: #e8452c; --sun: #ffc53d; --cyan: #9fe8ff; --head: "Barlow Condensed", "Arial Narrow", Impact, sans-serif; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep); color: var(--cream); font: 500 16px/1.45 Barlow, system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.layer { position: fixed; inset: 0; }
+
+/* Menu */
+#menu { transition: transform .55s cubic-bezier(.7,0,.2,1), opacity .4s; }
+#menu.out { transform: translateX(-60%); opacity: 0; pointer-events: none; }
+.panel { position: absolute; inset: 0 auto 0 0; width: min(560px, 54vw); padding: clamp(20px, 4vh, 44px) 96px clamp(20px, 4vh, 40px) clamp(24px, 4vw, 56px); background: var(--deep); clip-path: polygon(0 0, 100% 0, calc(100% - 84px) 100%, 0 100%); display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 2.6vh, 26px); }
+h1 { margin: 0; font: italic 800 clamp(52px, 9.5vh, 92px)/.84 var(--head); }
+h1 span { display: block; }
+.panel p { margin: 0; max-width: 34ch; }
+#menu .panel > * { animation: slide .6s cubic-bezier(.2,.9,.25,1) both; }
+#menu .panel > :nth-child(2) { animation-delay: .06s; } #menu .panel > :nth-child(3) { animation-delay: .12s; } #menu .panel > :nth-child(4) { animation-delay: .18s; } #menu .panel > :nth-child(5) { animation-delay: .24s; }
+@keyframes slide { from { transform: translateX(-60px); opacity: 0; } }
+.cars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cars button { padding: 10px 12px; min-height: 48px; background: var(--deep2); font: italic 700 23px/1 var(--head); text-align: left; transition: transform .18s, background .18s, color .18s; border-bottom: 5px solid var(--c); }
+.cars button:hover, .seg button:hover { transform: translateY(-3px); }
+.cars button[aria-pressed=true] { background: var(--c); color: var(--ci); }
+.stats { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; align-items: center; font-weight: 600; font-size: 15px; }
+.stats i { display: block; height: 10px; background: var(--deep2); } .stats i b { display: block; height: 100%; background: var(--sun); transition: width .45s cubic-bezier(.3,1.5,.5,1); }
+.opts { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.seg { display: flex; } .seg button { min-height: 44px; padding: 0 14px; background: var(--deep2); font-weight: 600; font-size: 15px; transition: transform .18s, background .18s; }
+.seg button[aria-pressed=true] { background: var(--cream); color: var(--deep); }
+.go { align-self: flex-start; min-height: 60px; padding: 0 44px 0 30px; background: var(--red); color: #fff; font: italic 800 34px/1 var(--head); clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%); transition: transform .18s, background .18s, padding .25s; }
+.go:hover { background: #ff5a3c; transform: scale(1.04); padding-right: 60px; } .go:active { transform: scale(.96); }
+.keys { font-size: 14px; line-height: 1.75; } .keys b { font-weight: 600; color: var(--deep); background: var(--cream); padding: 1px 7px; border-radius: 3px; }
+
+/* HUD */
+#hud { pointer-events: none; opacity: 0; transition: opacity .4s; font-family: var(--head); font-style: italic; font-weight: 700; text-shadow: 0 2px 0 rgba(11,58,67,.75); }
+#hud.on { opacity: 1; }
+#hud > * { position: absolute; transition: transform .6s cubic-bezier(.2,1.2,.3,1); }
+#pos { left: 26px; top: 14px; font-size: 104px; line-height: .95; font-weight: 800; transform: translateX(-200px); } #pos small { font-size: 38px; font-weight: 700; margin-left: 3px; } #pos span { display: inline-block; }
+#lap { left: 32px; top: 114px; font-size: 27px; line-height: 1.15; transform: translateX(-200px); }
+#time { right: 26px; top: 16px; text-align: right; font-size: 38px; line-height: 1; font-variant-numeric: tabular-nums; transform: translateX(240px); } #time small { display: block; font-size: 21px; margin-top: 5px; }
+#map { right: 22px; top: 86px; width: 170px; height: 170px; transform: translateX(240px); }
+#dial { right: 18px; bottom: 14px; width: 250px; height: 214px; transform: translateY(260px); }
+#hud.on > * { transform: none; }
+#dial svg { width: 100%; height: 100%; overflow: visible; }
+#kmh { font-size: 74px; font-weight: 800; } #dial text { fill: var(--cream); text-anchor: middle; }
+#nit { transition: stroke .2s; }
+.pop { animation: pop .42s cubic-bezier(.2,1.6,.4,1); } @keyframes pop { 0% { transform: scale(1.9) rotate(-8deg); } }
+#msg { left: 0; right: 0; top: 24%; text-align: center; font-size: clamp(38px, 7vw, 76px); font-weight: 800; line-height: 1; }
+#msg.show { animation: msg 1.5s cubic-bezier(.2,1.3,.3,1) both; } @keyframes msg { 0% { transform: scale(2.2); opacity: 0; } 18% { transform: none; opacity: 1; } 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-34px); } }
+#count { left: 0; right: 0; top: 20%; text-align: center; font-size: clamp(150px, 34vh, 300px); line-height: 1; font-weight: 800; }
+#count.show { animation: cnt .95s cubic-bezier(.15,1.2,.3,1) both; } @keyframes cnt { 0% { transform: scale(2.8); opacity: 0; } 22% { transform: none; opacity: 1; } 70% { opacity: 1; } 100% { transform: scale(.7); opacity: 0; } }
+#wrong { left: 50%; top: 16%; margin-left: -120px; width: 240px; padding: 8px 0; text-align: center; background: var(--red); font-size: 34px; text-shadow: none; animation: blink .6s steps(2) infinite; } @keyframes blink { 50% { opacity: .35; } }
+#hint { left: 0; right: 0; bottom: 26px; text-align: center; font-size: 25px; opacity: 0; transition: opacity .3s; padding: 0 280px; } #hint.show { opacity: 1; }
+#flash { inset: 0; opacity: 0; box-shadow: inset 0 0 160px 30px var(--cyan); transition: opacity .25s; }
+.top { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); display: flex; gap: 8px; z-index: 5; opacity: 0; pointer-events: none; transition: opacity .3s; } .top.on { opacity: 1; pointer-events: auto; }
+.top button { width: 46px; height: 44px; background: rgba(11,58,67,.72); display: grid; place-items: center; } .top button:hover { background: var(--red); } .top svg { width: 22px; height: 22px; fill: none; stroke: var(--cream); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Touch */
+#touch button { position: absolute; border-radius: 50%; background: rgba(11,58,67,.58); border: 3px solid var(--cream); font: italic 700 21px/1 var(--head); display: grid; place-items: center; touch-action: none; transition: transform .1s, background .1s; } #touch button.on { background: var(--red); transform: scale(.92); }
+#touch svg { width: 38px; fill: var(--cream); pointer-events: none; }
+#tL { left: 16px; bottom: 26px; width: 88px; height: 88px; } #tR { left: 116px; bottom: 26px; width: 88px; height: 88px; }
+#tD { right: 16px; bottom: 26px; width: 96px; height: 96px; } #tN { right: 120px; bottom: 18px; width: 74px; height: 74px; } #tB { right: 24px; bottom: 134px; width: 68px; height: 68px; }
+body.touch #dial { left: 50%; right: auto; margin-left: -72px; width: 144px; height: 124px; bottom: 8px; } body.touch #hint { bottom: auto; top: 74px; padding: 0 130px; font-size: 21px; }
+@media (orientation: portrait) { body.touch #dial { left: 8px; margin: 0; top: 112px; bottom: auto; } #tN { right: 112px; width: 68px; height: 68px; } body.touch #hint { top: 244px; padding: 0 20px; } #msg { top: 34%; } }
+
+/* Pause and results */
+.sheet { background: rgba(11,58,67,.62); display: grid; place-items: center; animation: fade .3s; z-index: 6; overflow: auto; } @keyframes fade { from { opacity: 0; } }
+.card { width: min(560px, calc(100vw - 28px)); background: var(--deep); padding: 26px 30px 30px; animation: rise .5s cubic-bezier(.2,1.2,.3,1); } @keyframes rise { from { transform: translateY(70px) scale(.96); opacity: 0; } }
+.card h2 { margin: 0 0 12px; font: italic 800 58px/.95 var(--head); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 20px; } .row .go { font-size: 27px; min-height: 52px; }
+.alt { min-height: 52px; padding: 0 20px; background: var(--deep2); font-weight: 600; transition: background .2s; } .alt:hover { background: #17616d; }
+ol { list-style: none; margin: 14px 0 0; padding: 0; } ol li { display: grid; grid-template-columns: 34px 12px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 5px 10px; font: 600 20px/1.3 var(--head); animation: slide .45s both; } ol li.me { background: var(--red); } ol li i { width: 12px; height: 18px; background: var(--c); } ol li span { font-variant-numeric: tabular-nums; }
+#sum { display: flex; flex-wrap: wrap; gap: 6px 30px; } #sum div { font-size: 15px; } #sum b { display: block; font: italic 700 32px/1 var(--head); font-variant-numeric: tabular-nums; } #sum .rec b { color: var(--sun); }
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .panel { inset: auto 0 0 0; width: 100%; padding: 46px 18px 18px; clip-path: polygon(0 34px, 100% 0, 100% 100%, 0 100%); gap: 13px; } h1 { font-size: 54px; } h1 span { display: inline; } .cars button { font-size: 21px; padding: 8px 10px; } .stats { gap: 3px 12px; font-size: 14px; } .go { align-self: stretch; } .panel p { max-width: none; }
+  #menu.out { transform: translateY(70%); }
+}
+@media (max-width: 760px), (max-height: 520px) {
+  #pos { font-size: 66px; left: 14px; top: 10px; } #pos small { font-size: 26px; } #lap { left: 18px; top: 74px; font-size: 20px; } #time { right: 14px; top: 12px; font-size: 27px; } #time small { font-size: 17px; } #map { width: 104px; height: 104px; top: 66px; right: 10px; } .card { padding: 20px; } .card h2 { font-size: 42px; } ol li { font-size: 17px; padding: 3px 8px; }
+}
+@media (max-height: 640px) and (orientation: landscape) { .panel { gap: 9px; padding-block: 12px; width: min(560px, 62vw); } h1 { font-size: 44px; } h1 span { display: inline; } .keys, .panel > p { display: none; } .opts { flex-wrap: nowrap; gap: 8px; } .seg button { padding: 0 9px; font-size: 14px; white-space: nowrap; } .panel { padding-left: 24px; padding-right: 84px; } .go { min-height: 48px; font-size: 27px; } .stats { gap: 2px 12px; font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; transition-duration: .01s !important; } #msg.show, #count.show { animation: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Race view"></canvas>
+
+<div id="hud" class="layer" aria-hidden="true">
+  <div id="flash"></div>
+  <div id="pos"><span id="posN">8</span><small id="posS">th</small></div>
+  <div id="lap">Lap 1/3</div>
+  <div id="time"><span id="clock">0:00.00</span><small id="best"></small></div>
+  <canvas id="map" width="340" height="340"></canvas>
+  <div id="dial"><svg viewBox="0 0 250 214"><g fill="none" stroke-linecap="butt">
+    <path id="trk" stroke="#0b3a43" stroke-opacity=".78" stroke-width="24"/><path id="arc" stroke="#ffc53d" stroke-width="16"/>
+    <path id="ntrk" stroke="#0b3a43" stroke-opacity=".78" stroke-width="13"/><path id="nit" stroke="#9fe8ff" stroke-width="7"/></g>
+    <text id="kmh" x="125" y="140">0</text><text x="125" y="166" font-size="22">km/h</text><text id="gear" x="125" y="204" font-size="26">Nitro</text></svg></div>
+  <div id="msg"></div><div id="count"></div><div id="wrong" hidden>Wrong way</div><div id="hint"></div>
+</div>
+
+<div id="touch" class="layer" hidden>
+  <button id="tL" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M17 3 5 12l12 9z"/></svg></button>
+  <button id="tR" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M7 3l12 9L7 21z"/></svg></button>
+  <button id="tB">Brake</button><button id="tN">Nitro</button><button id="tD">Drift</button>
+</div>
+
+<div class="top" id="top">
+  <button id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <button id="bMute" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
+</div>
+
+<main id="menu" class="layer">
+  <div class="panel">
+    <h1><span>Redline </span><span>Cove</span></h1>
+    <p>Eight cars, one coast road, last light. You start at the back.</p>
+    <div>
+      <div class="cars" id="cars" role="group" aria-label="Car"></div>
+      <p id="note" style="margin:10px 0 8px"></p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="opts"><div class="seg" id="diff" role="group" aria-label="Rivals"></div><div class="seg" id="laps" role="group" aria-label="Laps"></div></div>
+    <button class="go" id="start">Start race</button>
+    <div class="keys" id="keys"><b>↑</b> <b>←</b> <b>↓</b> <b>→</b> or <b>WASD</b> drive, <b>Space</b> drift, <b>Shift</b> nitro<br><b>C</b> camera, <b>R</b> reset, <b>P</b> pause, <b>M</b> mute</div>
+  </div>
+</main>
+
+<div id="pause" class="layer sheet" hidden><div class="card" role="dialog" aria-label="Paused"><h2>Paused</h2><div class="row"><button class="go" id="resume">Resume</button><button class="alt" id="restart">Restart</button><button class="alt" id="quit">Change car</button></div></div></div>
+<div id="results" class="layer sheet" hidden><div class="card" role="dialog" aria-label="Results"><h2 id="rTitle"></h2><div id="sum"></div><ol id="table"></ol><div class="row"><button class="go" id="again">Race again</button><button class="alt" id="toMenu">Change car</button></div></div></div>
+
+<script src="three.min.js"></script>
+<script src="world.js"></script>
+<script src="cars.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
