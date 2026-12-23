@@ -16,24 +16,36 @@ const PRESETS = {
     'Synth bass': { o1: 'sawtooth', o2: 'square', mx: .5, st: -12, d: .25, s: .45, r: .08, cut: .42, res: 3, env: .35, fd: .16, g: .8 },
     'Reese bass': { o1: 'sawtooth', uni: 3, det: 24, o2: 'sine', mx: .7, st: -12, s: .9, r: .1, cut: .42, res: 2, drv: .25, g: .75 },
     'Chip bass': { o1: 'triangle', d: .2, s: .8, r: .03, cut: .8, g: 1.1 },
-    'Growl bass': { o1: 'square', o2: 'sawtooth', mx: .8, st: 0, uni: 2, det: 14, s: .7, r: .08, cut: .46, res: 4, env: .3, fd: .1, drv: .5, g: .6 } },
+    'Growl bass': { o1: 'square', o2: 'sawtooth', mx: .8, st: 0, uni: 2, det: 14, s: .7, r: .08, cut: .46, res: 4, env: .3, fd: .1, drv: .5, g: .6 },
+    'Acid bass': { o1: 'sawtooth', d: .2, s: .4, r: .06, cut: .34, res: 11, env: .55, fd: .14, drv: .3, g: .7 },
+    'FM bass': { o1: 'sine', fm: 1.2, fr: 1, fd: .2, d: .4, s: .5, r: .08, cut: .7, g: 1 },
+    'Slap bass': { o1: 'sawtooth', o2: 'sine', mx: .8, st: 0, fm: .3, fr: 3, d: .3, s: .2, r: .07, cut: .42, env: .5, fd: .06, g: .9 } },
   Keys: {
     'Electric piano': { o1: 'sine', fm: .7, fr: 2, fd: .5, d: 1.5, s: .12, r: .4, o2: 'sine', mx: .12, st: 24, cut: .8, g: .9 },
     'Soft keys': { o1: 'triangle', o2: 'sine', mx: .4, st: 12, a: .01, d: .9, s: .25, r: .3, cut: .62, g: .85 },
     'Piano': { o1: 'triangle', o2: 'sawtooth', mx: .1, st: 0, d: 1.1, s: .06, r: .3, cut: .62, env: .28, fd: .3, g: .95 },
     'Organ': { o1: 'sine', o2: 'sine', mx: .6, st: 19, a: .01, s: .95, r: .06, vib: .15, cut: .8, g: .6 },
-    'House stab': { o1: 'sawtooth', o2: 'square', mx: .4, st: 0, uni: 2, det: 12, d: .22, s: .12, r: .12, cut: .52, env: .3, fd: .14, res: 2, g: .65 } },
+    'House stab': { o1: 'sawtooth', o2: 'square', mx: .4, st: 0, uni: 2, det: 12, d: .22, s: .12, r: .12, cut: .52, env: .3, fd: .14, res: 2, g: .65 },
+    'Clav': { o1: 'pulse', d: .3, s: .1, r: .05, cut: .5, env: .35, fd: .08, res: 3, g: 1.6 },
+    'Harpsichord': { o1: 'pulse', o2: 'sawtooth', mx: .4, st: 12, d: .7, s: 0, r: .15, cut: .82, g: 1.1 },
+    'Accordion': { o1: 'square', o2: 'sawtooth', mx: .5, st: 12, uni: 2, det: 11, a: .04, s: .9, r: .08, cut: .6, vib: .1, g: .42 },
+    'Toy piano': { o1: 'triangle', fm: .5, fr: 7, fd: .08, d: .5, s: 0, r: .3, cut: .9, g: 1.05 } },
   Mallets: {
     'Vibraphone': { o1: 'sine', o2: 'sine', mx: .18, st: 24, d: 1.6, s: .02, r: .6, cut: .9, g: 1 },
     'Marimba': { o1: 'sine', fm: .6, fr: 4, fd: .06, d: .4, s: 0, r: .2, cut: .85, g: 1.15 },
     'Music box': { o1: 'sine', fm: .35, fr: 5.4, fd: .12, d: 1.1, s: 0, r: .6, cut: .95, g: .85 },
     'Kalimba': { o1: 'triangle', fm: .4, fr: 6, fd: .04, d: .6, s: 0, r: .25, cut: .7, g: 1.1 },
-    'Bell': { o1: 'sine', fm: 1.1, fr: 2.76, fd: .7, d: 2, s: 0, r: 1, cut: .9, g: .75 } },
+    'Bell': { o1: 'sine', fm: 1.1, fr: 2.76, fd: .7, d: 2, s: 0, r: 1, cut: .9, g: .75 },
+    'Glockenspiel': { o1: 'sine', o2: 'sine', mx: .3, st: 31, fm: .2, fr: 4, fd: .1, d: 1.2, s: 0, r: .8, cut: 1, g: .85 },
+    'Steel drum': { o1: 'sine', fm: .7, fr: 2.02, fd: .18, d: .5, s: .05, r: .3, vib: .2, cut: .8, g: 1.05 } },
   Plucks: {
     'Harp': { o1: 'triangle', o2: 'sine', mx: .3, st: 12, d: .9, s: 0, r: .5, cut: .72, g: .95 },
     'Synth pluck': { o1: 'sawtooth', uni: 2, det: 10, d: .22, s: .05, r: .2, cut: .42, env: .45, fd: .12, res: 3, g: .8 },
     'Chip arp': { o1: 'pulse', d: .1, s: .35, r: .02, cut: .95, g: 1.7 },
-    'Guitar pluck': { o1: 'sawtooth', o2: 'triangle', mx: .6, st: 0, d: .5, s: .03, r: .25, cut: .4, env: .35, fd: .1, g: .85 } },
+    'Guitar pluck': { o1: 'sawtooth', o2: 'triangle', mx: .6, st: 0, d: .5, s: .03, r: .25, cut: .4, env: .35, fd: .1, g: .85 },
+    'Koto': { o1: 'sawtooth', o2: 'triangle', mx: .5, st: 0, pd: .03, d: .7, s: 0, r: .3, cut: .5, env: .45, fd: .07, res: 2, g: .85 },
+    'Banjo': { o1: 'pulse', o2: 'triangle', mx: .7, st: 0, d: .25, s: 0, r: .12, cut: .62, env: .3, fd: .05, g: 1.3 },
+    'Laser': { o1: 'square', pd: .8, d: .18, s: .1, r: .06, cut: .8, g: .5 } },
   Leads: {
     'Flute': { o1: 'triangle', o2: 'sine', mx: .3, st: 12, nz: .05, a: .06, d: .2, s: .85, r: .18, vib: .35, cut: .7, g: .8 },
     'Soft lead': { o1: 'triangle', o2: 'sawtooth', mx: .15, st: 0, a: .02, s: .8, r: .2, vib: .25, cut: .62, g: .85 },
@@ -41,13 +53,22 @@ const PRESETS = {
     'Chip lead': { o1: 'pulse', a: .003, d: .15, s: .6, r: .04, vib: .25, cut: .95, g: 1.7 },
     'Square lead': { o1: 'square', o2: 'square', mx: .3, st: 12, a: .005, s: .6, r: .1, vib: .2, cut: .68, g: .45 },
     'Trap bell': { o1: 'sine', fm: .9, fr: 3.5, fd: .3, d: .9, s: .02, r: .5, cut: .85, g: .85 },
-    'Brass': { o1: 'sawtooth', uni: 3, det: 9, a: .04, d: .3, s: .75, r: .15, cut: .48, env: .25, fd: .3, g: .65 } },
+    'Brass': { o1: 'sawtooth', uni: 3, det: 9, a: .04, d: .3, s: .75, r: .15, cut: .48, env: .25, fd: .3, g: .65 },
+    'Whistle': { o1: 'sine', nz: .02, a: .04, s: .9, r: .12, vib: .4, cut: .9, g: .9 },
+    'Pan flute': { o1: 'sine', o2: 'triangle', mx: .3, st: 0, nz: .14, a: .03, d: .2, s: .7, r: .2, vib: .2, cut: .66, g: .9 },
+    'Clarinet': { o1: 'square', a: .03, s: .85, r: .12, vib: .12, cut: .52, g: .6 },
+    'Theremin': { o1: 'sine', o2: 'sine', mx: .15, st: 12, a: .1, s: .95, r: .3, vib: .9, cut: .85, g: .85 },
+    'Hoover': { o1: 'sawtooth', uni: 5, det: 38, o2: 'square', mx: .4, st: -12, a: .01, s: .85, r: .15, cut: .66, res: 2, pd: .06, g: .42 } },
   Pads: {
     'Warm pad': { o1: 'sawtooth', uni: 3, det: 12, a: .7, d: .5, s: .9, r: 1.2, cut: .45, g: .5 },
     'Glass pad': { o1: 'triangle', fm: .25, fr: 3, fd: 2, o2: 'sine', mx: .3, st: 12, a: .5, s: .85, r: 1.4, cut: .7, g: .6 },
     'Strings': { o1: 'sawtooth', uni: 3, det: 15, a: .25, s: .9, r: .6, vib: .15, cut: .56, g: .48 },
     'Supersaw': { o1: 'sawtooth', uni: 5, det: 20, a: .01, s: .85, r: .25, cut: .72, g: .48 },
-    'Choir': { o1: 'triangle', uni: 3, det: 16, nz: .03, a: .4, s: .9, r: .9, vib: .3, cut: .5, g: .7 } }
+    'Choir': { o1: 'triangle', uni: 3, det: 16, nz: .03, a: .4, s: .9, r: .9, vib: .3, cut: .5, g: .7 },
+    'Dream pad': { o1: 'triangle', uni: 3, det: 22, o2: 'sine', mx: .4, st: 19, a: .6, s: .9, r: 1.6, vib: .15, cut: .62, g: .6 },
+    'Dark pad': { o1: 'sawtooth', uni: 3, det: 18, o2: 'square', mx: .3, st: -12, a: .5, s: .9, r: 1, cut: .33, res: 3, g: .62 },
+    'Air pad': { o1: 'sine', uni: 3, det: 14, nz: .1, a: .5, s: .9, r: 1.4, cut: .72, g: .75 },
+    'Chip pad': { o1: 'pulse', uni: 2, det: 10, a: .08, s: .8, r: .2, vib: .3, cut: .6, g: 1.2 } }
 };
 const DRUMS = {
   'Punch kick': { ty: 'kick', tune: 0, dec: .45, tone: .5 }, 'Soft kick': { ty: 'kick', tune: 0, dec: .3, tone: .1 },
@@ -57,7 +78,8 @@ const DRUMS = {
   'Rimshot': { ty: 'rim', tune: 0, dec: .3, tone: .5 }, 'Closed hat': { ty: 'hat', tune: 0, dec: .2, tone: .6 },
   'Soft hat': { ty: 'hat', tune: -3, dec: .18, tone: .25 }, 'Open hat': { ty: 'hat', tune: 0, dec: .85, tone: .6 },
   'Shaker': { ty: 'shaker', tune: 0, dec: .35, tone: .5 }, 'Tom': { ty: 'tom', tune: 0, dec: .5, tone: .4 },
-  'Cowbell': { ty: 'bell', tune: 0, dec: .4, tone: .5 }, 'Chip noise': { ty: 'chip', tune: 0, dec: .3, tone: .6 },
+  'Cowbell': { ty: 'bell', tune: 0, dec: .4, tone: .5 }, 'Woodblock': { ty: 'rim', tune: 6, dec: .5, tone: .3 }, 'Snap': { ty: 'clap', tune: 6, dec: .06, tone: .9 }, 'Tambourine': { ty: 'shaker', tune: 5, dec: .8, tone: 1 },
+  'Bongo': { ty: 'tom', tune: 13, dec: .18, tone: .8 }, 'Zap': { ty: 'kick', tune: 19, dec: .16, tone: 1 }, 'Trash snare': { ty: 'snare', tune: 5, dec: .25, tone: 1 }, 'Chip noise': { ty: 'chip', tune: 0, dec: .3, tone: .6 },
   'Crash': { ty: 'crash', tune: 0, dec: .7, tone: .5 }, 'Riser': { ty: 'riser', tune: 0, dec: .5, tone: .5 }
 };
 const DRUM_GAIN = { kick: 1, snare: 3, clap: 4.2, rim: 3.8, hat: 3.3, shaker: 3.4, tom: 1.3, bell: 1.4, chip: 2.8, crash: 2.6, riser: 1.4 };
@@ -108,7 +130,7 @@ class Rig {
   set(p, v, now) { if (now) p.value = v; else p.setTargetAtTime(v, this.ctx.currentTime, .015); }
   syncTrack(T, now) {
     const s = this.strips.get(T.id); if (!s) return this.strip(T);
-    const solo = this.song.tracks.some(t => t.solo), on = !T.mute && (!solo || T.solo);
+    const solo = this.song.tracks.some(t => t.solo) || this.song.vox?.tr.solo, on = !T.mute && (!solo || T.solo);
     this.set(s.vol.gain, on ? volGain(T.vol) : 0, now); this.set(s.pan.pan, T.pan, now);
     this.set(s.rev.gain, T.rev, now); this.set(s.dly.gain, T.dly * .8, now); this.set(s.cut.frequency, cutHz(T.cut), now);
     const k = T.p.drv || 0;
@@ -116,14 +138,21 @@ class Rig {
   }
   sync(song, now) {
     this.song = song; const M = song.master;
-    for (const [id, s] of this.strips) if (!song.tracks.some(t => t.id === id)) { s.vol.disconnect(); this.strips.delete(id); }
-    song.tracks.forEach(T => this.syncTrack(T, now));
+    for (const [id, s] of this.strips) if (id !== 'vox' && !song.tracks.some(t => t.id === id)) { s.vol.disconnect(); this.strips.delete(id); }
+    song.tracks.forEach(T => this.syncTrack(T, now)); if (song.vox) this.syncTrack(song.vox.tr, now);
     this.set(this.out.gain, volGain(M.vol), now);
     const f = M.filter; // DJ filter: left cuts highs, right cuts lows
     this.set(this.lp.frequency, f < -.02 ? cutHz(1 + f * .8) : 20000, now); this.set(this.hp.frequency, f > .02 ? 20 * 2 ** (f * 7) : 10, now);
     const b = 60 / song.bpm; this.set(this.dl.delayTime, Math.min(1.9, b * .75), now); this.set(this.dr.delayTime, Math.min(1.9, b * .75), now);
     this.set(this.vin.gain, this.vinOn ? M.crackle * .5 : 0, now);
   }
+  /* sung lines: started a beat early because consonants come before the beat; late starts skip in */
+  vox(song, abs, t, S) {
+    const f = this.voxOn ||= new Map(); if (abs === 0) f.clear();
+    for (const c of song.vox.clips) { const a = c.bar * 16; if (f.has(c.id) || abs < a - 6 || abs >= a + c.bars * 16) continue; const r = Vox.get(song, c); if (!r) continue;
+      const at = t + (a - abs) * S + r.t0, now = this.ctx.currentTime, src = this.ctx.createBufferSource(), late = Math.max(0, now + .005 - at); if (late > r.b.duration) continue; src.buffer = r.b; const g = this.ctx.createGain(); g.gain.value = 1.5; src.connect(g).connect(this.strip(song.vox.tr).in); src.start(at + late, late); f.set(c.id, { src, g, t: at - r.t0, end: at + r.b.duration, seg: r.seg }); }
+  }
+  voxStop(id) { for (const [k, v] of this.voxOn || []) if (id == null || k === id) { v.g.gain.setTargetAtTime(0, this.ctx.currentTime, .01); try { v.src.stop(this.ctx.currentTime + .08); } catch (e) { /* already over */ } this.voxOn.delete(k); } }
   crackle(on) { this.vinOn = on; this.sync(this.song); }
   /* one note; dur null = hold until the returned function is called */
   note(T, t, m, dur, v) {
@@ -181,7 +210,10 @@ const PAT = 64; // sixteenth steps in a pattern (4 bars)
 /* fire everything that starts inside one sixteenth step */
 function playStep(rig, song, slot, step, t, only, onHit) {
   const S = 60 / song.bpm / 4, sw = step % 2 ? S * song.swing : 0;
+  const vx = only == null && song.vox?.on && song.vox.clips.length ? song.vox : null, bar = slot * 4 + (step >> 4), hush = vx && vx.room && !vx.tr.mute && vx.clips.some(c => bar >= c.bar && bar < c.bar + c.bars);
+  if (vx) rig.vox(song, slot * PAT + step, t, S);
   for (const T of song.tracks) {
+    if (hush && T.role === 'lead') continue;
     const pi = only != null ? only : song.arr.cells[T.id]?.[slot] ?? -1; if (pi < 0 || !song.pats[pi]) continue;
     for (const N of song.pats[pi].n[T.id] || []) if (Math.floor(N[0]) === step) { const at = t + sw + (N[0] % 1) * S; rig.note(T, at, N[1], N[2] * S * .97, N[3]); onHit && onHit(T, at, N); }
   }
@@ -221,5 +253,8 @@ function toMidi(song) {
     const ev = []; (song.arr.cells[T.id] || []).forEach((pi, sl) => (pi < 0 ? [] : song.pats[pi]?.n[T.id] || []).forEach(([s, n, l, v]) => { const at = Math.round(((sl * PAT) + s + (Math.floor(s) % 2 ? song.swing : 0)) * TPS), k = drum ? GM[T.p.ty] : n; ev.push([at, 1, [144 | C, k, Math.max(1, Math.min(127, v * 110 | 0))]], [at + Math.max(20, l * TPS * .95 | 0), 0, [128 | C, k, 0]]); }));
     ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const nm = str(T.name).slice(0, 60), d = [0, 255, 3, nm.length, ...nm]; let last = 0; for (const [t, , b] of ev) { d.push(...vl(t - last), ...b); last = t; } d.push(0, 255, 47, 0); out.push(chunk(d));
   });
+  if (song.vox?.clips.length) { // the sung line, with its syllables as lyrics
+    const ev = [], d = [0, 255, 3, 5, ...str('Voice')]; for (const c of song.vox.clips) for (const n of c.notes) { const at = Math.round((c.bar * 16 + n.s) * TPS), k = Math.max(0, Math.min(127, Math.round(n.n))), tx = str(n.tx + (n.wi ? '' : '-')).slice(0, 60); ev.push([at, 1, [255, 5, tx.length, ...tx]], [at, 2, [144 | 15, k, 100]], [at + Math.max(20, n.l * TPS * .95 | 0), 0, [128 | 15, k, 0]]); }
+    ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]); let last = 0; for (const [t, , b] of ev) { d.push(...vl(t - last), ...b); last = t; } d.push(0, 255, 47, 0); out.push(chunk(d)); }
   return new Blob([new Uint8Array([...str('MThd'), 0, 0, 0, 6, 0, 1, 0, out.length, TPS * 4 >> 8, TPS * 4 & 255, ...out.flat()])], { type: 'audio/midi' });
 }

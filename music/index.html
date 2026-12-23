@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Song engine</title>
-<meta name="claude:search" content="A music maker in the browser, like a small FL Studio. Pick a style such as lo-fi, trap, house, 8-bit or boss battle and it writes a full song, then change anything while it plays: song playlist, step sequencer, piano roll, mixer and synth knobs. Dark slate studio look with candy-coloured tracks. Exports WAV, MP3 and MIDI. Also: DAW, beat maker, groovebox, song generator.">
+<meta name="claude:search" content="A music maker in the browser, like a small FL Studio. Pick a style such as lo-fi, trap, house, 8-bit or boss battle and it writes a full song, then change anything while it plays: song playlist, step sequencer, piano roll, mixer and synth knobs. Choose how each part plays (arps, melodies, bass, chords, beats). Voice mode sings, raps, whispers or chops up any words you type, with six original singers and an animated face. Dark slate studio look with candy-coloured tracks. Exports WAV, MP3 and MIDI. Also: DAW, beat maker, groovebox, song generator, singing synthesizer, vocaloid-style voice, text to song.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -22,6 +22,8 @@
   <div class="grp"><button id="undo" class="ic" title="Undo (Ctrl+Z)">Undo</button><button id="redo" class="ic" title="Redo (Ctrl+Y)">Redo</button><button id="file" class="ic hot">Export</button></div>
 </header>
 
+<nav id="view" aria-label="Mode"><button data-w="music" class="on" aria-pressed="true">Music</button><button data-w="voice" aria-pressed="false">Voice</button></nav>
+
 <section id="maker" aria-label="Song maker">
   <div id="styles" role="group" aria-label="Style"></div>
   <div id="mrow">
@@ -31,12 +33,32 @@
     <label class="f">Length<select id="form"></select></label>
     <label class="f">Energy<input id="energy" type="range" min="0" max="1" step=".05" value=".6"></label>
   </div>
-  <div id="rrow"><span>Keep the song, redo just the</span><button data-r="lead">Melody</button><button data-r="chords">Chords</button><button data-r="bass">Bass</button><button data-r="arp">Arp</button><button data-r="drums">Drums</button><button data-r="sounds">Sounds</button></div>
+  <div id="rrow" aria-label="How each part plays"></div>
 </section>
 
 <section id="plist" class="win" aria-label="Playlist">
   <div class="bar"><h2>Playlist</h2><div id="pats" class="chips" role="group" aria-label="Pattern to paint"></div><span class="sp"></span><button id="addSlot" class="ic">Add 4 bars</button><button id="cutSlot" class="ic">Remove last</button></div>
   <div class="pl"><div id="plNames"></div><div class="scroll" id="plScroll"><div id="plWrap"><canvas id="plC"></canvas><div id="plHead"></div></div></div></div>
+</section>
+
+<section id="voice" aria-label="Voice mode">
+  <div class="vtop">
+    <div id="stage"><div class="fc"><canvas id="face" role="img" aria-label="The singer"></canvas></div><div id="kara" aria-hidden="true"></div></div>
+    <div class="vw">
+      <div id="voices" role="group" aria-label="Singer"></div>
+      <label for="lyr">Type words here, one line at a time</label>
+      <textarea id="lyr" rows="7" spellcheck="false" maxlength="4000"></textarea>
+      <div id="tricks" role="group" aria-label="Word tricks"><span>Do this to a word:</span><button data-k="stut">St-stutter</button><button data-k="hold">Hold it~</button><button data-k="loud">SHOUT</button><button data-k="back">(Backup singers)</button><button data-k="rep">Repeat it</button><button data-k="gap">Pause after ...</button><button data-k="mix">Shuffle the line</button><button data-k="sec">Start at [chorus]</button></div>
+      <div class="vm"><div id="vModes" class="chips" role="group" aria-label="How it sings"></div><span id="vHint" class="hint"></span></div>
+      <div class="vgo"><button id="sing" class="mk">Sing it</button><button id="newTune" class="ic">New tune</button><button id="vMute" class="ic"></button><button id="vSolo" class="ic">Voice only</button><div id="vProg"><b id="vPct">Ready</b><div class="pg"><i id="vBar"></i></div></div></div>
+      <div class="vck"><label class="ck"><input type="checkbox" id="vFill">Repeat to fill the song</label><label class="ck"><input type="checkbox" id="vRoom">Melody stops while it sings</label><label class="ck"><input type="checkbox" id="vFol">Sing the song's own melody</label></div>
+    </div>
+  </div>
+  <div class="win"><div class="bar"><h2>Singer sound</h2></div><div id="vKnobs" class="knobs"></div></div>
+  <div class="win"><div class="bar"><h2>Sung lines</h2><span class="hint">Drag to move, drag the right edge to stretch, double-click a gap to add one</span></div><div class="scroll" id="vlS"><div id="vl"><div class="secs"></div><div class="lane"></div><div id="vlHead"></div></div></div>
+    <div id="vEdit" class="none"><div class="sub"><label class="f wide">This line<input id="vcText" maxlength="160" autocomplete="off"></label><label class="f">Style<select id="vcMode"></select></label><button id="vcPlay" class="ic">Play from here</button><button id="vcDice" class="ic">New tune for this line</button><button id="vcDel" class="ic">Delete line</button><label class="ck"><input type="checkbox" id="vSnap" checked>Stay in key</label></div>
+    <div id="vrBox"><canvas id="vrC"></canvas><div id="vrHead"></div></div><div class="hint pad">Drag a syllable up or down to change its note, sideways to move it, or by its right end to hold it longer.</div></div>
+    <div id="vNone" class="hint pad">Nothing is being sung yet. Type some words above and press Sing it.</div></div>
 </section>
 
 <section id="edit" class="win">
@@ -47,7 +69,7 @@
     <div class="sub"><button id="addSyn" class="ic">Add instrument</button><button id="addDrm" class="ic">Add drum</button></div>
   </div>
   <div id="roll" class="pane">
-    <div class="sub"><label class="f row">Part<select id="rollT"></select></label><div class="seg" id="tool" role="group" aria-label="Tool"><button data-k="draw" class="on">Draw</button><button data-k="sel">Select</button><button data-k="del">Erase</button><button data-k="pan">Scroll</button></div><label class="ck"><input type="checkbox" id="snap" checked>Stay in key</label><button id="oUp" class="ic">Octave up</button><button id="oDn" class="ic">Octave down</button><button id="rClr" class="ic">Clear</button><button id="rDice" class="ic">Redo part</button></div>
+    <div class="sub"><label class="f row">Part<select id="rollT"></select></label><label class="f row">Plays<select id="rollTy"></select></label><div class="seg" id="tool" role="group" aria-label="Tool"><button data-k="draw" class="on">Draw</button><button data-k="sel">Select</button><button data-k="del">Erase</button><button data-k="pan">Scroll</button></div><label class="ck"><input type="checkbox" id="snap" checked>Stay in key</label><button id="oUp" class="ic">Octave up</button><button id="oDn" class="ic">Octave down</button><button id="rClr" class="ic">Clear</button><button id="rDice" class="ic">Redo part</button></div>
     <div id="chords"></div>
     <div id="rollBox"><canvas id="keysC"></canvas><div id="rollScroll"><div id="rollWrap"><canvas id="rollC"></canvas><div id="rollHead"></div></div></div></div>
     <div class="hint pad">Click to place a note, drag its right end to stretch it, right-click to delete. The bars at the bottom are how hard each note is hit.</div>
@@ -65,7 +87,10 @@
 <div id="toast" role="status"></div>
 <script src="zip.js"></script>
 <script src="engine.js"></script>
+<script src="parts.js"></script>
 <script src="compose.js"></script>
+<script src="vox.js"></script>
+<script src="voice-ui.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>
