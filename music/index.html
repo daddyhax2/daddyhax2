@@ -59,10 +59,11 @@
 
 <div id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-label="Export and save"><div class="bar"><h2>Export and save</h2><span class="sp"></span><button id="mClose" class="ic">Close</button></div>
   <div id="mBody"><label class="ck"><input type="checkbox" id="loopX">Seamless loop, for game music. Use WAV for this.</label>
-  <div class="ex"><button data-x="mp3"><b>MP3</b><span>Small, for phones and sharing</span></button><button data-x="wav"><b>WAV</b><span>Full quality</span></button><button data-x="mid"><b>MIDI</b><span>All the notes, opens in FL Studio</span></button><button data-x="json"><b>Project file</b><span>Save it to keep editing later</span></button><button data-x="open"><b>Open project</b><span>Load a project file</span></button></div><input type="file" id="openF" accept=".json,application/json" hidden></div>
+  <div class="ex"><button data-x="mp3"><b>MP3</b><span>Small, for phones and sharing</span></button><button data-x="wav"><b>WAV</b><span>Full quality. Zipped on the web page</span></button><button data-x="mid"><b>MIDI</b><span>All the notes, opens in FL Studio. Zipped on the web page</span></button><button data-x="json"><b>Project file</b><span>Save it to keep editing later</span></button><button data-x="open"><b>Open project</b><span>Load a project file</span></button></div><input type="file" id="openF" accept=".json,application/json" hidden></div>
   <div id="prog" hidden><b id="pTxt">Rendering 0%</b><div class="pg"><i id="pBar"></i></div><div class="tk"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></div>
 </div></div>
 <div id="toast" role="status"></div>
+<script src="zip.js"></script>
 <script src="engine.js"></script>
 <script src="compose.js"></script>
 <script src="ui.js"></script>

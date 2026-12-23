@@ -19,7 +19,7 @@ const touch = () => { if (rig) rig.sync(song); save(); };
 
 /* ---------- audio transport ---------- */
 function boot() {
-  if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); rig = new Rig(ctx, song);
+  if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'balanced' }); rig = new Rig(ctx, song);
     try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),30)']))); w.onmessage = sched; } catch (e) { setInterval(sched, 30); } }
   if (ctx.state !== 'running') ctx.resume();
 }
@@ -253,8 +253,15 @@ addEventListener('keyup', e => { if (e.key === ' ' && !typing(e)) e.preventDefau
 /* ---------- export ---------- */
 let busy = false; $('#file').onclick = () => $('#modal').hidden = false; $('#mClose').onclick = () => { if (!busy) $('#modal').hidden = true; }; $('#modal').onclick = e => { if (e.target.id === 'modal') $('#mClose').click(); };
 const prog = (w, q) => { $('#pTxt').textContent = `${w} ${Math.round(q * 100)}%`; $('#pBar').style.width = q * 100 + '%'; };
-async function give(blob, ext) { const filename = song.name.replace(/[^\w -]/g, '').trim().replace(/ +/g, '-').toLowerCase() + '.' + ext, dn = window.claude?.use ? await Promise.race([window.claude.use('downloads'), new Promise(r => setTimeout(r, 6000, null))]) : null;
-  if (dn) await dn.save({ filename, data: blob }); else if (window.claude) throw new Error('Downloads are not available in this view'); else { const a = el('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); } toast('Exported ' + filename); }
+async function give(blob, ext) {
+  let filename = (song.name.replace(/[^\w -]/g, '').trim().replace(/ +/g, '-').toLowerCase() || 'song') + '.' + ext;
+  if (window.claude) { // hosted page: saves go through its download service, which takes zip but not wav or mid
+    const dn = window.claude.use && await Promise.race([window.claude.use('downloads'), new Promise(r => setTimeout(r, 8000, null))]); if (!dn) throw new Error('downloads are not available in this view');
+    if (ext === 'wav' || ext === 'mid') { const z = new DMZip.ZipWriter(); z.add(filename, new Uint8Array(await blob.arrayBuffer())); blob = z.finish(); filename += '.zip'; }
+    try { await dn.save({ filename, data: blob }); } catch (e) { throw new Error(e?.code === 'declined' ? 'you cancelled the save' : e?.message || 'the save was refused'); }
+  } else { const a = el('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); }
+  toast('Exported ' + filename);
+}
 $('#mBody').onclick = async e => { const x = e.target.closest('[data-x]')?.dataset.x; if (!x || busy) return; if (x === 'open') return $('#openF').click(); busy = true;
   try { if (x === 'json') await give(new Blob([JSON.stringify(song)], { type: 'application/json' }), 'json'); else if (x === 'mid') await give(toMidi(song), 'mid');
     else { if (playing) play(false); $('#mBody').hidden = true; $('#prog').hidden = false; prog('Rendering', 0); const a = await renderSong(structuredClone(song), $('#loopX').checked, q => prog('Rendering', q)); prog('Rendering', 1); let b; if (x === 'wav') b = toWav(a); else { await new Promise(r => setTimeout(r, 300)); prog('Making MP3', 0); b = await toMp3(a, q => prog('Making MP3', q)); prog('Making MP3', 1); } await give(b, x); } $('#modal').hidden = true; }
