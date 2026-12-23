@@ -108,6 +108,7 @@ A separate browser app: a small FL Studio-style music maker that writes full son
 - `engine.js`: the synths, drums, effects, mixer, and WAV, MP3 and MIDI export
 - `compose.js`: the auto-composer (styles, chords, melodies, drums, song structure)
 - `parts.js`: the pattern types each part can play (arps, melodies, bass, chords, beats) and which ones suit each style
+- `consoles.js`: console mode: extra sounds and pattern types, and the console, game and scene recipes. Songs are original and only borrow a game's style
 - `vox.js`: Voice mode's words, from typed lyrics to syllables, rhythm and tune
 - `voice/`: the singing synthesizer (`voice.js`), its two recorded-speech sound banks and a pronunciation dictionary; see `voice/LICENSE.txt`
 - `tools/make_voice.py`: rebuilds the files in `voice/`

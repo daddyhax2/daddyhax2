@@ -114,14 +114,14 @@ const GEN = {
   riser(o) { return o.sec === 2 ? [[32, 60, 32, o.soft ? .3 : .8]] : []; },
   bass(o) { const { song, R, pat, sec, choice } = o, out = [], lo = 31, kick = (pat.n[o.kickId] || []).map(n => n[0]);
     for (let b = 0; b < 4; b++) { const r = rootAt(song, pat.prog[b], lo), B = b * 16, rd = midiDeg(song, r).d;
-      BASS[sec === 5 && o.type !== 'walk' ? 'whole' : o.type]({ r, f: rootAt(song, pat.prog[b] + 4, r), nx: rootAt(song, pat.prog[(b + 1) % 4], lo), b, sec, R, pat: choice[0], kick: kick.filter(s => s >= B && s < B + 16).map(s => s - B), deg: k => degMidi(song, rd + k), add: (s, n, l, v = .9) => out.push([B + s, n, l, v]) }); }
+      BASS[sec === 5 && !['walk', 'drone'].includes(o.type) ? 'whole' : o.type]({ r, f: rootAt(song, pat.prog[b] + 4, r), nx: rootAt(song, pat.prog[(b + 1) % 4], lo), b, sec, R, pat: choice[0], kick: kick.filter(s => s >= B && s < B + 16).map(s => s - B), home: rootAt(song, 0, lo), deg: k => degMidi(song, rd + k), add: (s, n, l, v = .9) => out.push([B + s, n, l, v]) }); }
     return out; },
   chords(o) { const { song, st, pat, sec, choice } = o, out = [];
     for (let b = 0; b < 4; b++) { const V = o.type === 'power' ? voicing(song, pat.prog[b], 50, 0) : voicing(song, pat.prog[b], 53, st.sev), add = (s, n, l, v) => out.push([b * 16 + s, n, l, v]);
       CHORD[sec === 5 && o.type !== 'broken' ? 'whole' : o.type]({ V, b, sec, v: choice[0], add, hit: (s, l, v = .75) => V.forEach((n, i) => add(s, n, l, v - i * .03)) }); }
     return out; },
   arp(o) { const { song, st, R, pat, sec, choice } = o, out = [];
-    for (let b = 0; b < 4; b++) { const V = voicing(song, pat.prog[b], 60, st.sev); ARPS[sec === 5 && ['up16', 'down', 'flick', 'trill'].includes(o.type) ? 'updown' : o.type]({ V, L: [...V, V[0] + 12, V[1] + 12], b, sec, v: choice[1], w: choice[0], R, up: n => degMidi(song, midiDeg(song, n).d + 1), add: (s, n, l, v) => out.push([b * 16 + s, n, l, v]) }); }
+    for (let b = 0; b < 4; b++) { const V = voicing(song, pat.prog[b], 60, st.sev); ARPS[sec === 5 && ['up16', 'down', 'flick', 'trill', 'chip32', 'gallop'].includes(o.type) ? 'updown' : o.type]({ V, L: [...V, V[0] + 12, V[1] + 12], b, sec, v: choice[1], w: choice[0], R, up: n => degMidi(song, midiDeg(song, n).d + 1), add: (s, n, l, v) => out.push([b * 16 + s, n, l, v]) }); }
     return out; },
   pad(o) { const { song, pat, st } = o, out = []; for (let b = 0; b < 4; b++) voicing(song, pat.prog[b], 57, st.sev).forEach(n => out.push([b * 16, n, 15.8, .62])); return out; },
   lead(o) { const { song, pat, st, R, sec, mo, en, choice } = o, ch = sec === 3 || sec === 4, m = sec === 5 ? mo.b : ch ? mo.c : mo.v, c = st.reg + (ch ? 5 : sec === 5 ? -2 : 0), cd = midiDeg(song, c).d;
@@ -150,12 +150,12 @@ function arrange(song, form, R = Math.random) {
 }
 function applySounds(song, T, name) { T.sound = name; T.p = soundOf(name); }
 /* a whole new song. keep = current song when some parts are locked */
-function compose({ style, mood = 'Auto', energy = .6, form = 'Full', seed = Math.random() * 1e9 | 0, bpm, key, scale, keep }) {
-  const st = STYLES[style], R = rng(seed), locked = keep ? keep.tracks.filter(t => t.lock) : [], hold = locked.length > 0;
+function compose({ style, mood = 'Auto', energy, form = 'Full', seed = Math.random() * 1e9 | 0, bpm, key, scale, keep }) {
+  ensureStyle(style); energy ??= STYLES[style].energy ?? .6; const st = STYLES[style], R = rng(seed), locked = keep ? keep.tracks.filter(t => t.lock) : [], hold = locked.length > 0;
   const song = { v: 1, name: pick(R, st.names), meta: { style, mood, energy, form, seed }, bpm: bpm || (hold ? keep.bpm : Math.round(st.bpm[0] + R() * (st.bpm[1] - st.bpm[0]))), swing: st.sw,
-    key: key ?? (hold ? keep.key : R() * 12 | 0), scale: scale || (hold ? keep.scale : pick(R, MOODS[mood] || st.sc)), master: { vol: .82, filter: 0, pump: st.pump || 0, crackle: st.crackle || 0 }, tracks: [], pats: [], arr: { sec: [], cells: {} } };
+    key: key ?? (hold ? keep.key : R() * 12 | 0), scale: scale || (hold ? keep.scale : pick(R, MOODS[mood] || st.sc)), master: { vol: .82, filter: 0, pump: st.pump || 0, crackle: st.crackle || 0, retro: st.retro || 0 }, tracks: [], pats: [], arr: { sec: [], cells: {} } };
   song.tracks = ROLES.map(([role, name, color], i) => { const old = locked.find(t => t.role === role); if (old) return structuredClone(old);
-    const s = role === 'crash' ? 'Crash' : role === 'riser' ? 'Riser' : st.snd[i > 5 ? i - 2 : i], alt = ALT[style][role], T = { id: role, role, name, color, kind: i < 6 ? 'drum' : 'synth', vol: .7, pan: 0, rev: 0, dly: 0, cut: 1, mute: false, solo: false, lock: false, ...ROLE_MIX[role], ...st.mix?.[role] }; applySounds(song, T, alt ? fresh1(R, 'snd' + role, [s, s, ...alt]) : role === 'perc' ? fresh1(R, 'sndperc', [s, s, 'Tambourine', 'Bongo', 'Woodblock', ...(st.soft ? [] : ['Zap', 'Cowbell'])]) : role === 'snare' && R() < .35 ? pick(R, st.soft ? ['Snap', 'Woodblock', 'Rimshot'] : ['Clap', 'Snare', 'Trash snare', 'Big snare']) : s); return T; });
+    const s = role === 'crash' ? 'Crash' : role === 'riser' ? 'Riser' : st.snd[i > 5 ? i - 2 : i], alt = ALT[style][role], T = { id: role, role, name, color, kind: i < 6 ? 'drum' : 'synth', vol: .7, pan: 0, rev: 0, dly: 0, cut: 1, mute: false, solo: false, lock: false, ...ROLE_MIX[role], ...st.mix?.[role] }; applySounds(song, T, st.kit?.[role] ? fresh1(R, 'kit' + role, st.kit[role].length > 1 ? [st.kit[role][0], ...st.kit[role]] : st.kit[role], 1) : alt ? fresh1(R, 'snd' + role, [s, s, ...alt]) : role === 'perc' ? fresh1(R, 'sndperc', [s, s, 'Tambourine', 'Bongo', 'Woodblock', ...(st.soft ? [] : ['Zap', 'Cowbell'])]) : role === 'snare' && R() < .35 ? pick(R, st.soft ? ['Snap', 'Woodblock', 'Rimshot'] : ['Clap', 'Snare', 'Trash snare', 'Big snare']) : s); return T; });
   locked.filter(t => !ROLES.some(r => r[0] === t.id)).forEach(t => song.tracks.push(structuredClone(t)));
   song.pats = SECTIONS.map((name, sec) => ({ name, sec, prog: [0, 0, 0, 0], n: {} }));
   if (hold) song.pats.forEach((p, i) => { const q = keep.pats[i]; if (q?.prog) p.prog = [...q.prog]; }); else genProgs(song, seed + 1);
@@ -174,8 +174,9 @@ function changeChord(song, pat, bar, d) {
 }
 /* read a typed vibe: "dark trap 140 bpm in F# minor" */
 function readVibe(txt) {
-  const s = ' ' + txt.toLowerCase() + ' ', o = {}, W = { style: { menu: 'wii menu console mii shop lounge elevator', lofi: 'lofi lo-fi study homework rain rainy coffee', trap: 'trap rap drill hip-hop hiphop 808 rage', house: 'house edm dance club disco party techno', synthwave: 'synthwave retro 80s neon drive outrun arcade', chip: '8-bit 8bit chiptune pixel mario platformer nes gameboy', dnb: 'dnb drum&bass jungle breakbeat racing race', boss: 'boss battle fight war epic combat enemy', cozy: 'cozy village town farm medieval tavern kingdom shopkeeper', ambient: 'ambient sleep space ocean snow meditation underwater forest' }, mood: { Happy: 'happy fun bright upbeat cheerful', Chill: 'chill relaxed calm smooth', Sad: 'sad emotional lonely crying', Dark: 'dark evil scary creepy spooky' }, energy: { .95: 'hype hard intense crazy insane energetic', .2: 'soft slow gentle quiet minimal sleepy' } };
+  const gm = readGame(txt), s = ' ' + txt.toLowerCase() + ' ', o = {}, W = { style: { menu: 'wii menu console mii shop lounge elevator', lofi: 'lofi lo-fi study homework rain rainy coffee', trap: 'trap rap drill hip-hop hiphop 808 rage', house: 'house edm dance club disco party techno', synthwave: 'synthwave retro 80s neon drive outrun arcade', chip: '8-bit 8bit chiptune pixel mario platformer nes gameboy', dnb: 'dnb drum&bass jungle breakbeat racing race', boss: 'boss battle fight war epic combat enemy', cozy: 'cozy village town farm medieval tavern kingdom shopkeeper', ambient: 'ambient sleep space ocean snow meditation underwater forest' }, mood: { Happy: 'happy fun bright upbeat cheerful', Chill: 'chill relaxed calm smooth', Sad: 'sad emotional lonely crying', Dark: 'dark evil scary creepy spooky' }, energy: { .95: 'hype hard intense crazy insane energetic', .2: 'soft slow gentle quiet minimal sleepy' } };
   for (const f in W) for (const k in W[f]) if (W[f][k].split(' ').some(w => s.includes(' ' + w))) o[f] ??= f === 'energy' ? +k : k;
+  if (gm) o.style = gm;
   const b = s.match(/(\d{2,3})\s*bpm/) || s.match(/ (\d{2,3}) /); if (b && +b[1] >= 50 && +b[1] <= 200) o.bpm = +b[1];
   const k = s.match(/ ([a-g])(#|b|♯|♭| sharp| flat)? (major|minor|maj|min) /); if (k) { let i = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }[k[1]]; if (k[2]) i += /#|♯|sharp/.test(k[2]) ? 1 : -1; o.key = mod(i, 12); o.scale = k[3].startsWith('maj') ? 'Major' : 'Minor'; }
   return o;

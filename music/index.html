@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Song engine</title>
-<meta name="claude:search" content="A music maker in the browser, like a small FL Studio. Pick a style such as lo-fi, trap, house, 8-bit or boss battle and it writes a full song, then change anything while it plays: song playlist, step sequencer, piano roll, mixer and synth knobs. Choose how each part plays (arps, melodies, bass, chords, beats). Voice mode sings, raps, whispers or chops up any words you type, with six original singers and an animated face. Dark slate studio look with candy-coloured tracks. Exports WAV, MP3 and MIDI. Also: DAW, beat maker, groovebox, song generator, singing synthesizer, vocaloid-style voice, text to song.">
+<meta name="claude:search" content="A music maker in the browser, like a small FL Studio. Pick a console (NES, SNES, Game Boy, N64, Wii, Switch, Genesis, PlayStation, Xbox, arcade), a game such as Mario Kart, Zelda, Pokemon, Sonic, Minecraft or Undertale, and a scene, and it writes an original full song in that style. Also lo-fi, trap, house and more, then change anything while it plays: song playlist, step sequencer, piano roll, mixer and synth knobs. Choose how each part plays (arps, melodies, bass, chords, beats). Voice mode sings, raps, whispers or chops up any words you type, with six original singers and an animated face. Dark slate studio look with candy-coloured tracks. Exports WAV, MP3 and MIDI. Also: DAW, beat maker, groovebox, song generator, singing synthesizer, vocaloid-style voice, text to song.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -25,10 +25,12 @@
 <nav id="view" aria-label="Mode"><button data-w="music" class="on" aria-pressed="true">Music</button><button data-w="voice" aria-pressed="false">Voice</button></nav>
 
 <section id="maker" aria-label="Song maker">
-  <div id="styles" role="group" aria-label="Style"></div>
+  <div id="cons" role="group" aria-label="Console"></div>
+  <div id="pk"><div class="pkr"><span>Series</span><div id="frs" role="group" aria-label="Game series"></div></div><div class="pkr"><span>Game</span><div id="games" role="group" aria-label="Game"></div></div><div class="pkr"><span>Scene</span><div id="scenes" role="group" aria-label="Scene"></div></div></div>
+  <div id="styles" role="group" aria-label="Music style" hidden></div>
   <div id="mrow">
     <button id="make"><span>Make a song</span></button>
-    <label class="f wide">Or describe it<input id="vibe" placeholder="dark trap 140 bpm in F# minor" autocomplete="off"></label>
+    <label class="f wide">Or describe it<input id="vibe" placeholder="zelda underwater, or snes boss 150 bpm" autocomplete="off"></label>
     <label class="f">Mood<select id="mood"></select></label>
     <label class="f">Length<select id="form"></select></label>
     <label class="f">Energy<input id="energy" type="range" min="0" max="1" step=".05" value=".6"></label>
@@ -77,7 +79,7 @@
   <div id="mix" class="pane"><div class="scroll" id="strips"></div></div>
   <div id="sound" class="pane"><div id="snd"></div></div>
 </section>
-<footer class="hint">Space plays and stops. Letter keys Z to M and Q to U play the selected instrument.</footer>
+<footer class="hint">Space plays and stops. Letter keys Z to M and Q to U play the selected instrument.<br>Every song is original music in a game's style, not the real soundtrack. Game and console names belong to their owners, who have nothing to do with this app.</footer>
 
 <div id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-label="Export and save"><div class="bar"><h2>Export and save</h2><span class="sp"></span><button id="mClose" class="ic">Close</button></div>
   <div id="mBody"><label class="ck"><input type="checkbox" id="loopX">Seamless loop, for game music. Use WAV for this.</label>
@@ -91,6 +93,7 @@
 <script src="compose.js"></script>
 <script src="vox.js"></script>
 <script src="voice-ui.js"></script>
+<script src="consoles.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

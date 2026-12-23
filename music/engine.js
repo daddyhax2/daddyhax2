@@ -94,10 +94,11 @@ class Rig {
     this.lp = ctx.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 20000;
     this.hp = ctx.createBiquadFilter(); this.hp.type = 'highpass'; this.hp.frequency.value = 10;
     const glue = ctx.createDynamicsCompressor(); glue.threshold.value = -16; glue.ratio.value = 2.5; glue.attack.value = .012; glue.release.value = .18; glue.knee.value = 12;
+    this.rlp = ctx.createBiquadFilter(); this.rlp.type = 'lowpass'; this.rlp.frequency.value = 20000; this.crush = ctx.createWaveShaper(); this.rk = 0;
     this.out = g(.9);
     const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .08; lim.knee.value = 0;
     this.an = ctx.createAnalyser(); this.an.fftSize = 1024; this.an.smoothingTimeConstant = .8;
-    this.sum.connect(this.lp).connect(this.hp).connect(glue).connect(this.out).connect(lim).connect(this.an).connect(ctx.destination);
+    this.sum.connect(this.lp).connect(this.hp).connect(this.crush).connect(this.rlp).connect(glue).connect(this.out).connect(lim).connect(this.an).connect(ctx.destination);
     // reverb
     const n = ctx.sampleRate * 2.8 | 0, ir = ctx.createBuffer(2, n, ctx.sampleRate);
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const k = i / n; y += (Math.random() * 2 - 1 - y) * (.75 - .6 * k); d[i] = y * (1 - k) ** 3; } }
@@ -141,6 +142,8 @@ class Rig {
     for (const [id, s] of this.strips) if (id !== 'vox' && !song.tracks.some(t => t.id === id)) { s.vol.disconnect(); this.strips.delete(id); }
     song.tracks.forEach(T => this.syncTrack(T, now)); if (song.vox) this.syncTrack(song.vox.tr, now);
     this.set(this.out.gain, volGain(M.vol), now);
+    const rt = M.retro || 0; this.set(this.rlp.frequency, rt < .02 ? 20000 : 16000 * 2 ** (-rt * 2.6), now); // retro: fewer bits and less treble, like old sound chips
+    if (rt !== this.rk) { this.rk = rt; if (rt < .02) this.crush.curve = null; else { const N = 4097, q = 2 ** (9.5 - rt * 5), cu = new Float32Array(N); for (let i = 0; i < N; i++) cu[i] = Math.round((i / (N - 1) * 2 - 1) * q) / q; this.crush.curve = cu; } }
     const f = M.filter; // DJ filter: left cuts highs, right cuts lows
     this.set(this.lp.frequency, f < -.02 ? cutHz(1 + f * .8) : 20000, now); this.set(this.hp.frequency, f > .02 ? 20 * 2 ** (f * 7) : 10, now);
     const b = 60 / song.bpm; this.set(this.dl.delayTime, Math.min(1.9, b * .75), now); this.set(this.dr.delayTime, Math.min(1.9, b * .75), now);
