@@ -1,4 +1,4 @@
-/* Redline Cove: all sound is synthesised with WebAudio. */
+/* Afterburn: all sound is synthesised with WebAudio. */
 'use strict';
 const Sound = {
   ctx: null, muted: false,
@@ -12,18 +12,18 @@ const Sound = {
       const buf = this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const loop = (type, f, q) => { const s = c.createBufferSource(), b = c.createBiquadFilter(); s.buffer = buf; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; const g = gain(0, this.world); s.connect(b).connect(g); s.start(); return { b, g }; };
       this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.Q.value = 2; this.eng = gain(.2, this.world); this.lp.connect(this.eng);
-      this.osc = [['sawtooth', 1, .5], ['square', .5, .4], ['sawtooth', 1.51, .2]].map(([t, m, v]) => { const o = c.createOscillator(); o.type = t; o.connect(gain(v, this.lp)); o.start(); return { o, m }; });
-      this.wind = loop('bandpass', 700, .5); this.skid = loop('bandpass', 1900, 5); this.jet = loop('lowpass', 900, 1); this.dirt = loop('lowpass', 260, 1);
+      const trem = c.createGain(), lfo = this.lfo = c.createOscillator(), depth = gain(.45, trem.gain); trem.gain.value = .6; lfo.type = 'square'; lfo.connect(depth); lfo.start(); this.lp.disconnect(); this.lp.connect(trem).connect(this.eng);
+      this.osc = [['sawtooth', 1, .5], ['sawtooth', 1.02, .45], ['square', .5, .35]].map(([t, m, v]) => { const o = c.createOscillator(); o.type = t; o.connect(gain(v, this.lp)); o.start(); return { o, m }; });
+      this.wind = loop('bandpass', 700, .5); this.skid = loop('bandpass', 1900, 5); this.jet = loop('lowpass', 900, 1); this.pass = loop('bandpass', 500, 1.2); this.whine = c.createOscillator(); this.whine.type = 'triangle'; this.whineG = gain(0, this.world); this.whine.connect(this.whineG); this.whine.start();
     } catch (e) { this.ctx = null; }
   },
   mute(m) { this.muted = m; if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : .6, this.ctx.currentTime, .03); },
   active(on) { if (this.ctx) this.world.gain.setTargetAtTime(on ? 1 : 0, this.ctx.currentTime, .12); },
-  update(v, throttle, slip, nitro, off) {
-    if (!this.ctx) return; const t = this.ctx.currentTime, set = (p, x, k = .05) => p.setTargetAtTime(x, t, k);
-    const edges = [0, 16, 30, 45, 60, 75, 130]; let g = 1; while (g < 6 && v > edges[g]) g++;
-    const rpm = clamp((v - edges[g - 1] * .55) / (edges[g] - edges[g - 1] * .55), .12, 1.05), f = 48 + rpm * 118 + g * 5;
-    this.osc.forEach(({ o, m }) => set(o.frequency, f * m, .04)); set(this.lp.frequency, 350 + rpm * 1500 + throttle * 900); set(this.eng.gain, .1 + throttle * .1);
-    set(this.wind.g.gain, (v / 90) ** 2 * .22); set(this.skid.g.gain, slip * .2); set(this.jet.g.gain, nitro ? .5 : 0, .08); set(this.dirt.g.gain, off ? .55 * Math.min(1, v / 30) : 0);
+  update(v, throttle, slip, boost, near, rel) {
+    if (!this.ctx) return; const t = this.ctx.currentTime, set = (p, x, k = .05) => p.setTargetAtTime(x, t, k), r = clamp(v / 230, 0, 1.3), f = 52 + r * 88 + (boost ? 24 : 0) + throttle * 10;
+    this.osc.forEach(({ o, m }) => set(o.frequency, f * m, .07)); set(this.lfo.frequency, 13 + r * 34, .1); set(this.lp.frequency, 300 + r * 1300 + throttle * 700 + (boost ? 900 : 0)); set(this.eng.gain, .13 + throttle * .13);
+    set(this.whine.frequency, 380 + r * 1500, .12); set(this.whineG.gain, .008 + r * .022); set(this.wind.g.gain, r * r * .2); set(this.skid.g.gain, slip * .1); set(this.jet.g.gain, boost ? .6 : throttle * .1, .08);
+    set(this.pass.g.gain, 1.1 * Math.max(0, 1 - near / 90) ** 2); set(this.pass.b.frequency, clamp(520 + rel * 4, 200, 1200), .1);
   },
   tone(f, len = .18, type = 'square', vol = .16, slide = 1) {
     if (!this.ctx) return; const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * slide, t + len);

@@ -103,4 +103,4 @@ with **Open**. `examples/make_finn.py` generates it from shapes (`python3 exampl
 
 ## Also here
 
-- [`racing/`](racing/): **Redline Cove**, a 3D arcade racing game. Open `racing/index.html` to play.
+- [`racing/`](racing/): **Afterburn**, a 3D pod racing game on three planets. Open `racing/index.html` to play.
