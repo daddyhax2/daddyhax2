@@ -100,3 +100,11 @@ js/app.js        state, input, render loop, layers, history, save/load, export
 `examples/finn.json` is a sample project: an animated drawing of Finn on a hill, with
 Scribble outlines and fills, a Flow grass edge, cloud puffs and Particle sparkles. Load it
 with **Open**. `examples/make_finn.py` generates it from shapes (`python3 examples/make_finn.py`).
+
+## Song engine (`music/`)
+
+A separate browser app: a small FL Studio-style music maker that writes full songs and lets you edit them while they play. Open `music/index.html`; there is no build step.
+
+- `engine.js`: the synths, drums, effects, mixer, and WAV, MP3 and MIDI export
+- `compose.js`: the auto-composer (styles, chords, melodies, drums, song structure)
+- `ui.js`, `style.css`: playlist, channel rack, piano roll, mixer and sound designer

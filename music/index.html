@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Song engine</title>
+<meta name="claude:search" content="A music maker in the browser, like a small FL Studio. Pick a style such as lo-fi, trap, house, 8-bit or boss battle and it writes a full song, then change anything while it plays: song playlist, step sequencer, piano roll, mixer and synth knobs. Dark slate studio look with candy-coloured tracks. Exports WAV, MP3 and MIDI. Also: DAW, beat maker, groovebox, song generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <button id="play" class="big" aria-label="Play or stop"><svg viewBox="0 0 24 24"><path class="i-play" d="M7 4.5v15l12-7.5z"/><rect class="i-stop" x="6" y="6" width="12" height="12" rx="1.5"/></svg></button>
+  <div class="seg" id="mode" role="group" aria-label="Play mode"><button data-m="song" class="on">Song</button><button data-m="pat">Pattern</button></div>
+  <button id="rec" class="ic" aria-pressed="false" title="Record what you play on the keys"><i></i>Rec</button>
+  <div id="lcd"><input id="name" aria-label="Song name" maxlength="40" spellcheck="false"><span id="pos">Bar 1</span><canvas id="scope" aria-hidden="true"></canvas></div>
+  <label class="f">Tempo<input id="bpm" type="number" min="50" max="200" inputmode="numeric"></label>
+  <label class="f">Key<select id="key"></select></label>
+  <label class="f">Scale<select id="scale"></select></label>
+  <div id="mk" class="knobs"></div>
+  <div class="grp"><button id="undo" class="ic" title="Undo (Ctrl+Z)">Undo</button><button id="redo" class="ic" title="Redo (Ctrl+Y)">Redo</button><button id="file" class="ic hot">Export</button></div>
+</header>
+
+<section id="maker" aria-label="Song maker">
+  <div id="styles" role="group" aria-label="Style"></div>
+  <div id="mrow">
+    <button id="make"><span>Make a song</span></button>
+    <label class="f wide">Or describe it<input id="vibe" placeholder="dark trap 140 bpm in F# minor" autocomplete="off"></label>
+    <label class="f">Mood<select id="mood"></select></label>
+    <label class="f">Length<select id="form"></select></label>
+    <label class="f">Energy<input id="energy" type="range" min="0" max="1" step=".05" value=".6"></label>
+  </div>
+  <div id="rrow"><span>Keep the song, redo just the</span><button data-r="lead">Melody</button><button data-r="chords">Chords</button><button data-r="bass">Bass</button><button data-r="arp">Arp</button><button data-r="drums">Drums</button><button data-r="sounds">Sounds</button></div>
+</section>
+
+<section id="plist" class="win" aria-label="Playlist">
+  <div class="bar"><h2>Playlist</h2><div id="pats" class="chips" role="group" aria-label="Pattern to paint"></div><span class="sp"></span><button id="addSlot" class="ic">Add 4 bars</button><button id="cutSlot" class="ic">Remove last</button></div>
+  <div class="pl"><div id="plNames"></div><div class="scroll" id="plScroll"><div id="plWrap"><canvas id="plC"></canvas><div id="plHead"></div></div></div></div>
+</section>
+
+<section id="edit" class="win">
+  <div class="bar"><div class="tabs" id="tabs" role="tablist"><button data-t="rack" class="on">Channel rack</button><button data-t="roll">Piano roll</button><button data-t="mix">Mixer</button><button data-t="sound">Sound</button></div><span class="sp"></span><label class="f row">Editing<select id="patSel"></select></label><button id="dupPat" class="ic">Copy pattern</button></div>
+  <div id="rack" class="pane on">
+    <div class="sub"><div class="seg" id="bars" role="group" aria-label="Bar"></div><label class="ck"><input type="checkbox" id="allBars" checked>Same in every bar</label><span class="hint">Click a step for a hit, right-click for a soft one</span></div>
+    <div id="rows"></div>
+    <div class="sub"><button id="addSyn" class="ic">Add instrument</button><button id="addDrm" class="ic">Add drum</button></div>
+  </div>
+  <div id="roll" class="pane">
+    <div class="sub"><label class="f row">Part<select id="rollT"></select></label><div class="seg" id="tool" role="group" aria-label="Tool"><button data-k="draw" class="on">Draw</button><button data-k="sel">Select</button><button data-k="del">Erase</button><button data-k="pan">Scroll</button></div><label class="ck"><input type="checkbox" id="snap" checked>Stay in key</label><button id="oUp" class="ic">Octave up</button><button id="oDn" class="ic">Octave down</button><button id="rClr" class="ic">Clear</button><button id="rDice" class="ic">Redo part</button></div>
+    <div id="chords"></div>
+    <div id="rollBox"><canvas id="keysC"></canvas><div id="rollScroll"><div id="rollWrap"><canvas id="rollC"></canvas><div id="rollHead"></div></div></div></div>
+    <div class="hint pad">Click to place a note, drag its right end to stretch it, right-click to delete. The bars at the bottom are how hard each note is hit.</div>
+  </div>
+  <div id="mix" class="pane"><div class="scroll" id="strips"></div></div>
+  <div id="sound" class="pane"><div id="snd"></div></div>
+</section>
+<footer class="hint">Space plays and stops. Letter keys Z to M and Q to U play the selected instrument.</footer>
+
+<div id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-label="Export and save"><div class="bar"><h2>Export and save</h2><span class="sp"></span><button id="mClose" class="ic">Close</button></div>
+  <div id="mBody"><label class="ck"><input type="checkbox" id="loopX">Seamless loop, for game music. Use WAV for this.</label>
+  <div class="ex"><button data-x="mp3"><b>MP3</b><span>Small, for phones and sharing</span></button><button data-x="wav"><b>WAV</b><span>Full quality</span></button><button data-x="mid"><b>MIDI</b><span>All the notes, opens in FL Studio</span></button><button data-x="json"><b>Project file</b><span>Save it to keep editing later</span></button><button data-x="open"><b>Open project</b><span>Load a project file</span></button></div><input type="file" id="openF" accept=".json,application/json" hidden></div>
+  <div id="prog" hidden><b id="pTxt">Rendering 0%</b><div class="pg"><i id="pBar"></i></div><div class="tk"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></div>
+</div></div>
+<div id="toast" role="status"></div>
+<script src="engine.js"></script>
+<script src="compose.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
