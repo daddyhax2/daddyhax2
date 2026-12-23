@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Low Tide</title>
+<meta name="claude:search" content="Low Tide is an original first-person survival horror game set in Marrow Bay Aquarium, a flooding 1960s seaside attraction. You work the night shift from one office with one door, nine security cameras and four animatronic performers: Pinch, Dottie, Old Fathom and Maestro Inkwell. Played on a computer with mouse and keyboard. Contains jumpscares and flashing light.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="load"><p class="name">Low Tide</p><div class="bar"><i id="loadBar"></i></div><p id="loadTxt">Filling the tanks, 0%</p></div>
+
+<div id="hud" hidden>
+  <div id="clock"><b id="hNight">Night 1</b><span id="hTime">Low tide in 2:00</span></div>
+  <div id="gauge" aria-label="Water level"><i id="gFill"></i><span style="bottom:100%">Drown</span><span style="bottom:66%">Neck</span><span style="bottom:36%">Waist</span><span style="bottom:8%">Feet</span><em id="gRate"></em></div>
+  <div id="cap" role="status"></div>
+  <div id="keys">
+    <button id="bDoor"><kbd>A</kbd><span>Drop door</span></button>
+    <button id="bLamp"><kbd>F</kbd><span>Lamp off</span></button>
+    <button id="bSteam"><kbd>E</kbd><span>Hold for steam</span><i></i></button>
+  </div>
+  <button id="bCam"><kbd>Space</kbd><span>Raise cameras</span></button>
+</div>
+
+<div id="feed" hidden>
+  <div id="fName"><b></b><span></span></div>
+  <div id="rec">Live</div>
+  <div id="noSig" hidden>Signal lost</div>
+  <button id="bStrobe"><kbd>F</kbd><span>Fire strobe</span></button>
+  <div id="map"><img src="assets/plan.jpg" alt=""><div id="pins"></div></div>
+</div>
+
+<section id="title" class="screen" hidden>
+  <h1>Low Tide</h1>
+  <p class="lede">Marrow Bay Aquarium closed in 1968. The pumps still run. So does the show.</p>
+  <nav id="menu"></nav>
+  <div class="opts"><label>Volume <input id="vol" type="range" min="0" max="1" step=".05"></label><label><input id="gentle" type="checkbox"> Softer scares, no flashing</label></div>
+  <p class="warn">Loud jumpscares and flashing light. Best with headphones.</p>
+</section>
+
+<section id="note" class="screen" hidden><article><h2></h2><div></div><ul></ul><button class="go">Start the shift</button></article></section>
+<section id="end" class="screen" hidden><h2></h2><p></p><div class="row"></div></section>
+<section id="cast" class="screen" hidden><div><h2></h2><p></p><div class="row" id="castWho"></div><div class="row" id="castAnim"></div><button id="castBack">Back to menu</button></div></section>
+<section id="pause" class="screen" hidden><h2>Paused</h2><div class="row"><button id="pGo">Back to work</button><button id="pQuit">Quit to menu</button></div></section>
+
+<script src="vendor/three.bundle.js"></script>
+<script src="assets/map-info.js"></script>
+<script>window.ASSETS = {};</script>
+<script src="assets/map.glb.js"></script>
+<script src="assets/pinch.glb.js"></script>
+<script src="assets/dottie.glb.js"></script>
+<script src="assets/fathom.glb.js"></script>
+<script src="assets/inkwell.glb.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
