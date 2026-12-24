@@ -32,7 +32,7 @@ for (const [i, c] of COURSES.entries()) c.track = makeTrack(c.layout.map(p => [p
 
 /* Bucketed lookup: nearest course sample within ~420 m */
 const NEAR = (() => { const B = 210, map = new Map(); COURSES.forEach((c, ci) => { const t = c.track; for (let i = 0; i < t.n; i += 2) { const a = Math.floor(t.x[i] / B), b = Math.floor(t.z[i] / B); for (let p = -2; p <= 2; p++) for (let q = -2; q <= 2; q++) { const k = (a + p) * 4096 + b + q; let e = map.get(k); if (!e) map.set(k, e = { c: ci, l: [] }); e.l.push(i); } } }); const o = { c: 0, i: 0, d: 0, side: 0 };
-  return (x, z) => { const e = map.get(Math.floor(x / B) * 4096 + Math.floor(z / B)); if (!e) return null; const t = COURSES[e.c].track; let best = 1e12, bi = 0; for (const i of e.l) { const d = (x - t.x[i]) ** 2 + (z - t.z[i]) ** 2; if (d < best) { best = d; bi = i; } } if (best > 176400) return null; o.c = e.c; o.i = bi; const dx = x - t.x[bi], dz = z - t.z[bi]; o.d = Math.abs(best) < 1e-6 ? 0 : Math.sqrt(best); const al = clamp(dx * t.tx[bi] + dz * t.tz[bi], -10, 10); o.y = t.y[bi] + t.slope[bi] * al; const lat = -dx * t.tz[bi] + dz * t.tx[bi]; o.side = lat > 0 ? 1 : 0; o.d = Math.min(o.d, Math.hypot(lat, Math.abs(dx * t.tx[bi] + dz * t.tz[bi]) - Math.abs(al))); return o; }; })();
+  return (x, z) => { const e = map.get(Math.floor(x / B) * 4096 + Math.floor(z / B)); if (!e) return null; const t = COURSES[e.c].track; let best = 1e12, bi = 0; for (const i of e.l) { const d = (x - t.x[i]) ** 2 + (z - t.z[i]) ** 2; if (d < best) { best = d; bi = i; } } if (best > 176400) return null; o.c = e.c; o.i = bi; const dx = x - t.x[bi], dz = z - t.z[bi]; o.d = Math.abs(best) < 1e-6 ? 0 : Math.sqrt(best); const al = clamp(dx * t.tx[bi] + dz * t.tz[bi], -10, 10); o.y = t.y[bi] + t.slope[bi] * al; const lat = -dx * t.tz[bi] + dz * t.tx[bi]; o.side = lat > 0 ? 1 : 0; { const f = clamp((dx * t.tx[bi] + dz * t.tz[bi]) / Math.max(.35, 1 - lat * t.k[bi]) / t.ds, -1.5, 1.5), a = Math.floor(f), g = f - a, W = t.wall[o.side], p = mod(bi + a, t.n), q = (p + 1) % t.n; o.wall = lerp(W[p], W[q], g); o.y = lerp(t.y[p], t.y[q], g); } o.d = Math.min(o.d, Math.hypot(lat, Math.abs(dx * t.tx[bi] + dz * t.tz[bi]) - Math.abs(al))); return o; }; })();
 
 /* ---------- Height of the ground anywhere ---------- */
 const FLATS = []; // [x, z, radius, height] pads that landmarks stand on
@@ -53,7 +53,7 @@ function H(x, z) {
     const e = Math.hypot(x, z + 2500); if (e > 14500) base += smooth(14500, 17000, e) * 900 * (.6 + .4 * Noise.n(x / 500, z / 500));
   }
   if (!near) return base;
-  const wall = COURSES[near.c].track.wall[near.side][near.i], j = Noise.n(x / 46, z / 46) * 9 + Noise.n(x / 17, z / 17) * 3, d = near.d + (near.d > 36 ? j * smooth(36, 48, near.d) : 0);
+  const wall = near.wall, j = Noise.n(x / 46, z / 46) * 9 + Noise.n(x / 17, z / 17) * 3, d = near.d + (near.d > 36 ? j * smooth(36, 48, near.d) : 0);
   const t = smooth(40, 56, d) * .52 + smooth(62, 84, d) * .48, cy = near.y + wall * t + (near.d < 40 ? (near.d / 40) ** 2 * 1.6 : 1.6) + Noise.n(x / 60, z / 60) * smooth(60, 110, d) * 8; return near.d <= 112 ? cy : lerp(cy, base, smooth(112, 390, near.d));
 }
 const seaAt = (x, z) => { const r = REGIONS[2]; return Math.hypot(x - r.x, z - r.z) < 6500; }, SEA = 6;
