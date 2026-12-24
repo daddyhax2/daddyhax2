@@ -13,6 +13,7 @@ Open `index.html`: no build step, and it works from `file://`. All terrain, ship
 | Thrust, brake | W, S or up, down | Right, left trigger |
 | Turn | A, D or left, right | Left stick |
 | Climb, dive | E, Q | Left stick |
+| Steer, climb and dive | Hold right mouse button and pull | |
 | Boost (overheats if held too long) | Shift | Left bumper or B |
 | Slide (release for a kick) | Space | Right bumper |
 | Start event | F | Y |
