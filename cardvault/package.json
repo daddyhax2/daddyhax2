@@ -1,0 +1,19 @@
+{
+  "name": "cardvault",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Every trading card in one collection, with prices that update daily.",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "sharp": "^0.35.6",
+    "tesseract.js": "^7.0.0"
+  }
+}
