@@ -1,6 +1,6 @@
 {
   "name": "cardvault",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Every trading card in one collection, with prices that update daily.",
@@ -12,7 +12,9 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@techstark/opencv-js": "^5.0.0-release.1",
     "@tesseract.js-data/eng": "^1.0.0",
+    "7zip-bin": "^5.2.0",
     "sharp": "^0.35.6",
     "tesseract.js": "^7.0.0"
   }

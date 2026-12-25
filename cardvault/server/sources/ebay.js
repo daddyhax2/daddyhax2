@@ -10,7 +10,7 @@ export const gradeOf = (variant) => variant?.match(/^(PSA|BGS|CGC|SGC) [\d.]+$/)
 
 export function query(card, variant) {
   const number = String(card.number ?? '').split('/')[0];
-  return [card.name, card.game === 'Sports' ? card.set : '', number, gradeOf(variant) ?? variant?.match(/1st Edition|Shadowless|Reverse Holo/i)?.[0] ?? ''].filter(Boolean).join(' ');
+  return [card.name.replace(/\s+-\s+\S*\d\S*$/, ''), card.pid < 0 ? card.set : '', number, gradeOf(variant) ?? variant?.match(/1st Edition|Shadowless|Reverse Holo/i)?.[0] ?? ''].filter(Boolean).join(' ');
 }
 export const soldLink = (card, variant) =>
   `https://www.ebay.com/sch/i.html?${new URLSearchParams({ _nkw: query(card, variant), LH_Sold: 1, LH_Complete: 1, _sop: 13 })}`;

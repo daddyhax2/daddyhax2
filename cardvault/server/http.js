@@ -1,5 +1,5 @@
 // Outbound requests: identify ourselves, time out, and never hammer a host.
-const GAP_MS = { 'api.tcgdex.net': 20, 'api.scryfall.com': 110, 'db.ygoprodeck.com': 120, 'tcgcsv.com': 110, 'www.sportscardspro.com': 1050 };
+const GAP_MS = { 'tcgcsv.com': 60, 'www.sportscardspro.com': 1050 };
 const nextSlot = new Map();
 
 export class SourceError extends Error {
@@ -22,7 +22,7 @@ export async function getJSON(url, { headers = {}, timeout = 20000, retries = 1,
     try {
       res = await fetch(url, {
         ...rest,
-        headers: { 'User-Agent': 'CardVault/0.1.0', Accept: 'application/json', ...headers },
+        headers: { 'User-Agent': 'CardVault/0.2.0', Accept: 'application/json', ...headers },
         signal: AbortSignal.timeout(timeout),
       });
     } catch (err) {
