@@ -1,6 +1,6 @@
 // art.js - every pixel in the game is made here: font, heroes, monsters, tiles.
 'use strict';
-const VW = 256, VH = 224, TS = 16;
+const VW = 320, VH = 192, TS = 16;
 const INK = '#17101f', CREAM = '#fff4dc', CORAL = '#ff6f59', GOLD = '#ffd166', MINT = '#7ce0b0', SKY = '#7cc8f0', DIM = '#8d7c9c';
 
 function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; }
@@ -130,65 +130,8 @@ function battler(cls) {
 }
 function tint(src, col) { const [c, g] = mk(src.width, src.height); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); return c; }
 
-/* ---------- monsters: lit solid shapes, dithered down to a few colours ---------- */
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const hexRGB = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
-const E = (x, y, rx, ry, ramp, o) => ({ t: 'e', x, y, rx, ry, ramp, ...o });
-const L = (x1, y1, x2, y2, r1, r2, ramp, o) => ({ t: 'l', x1, y1, x2, y2, r1, r2, ramp, ...o });
-const P = (pts, ramp, o) => ({ t: 'p', pts, ramp, ...o });
-const R = (x, y, w, h, c) => ({ t: 'r', x, y, w, h, c });
-const both = (...parts) => parts.flatMap(p => [{ ...p, flip: 1 }, p]);
-function sculpt(w, h, parts, k = 1) {
-  const W = Math.ceil(w * k) + 2, H = Math.ceil(h * k) + 2, col = new Array(W * H).fill(null);
-  const LX = -.5, LY = -.68, LZ = .54;
-  for (const p of parts) {
-    const mask = new Array(W * H).fill(null);
-    for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) {
-      let x = (i - .5) / k; const y = (j - .5) / k; if (p.flip) x = w - x;
-      let nx = 0, ny = 0, lum = -1, sx = p.flip ? -1 : 1;
-      if (p.t === 'e') { nx = (x - p.x) / p.rx; ny = (y - p.y) / p.ry; const d = nx * nx + ny * ny; if (d > 1) continue; lum = nx * sx * LX + ny * LY + Math.sqrt(1 - d) * LZ; }
-      else if (p.t === 'l') {
-        const dx = p.x2 - p.x1, dy = p.y2 - p.y1, t = Math.max(0, Math.min(1, ((x - p.x1) * dx + (y - p.y1) * dy) / (dx * dx + dy * dy || 1))), r = Math.max(p.r1 + (p.r2 - p.r1) * t, .55 / k);
-        nx = (x - p.x1 - dx * t) / r; ny = (y - p.y1 - dy * t) / r; const d = nx * nx + ny * ny; if (d > 1) continue; lum = nx * sx * LX + ny * LY + Math.sqrt(1 - d) * LZ;
-      } else if (p.t === 'p') {
-        let inside = false; const q = p.pts;
-        for (let a = 0, b = q.length - 1; a < q.length; b = a++) if ((q[a][1] > y) !== (q[b][1] > y) && x < (q[b][0] - q[a][0]) * (y - q[a][1]) / (q[b][1] - q[a][1]) + q[a][0]) inside = !inside;
-        if (!inside) continue; const ys = q.map(v => v[1]), a = Math.min(...ys), b = Math.max(...ys); lum = .85 - 1.1 * (y - a) / (b - a || 1);
-      } else { const rw = Math.max(p.w, 1 / k), rh = Math.max(p.h, 1 / k); if (x < p.x || x >= p.x + rw || y < p.y || y >= p.y + rh) continue; mask[j * W + i] = p.c; continue; }
-      const n = p.ramp.length, v = (lum * .5 + .5) * n - .35 + (BAYER[(j & 3) * 4 + (i & 3)] / 16 - .5) * .55;
-      mask[j * W + i] = p.ramp[Math.max(0, Math.min(n - 1, Math.floor(v)))];
-    }
-    if (p.t !== 'r' && !p.soft) for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const q = j * W + i; if (!mask[q] && col[q] && (mask[q - 1] || mask[q + 1] || mask[q - W] || mask[q + W])) col[q] = INK; }
-    for (let q = 0; q < mask.length; q++) if (mask[q]) col[q] = mask[q];
-  }
-  const [c, g] = mk(W, H);
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const q = j * W + i; let v = col[q];
-    if (!v && ((i && col[q - 1]) || (i < W - 1 && col[q + 1]) || (j && col[q - W]) || (j < H - 1 && col[q + W]))) v = INK;
-    if (v) { g.fillStyle = v; g.fillRect(i, j, 1, 1); }
-  }
-  return c;
-}
-const RAMP = {
-  goo: ['#1d5c58', '#2f9a78', '#66d08a', '#c8f7a0'], fur: ['#2d2748', '#4a4272', '#7468a0', '#a99cc8'], furL: ['#6b5f8c', '#9a8db8', '#cfc4e0'], green: ['#3a4a22', '#647a2c', '#94a83c', '#cbd468'],
-  leather: ['#4a2a22', '#7a4830', '#a86c40'], bone: ['#6f6480', '#a99bb0', '#ddd0cc', '#fff6e0'], ember: ['#6e1f34', '#b83a3c', '#f0703c', '#ffc25a'], ogre: ['#5a2c3c', '#96483f', '#cc7450', '#f2a878'],
-  cap: ['#5c1c4a', '#a02c5c', '#e0506a', '#ff9a8a'], stem: ['#8a6a70', '#cfb09c', '#fbe6c4'], steel: ['#3f4664', '#7482a4', '#b4c2d8', '#f0f6ff'], wing: ['#241a44', '#43316e', '#6d4f98', '#a57cbc'], wing2: ['#7a2c54', '#c04c5c', '#f58c5c'], glow: ['#f08038', '#ffc04c', '#fff09c', '#ffffff'], moth: ['#3c2c58', '#66507e', '#9c84a4', '#d8c8cc'],
-};
-const MON = {
-  gloop: [32, 26, [E(16, 16, 14, 9, RAMP.goo), E(16, 11, 10, 9, RAMP.goo, { soft: 1 }), R(10, 11, 3, 4, INK), R(18, 11, 3, 4, INK), R(10, 11, 1, 1, '#fff'), R(18, 11, 1, 1, '#fff'), R(13, 17, 5, 1, INK), R(9, 5, 3, 2, '#f2ffd8')]],
-  grubkin: [36, 38, [L(14, 27, 12, 35, 3, 3, RAMP.green), L(21, 27, 23, 35, 3, 3, RAMP.green), L(12, 20, 5, 25, 2.5, 2.5, RAMP.green), P([[1, 8], [5, 8], [7, 25], [4, 26]], RAMP.steel), E(17, 23, 7, 7, RAMP.leather), P([[4, 9], [13, 10], [13, 17]], RAMP.green), P([[33, 7], [22, 10], [22, 17]], RAMP.green), E(17.5, 13, 9, 8, RAMP.green), R(10, 11, 4, 3, '#ffe066'), R(18, 11, 4, 3, '#ffe066'), R(11, 12, 2, 2, INK), R(19, 12, 2, 2, INK), L(14, 15, 13, 17, 2, 2, RAMP.green), R(12, 19, 8, 1, INK), R(13, 18, 1, 1, '#fff'), R(18, 18, 1, 1, '#fff'), L(23, 20, 28, 26, 2.5, 2.5, RAMP.green)]],
-  wolf: [50, 34, [P([[38, 14], [49, 5], [48, 15], [40, 20]], RAMP.fur), L(34, 20, 38, 31, 3.5, 2, RAMP.fur), L(19, 20, 21, 31, 3.5, 2, RAMP.fur), E(28, 17, 14, 8, RAMP.fur), L(30, 21, 32, 32, 3.5, 2, RAMP.fur), L(15, 20, 14, 32, 3.5, 2, RAMP.fur), E(17, 16, 8, 8, RAMP.furL), P([[10, 6], [12, 0], [16, 7]], RAMP.fur), P([[17, 7], [21, 1], [22, 10]], RAMP.fur), E(14, 11, 8, 6, RAMP.fur), L(10, 13, 4, 15, 4, 2.5, RAMP.furL), R(1, 13, 3, 2, INK), R(10, 9, 3, 2, '#ff5a4a'), R(4, 17, 7, 1, INK), R(5, 18, 1, 2, '#fff'), R(8, 18, 1, 2, '#fff')]],
-  bat: [44, 30, [...both(P([[21, 13], [13, 3], [2, 2], [0, 15], [6, 13], [9, 20], [13, 15], [17, 21]], RAMP.ember), L(20, 13, 3, 3, 1.2, .8, RAMP.wing)), E(22, 16, 6, 8, RAMP.wing), ...both(P([[17, 10], [16, 3], [21, 8]], RAMP.wing)), E(22, 12, 6, 5, RAMP.wing), R(18, 11, 2, 2, '#ffe066'), R(24, 11, 2, 2, '#ffe066'), R(20, 15, 1, 2, '#fff'), R(23, 15, 1, 2, '#fff')]],
-  sporecap: [36, 38, [L(18, 22, 18, 32, 7, 8, RAMP.stem), L(11, 26, 6, 30, 2, 2, RAMP.stem), L(25, 26, 30, 30, 2, 2, RAMP.stem), E(18, 14, 16, 11, RAMP.cap), E(18, 21, 14, 3, RAMP.stem), E(11, 9, 3, 2.5, RAMP.stem, { soft: 1 }), E(22, 7, 3.5, 2.5, RAMP.stem, { soft: 1 }), E(28, 14, 2, 2.5, RAMP.stem, { soft: 1 }), R(13, 25, 3, 4, INK), R(20, 25, 3, 4, INK), R(13, 25, 1, 1, '#fff'), R(20, 25, 1, 1, '#fff'), R(16, 32, 4, 2, INK)]],
-  boneward: [40, 46, [P([[3, 2], [7, 2], [10, 27], [7, 28]], RAMP.steel), L(4, 28, 12, 26, 1.2, 1.2, RAMP.leather), L(17, 30, 15, 43, 1.8, 1.8, RAMP.bone), L(23, 30, 26, 43, 1.8, 1.8, RAMP.bone), L(13, 18, 9, 27, 1.6, 1.6, RAMP.bone), E(20, 29, 6, 3, RAMP.bone), L(20, 17, 20, 28, 1.6, 1.6, RAMP.bone), E(20, 18, 7, 2, RAMP.bone), E(20, 22, 6, 1.7, RAMP.bone), E(20, 26, 5, 1.5, RAMP.bone), L(27, 18, 31, 25, 1.6, 1.6, RAMP.bone), E(31, 25, 6, 8, RAMP.ember), E(31, 25, 2, 3, RAMP.steel), E(19, 9, 8, 7, RAMP.bone), E(18, 14, 5, 3, RAMP.bone, { soft: 1 }), R(13, 8, 4, 4, INK), R(20, 8, 4, 4, INK), R(14, 9, 2, 2, '#ff6f59'), R(21, 9, 2, 2, '#ff6f59'), R(14, 15, 9, 1, INK), R(16, 14, 1, 3, INK), R(19, 14, 1, 3, INK), P([[11, 6], [13, 0], [26, 0], [28, 6]], RAMP.steel)]],
-  ogre: [66, 64, [L(9, 8, 14, 44, 6, 3, RAMP.leather), E(8, 6, 7, 7, RAMP.leather), L(25, 46, 23, 58, 7, 6, RAMP.ogre), L(41, 46, 44, 58, 7, 6, RAMP.ogre), L(48, 27, 57, 42, 7, 6, RAMP.ogre), E(33, 36, 17, 17, RAMP.ogre), E(33, 47, 15, 7, RAMP.leather), L(18, 27, 13, 38, 7, 6, RAMP.ogre), E(33, 15, 11, 11, RAMP.ogre), P([[23, 10], [18, 1], [28, 6]], RAMP.bone), P([[43, 10], [48, 1], [38, 6]], RAMP.bone), R(26, 13, 5, 3, '#ffe066'), R(35, 13, 5, 3, '#ffe066'), R(27, 14, 2, 2, INK), R(36, 14, 2, 2, INK), R(25, 11, 6, 1, INK), R(35, 11, 6, 1, INK), E(33, 18, 3, 2.5, RAMP.ogre), R(27, 22, 12, 2, INK), R(28, 19, 2, 3, '#fff6e0'), R(36, 19, 2, 3, '#fff6e0'), R(33, 38, 1, 2, INK)]],
-  lampeater: [104, 92, [
-    ...both(P([[50, 46], [30, 52], [14, 72], [22, 86], [36, 84], [48, 62]], RAMP.wing2), P([[50, 42], [40, 20], [18, 4], [2, 8], [0, 28], [8, 48], [28, 58], [48, 54]], RAMP.wing), E(18, 28, 9, 9, RAMP.ember), E(18, 28, 5, 5, RAMP.glow), R(16, 26, 4, 5, INK), P([[40, 24], [30, 16], [32, 30], [44, 40]], RAMP.wing2, { soft: 1 }), E(27, 72, 4, 4, RAMP.glow)),
-    ...both(L(46, 50, 36, 62, 1.5, 1.2, RAMP.moth), L(46, 56, 40, 72, 1.5, 1.2, RAMP.moth)),
-    E(52, 66, 12, 20, RAMP.moth), E(52, 68, 8.5, 14, RAMP.glow), R(43, 60, 18, 1, '#b83a3c'), R(43, 67, 18, 1, '#b83a3c'), R(44, 74, 16, 1, '#b83a3c'),
-    E(52, 44, 13, 11, RAMP.moth), E(52, 28, 11, 10, RAMP.moth), ...both(L(48, 20, 34, 4, 1.4, .8, RAMP.moth), L(42, 12, 36, 14, .8, .7, RAMP.moth), L(39, 8, 32, 9, .8, .7, RAMP.moth), E(45, 27, 5, 6, RAMP.ember), R(43, 25, 2, 3, '#fff')),
-    P([[47, 35], [57, 35], [54, 44], [52, 39], [50, 44]], RAMP.bone)]],
-};
 
 /* ---------- map tiles ---------- */
 const TILE = {};
@@ -235,29 +178,15 @@ function buildTiles() {
   for (const k of ['f0', 'f1', 'f2']) { const i = +k[1]; TILE['flame' + i] = tileOf(null, 1, g => { const o = [0, 1, -1][i]; rect(g, '#e6503c', 4, 6, 8, 5); rect(g, '#e6503c', 5 + o, 3, 6, 4); rect(g, '#e6503c', 7 + o, 0, 2, 4); rect(g, '#ff9a3c', 5, 6, 6, 4); rect(g, '#ff9a3c', 6 + o, 4, 4, 3); rect(g, '#ffe27a', 6, 7, 4, 3); rect(g, '#ffffff', 7, 8, 2, 2); }, 16, 12); }
 }
 
-/* ---------- battle backdrops ---------- */
-function backdrop(kind) {
-  const [c, g] = mk(VW, 152), r = rng(kind.length * 97 + 3), hz = 58;
-  const sky = { field: ['#54488c', '#c8688c', '#ffb884'], day: ['#4a9ae0', '#8cc8f0', '#dcf4f0'], forest: ['#1c3c4c', '#2c6458', '#5c9868'], tower: ['#241a34', '#352a4c', '#4c3c5c'], summit: ['#140e2c', '#33205c', '#7c3868'] }[kind];
-  const bands = 9; for (let i = 0; i < bands; i++) { const t = i / (bands - 1) * 2, a = hexRGB(sky[Math.min(1, t | 0)]), b = hexRGB(sky[Math.min(1, t | 0) + 1]), f = t - Math.min(1, t | 0); g.fillStyle = `rgb(${a.map((v, k) => v + (b[k] - v) * f | 0)})`; g.fillRect(0, i * hz / bands | 0, VW, 9); }
-  const ridge = (y, amp, col, st) => { g.fillStyle = col; let h = y; for (let x = 0; x < VW; x += st) { h = y + Math.sin(x * .03 + y) * amp + Math.sin(x * .11) * amp * .4 + (r() - .5) * 2 | 0; g.fillRect(x, h, st, hz + 4 - h); } };
-  const ground = (a, b, d) => { g.fillStyle = a; g.fillRect(0, hz, VW, 100); let y = hz, s = 2, i = 0; while (y < 152) { if (i++ % 2) { g.fillStyle = b; g.fillRect(0, y, VW, s); } y += s; s += 2; } for (let k = 0; k < 90; k++) { const q = r(), yy = hz + 3 + q * q * 90 | 0; g.fillStyle = d[k % d.length]; const w = 2 + (yy - hz) / 16 | 0; g.fillRect(r() * VW | 0, yy, w, 1); } };
-  if (kind === 'field' || kind === 'day') { if (kind === 'field') { rect(g, '#ffe0a0', 40, 26, 16, 16); rect(g, '#ffe0a0', 38, 29, 20, 10); } else for (const [x, y] of [[30, 12], [150, 20], [210, 8]]) { rect(g, '#fff', x, y, 30, 5); rect(g, '#fff', x + 7, y - 4, 14, 5); } ridge(36, 8, kind === 'day' ? '#86b0d0' : '#8c5484', 3); ridge(47, 5, kind === 'day' ? '#4c9474' : '#5a4474', 2); ground('#64a04c', '#6fae52', ['#4c8844', '#98cc60', '#4c8844']); }
-  if (kind === 'forest') { for (let l = 0; l < 3; l++) for (let x = -6; x < VW; x += 17 - l * -5) { const w = 5 + l * 3, X = x + r() * 9 | 0; rect(g, ['#2a6054', '#1f4a48', '#17343c'][l], X, 0, w, hz + l * 2); rect(g, ['#347060', '#285a54', '#204448'][l], X, 0, 2, hz + l * 2); } for (let x = 0; x < VW; x += 6) rect(g, '#142c34', x, 0, 7, 8 + r() * 10 | 0); ground('#3c6c4c', '#447854', ['#2c5444', '#6ca060', '#c88c54']); }
-  if (kind === 'tower') { for (let y = 0; y < hz; y += 8) for (let x = -8 + (y % 16); x < VW; x += 16) { rect(g, '#2a2038', x, y, 16, 8); rect(g, r() < .25 ? '#54486c' : '#463a5c', x, y, 15, 7); rect(g, '#5e5278', x, y, 15, 1); } for (const x of [34, 112, 190]) { rect(g, INK, x - 1, 0, 18, hz); rect(g, '#6a5c84', x, 0, 16, hz); rect(g, '#8c7ca4', x, 0, 4, hz); rect(g, '#4c4066', x + 12, 0, 4, hz); rect(g, INK, x - 3, hz - 6, 22, 7); rect(g, '#7c6e98', x - 2, hz - 5, 20, 5); } ground('#5c4e6c', '#665878', ['#483c58', '#7c6e8c', '#483c58']); }
-  if (kind === 'summit') { for (let i = 0; i < 60; i++) rect(g, r() < .3 ? '#ffffff' : '#a890d0', r() * VW | 0, r() * 44 | 0); ridge(50, 5, '#22163c', 3); for (let x = 0; x < VW; x += 26) { rect(g, INK, x, 46, 17, 14); rect(g, '#5e5278', x + 1, 47, 15, 13); rect(g, '#7c6e98', x + 1, 47, 15, 2); } ground('#524668', '#5c5074', ['#40345a', '#74688c', '#40345a']); }
-  return c;
-}
-
 const ART = { hero: {}, battle: {}, mon: {}, monS: {}, monW: {}, bg: {}, npc: {} };
 function buildArt() {
-  buildTiles();
+  buildTiles(); buildDecor();
   for (const k in CLOTH) { ART.hero[k] = person(k, CLOTH[k], ROBED[k]); ART.battle[k] = battler(k); }
-  for (const k in MON) { const [w, h, p] = MON[k]; ART.mon[k] = sculpt(w, h, p); ART.monW[k] = tint(ART.mon[k], '#ffffff'); ART.monS[k] = k === 'lampeater' ? sculpt(w, h, p, .5) : sculpt(w, h, p, Math.min(.62, 20 / Math.max(w, h))); }
   const V = (h, c, robe) => person(h, c, robe);
   ART.npc = {
     elder: V('cleric', { c: '#8a5cb0', C: '#5e3a80', h: '#e8e0ea', r: '#ffd166', w: '#a878c8', W: '#7a50a0' }, 1), guard: V('knight', { c: '#4a78b8', C: '#305488', r: '#f4f4ff' }), kid: V('brawler', { c: '#f4d060', C: '#c89c3c', h: '#c8743c', r: '#c8743c' }),
     woman: V('plain', { c: '#e87c8c', C: '#b04c68', h: '#6a3a2a', H: '#4a2a22', r: '#fff4dc' }, 1), man: V('plain', { c: '#5c9c88', C: '#3c6c64', h: '#3a2c3c', H: '#241c2c', r: '#8c5a3c', s: '#a8683f', S: '#7c4a30' }), bard: V('spellblade', { c: '#4c9c6c', C: '#30705a', h: '#e8843c', r: '#3c8c5c', R: '#2a6448' }),
+    marta: V('rogue', { c: '#4a78b8', C: '#305488', h: '#e0506a', H: '#a02c58', r: '#fff4dc' }, 1), dorn: V('plain', { c: '#7c4c38', C: '#54302e', h: '#c0482c', H: '#842c28', r: '#54302e', s: '#e0a06c', S: '#b87048' }), pell: V('plain', { c: '#e8e0ea', C: '#b8a8c4', h: '#54305c', H: '#381e40', r: '#2f8f7c', s: '#a86c44', S: '#7c4830' }, 1),
+    osk: V('cleric', { c: '#6c84a0', C: '#445870', h: '#f4f0f0', r: '#ffd166', w: '#6c84a0', W: '#445870' }, 1), halden: V('plain', { c: '#3c5c74', C: '#283c54', h: '#c8683c', H: '#904030', r: '#e8b850' }),
   };
-  for (const k of ['field', 'day', 'forest', 'tower', 'summit']) ART.bg[k] = backdrop(k);
 }
