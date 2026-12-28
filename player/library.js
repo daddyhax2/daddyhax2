@@ -1,6 +1,45 @@
 // library.js - every song in the player. Files: music/<id>.mp3, viz/<id>.json, art/<id>.png (or drawn live in covers.js)
 const ALBUMS = [
  {
+  "id": "lit",
+  "name": "Still Lit",
+  "sub": "Five songs of stacked voices",
+  "cover": "burn",
+  "about": "Grown from the last thirty seconds of Keep the Light On, where the band stops and only the singers are left.",
+  "songs": [
+   {
+    "id": "allnight",
+    "name": "Keep the Light On, All Night",
+    "sub": "Voices only, 64 bpm",
+    "len": 146
+   },
+   {
+    "id": "burn",
+    "name": "Leave It Burning",
+    "sub": "Voices only, 60 bpm",
+    "len": 151.5
+   },
+   {
+    "id": "porch",
+    "name": "Porch Light",
+    "sub": "Voices and finger snaps, 72 bpm",
+    "len": 109.7
+   },
+   {
+    "id": "twice",
+    "name": "The Bell Rings Twice",
+    "sub": "Deep chords and a choir, 62 bpm",
+    "len": 139.5
+   },
+   {
+    "id": "tail",
+    "name": "Taillights",
+    "sub": "Synthwave with singers, 104 bpm",
+    "len": 114
+   }
+  ]
+ },
+ {
   "id": "home",
   "name": "Words and Voices",
   "sub": "Three songs with words",
@@ -223,7 +262,7 @@ const ALBUMS = [
   ]
  }
 ];
-const MIXES = [{"id": "deep", "name": "Deep chords", "songs": ["bell", "slow", "promise", "oath", "vow", "halfway", "empty", "dawn"]}, {"id": "sing", "name": "Voices", "songs": ["halfway", "slow", "salt", "light", "bell"]}, {"id": "drive", "name": "Night drive", "songs": ["neon", "halfway", "rain", "climb", "boss", "pixel"]}, {"id": "calm", "name": "Wind down", "songs": ["lullaby", "ice", "rain", "hearth", "town", "letters", "vigil"]}];
+const MIXES = [{"id": "stack", "name": "Only the singers", "songs": ["allnight", "light", "burn", "porch", "slow", "twice", "tail"]}, {"id": "deep", "name": "Deep chords", "songs": ["bell", "twice", "slow", "promise", "oath", "vow", "halfway", "empty", "dawn"]}, {"id": "sing", "name": "Voices", "songs": ["halfway", "slow", "salt", "light", "bell"]}, {"id": "drive", "name": "Night drive", "songs": ["neon", "tail", "halfway", "rain", "climb", "boss", "pixel"]}, {"id": "calm", "name": "Wind down", "songs": ["lullaby", "ice", "rain", "hearth", "town", "letters", "vigil"]}];
 // words with the second each line starts
 const LYRICS = {"halfway": [[14.56, "Street lights hum on the avenue"],
  [21.62, "Every window thinking of you"],
