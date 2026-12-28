@@ -165,7 +165,7 @@ async function musicRoom() { // every track, playable any time
     const d = Sound.spectrum(); for (let k = 0; k < 32; k++) { const v = (d[1 + (k ** 1.45 | 0)] || 0) / 255, h = Math.round((bars[k] = Math.max(v, bars[k] * .92)) * 44) + 1; rect(g, INK, 17 + k * 9, 187 - h, 8, h + 1); rect(g, k % 2 ? '#ff9a5c' : '#ffb870', 18 + k * 9, 188 - h, 6, h - 1); rect(g, '#fff4c8', 18 + k * 9, 188 - h, 6, 1); }
     box(g, 54, 6, 212, 38); textC(g, name, VW / 2, 14, GOLD); textC(g, Opt.sound ? where : 'Sound is off. Turn it on in Options.', VW / 2, 28);
   } });
-  for (;;) { const l = TRACKS[page]; i = await ask({ x: 4, y: 4, w: 248, rh: 26, cols: 2, i, title: page ? 'Story and battle   (B back)' : 'Places   (B back)', items: [...l.map(q => ({ t: q[1], c: q === cur ? MINT : undefined })), { t: page ? '< Places' : 'More >', c: GOLD }] }); if (i < 0) break; if (i === l.length) { page = 1 - page; i = 0; continue; } cur = l[i]; Sound.music(cur[0], .6); }
+  for (;;) { const l = TRACKS[page]; i = await ask({ x: 4, y: 2, w: 248, rh: 23, cols: 2, i, title: page ? 'Story and battle   (B back)' : 'Places   (B back)', items: [...l.map(q => ({ t: q[1], c: q === cur ? MINT : undefined })), { t: page ? '< Places' : 'More >', c: GOLD }] }); if (i < 0) break; if (i === l.length) { page = 1 - page; i = 0; continue; } cur = l[i]; Sound.music(cur[0], .6); }
   drop(top); Sound.music('oath');
 }
 async function newGame(cls) {

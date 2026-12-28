@@ -7,7 +7,7 @@ const Sound = (() => {
     oath: [2, 100.823537], promise: [2, 98.000000], dawn: [2, 103.052630], town: [2, 66.285714], world: [2, 68.206893], tower: [2, 70.571429],
     battle: [2, 62.759501], boss: [2, 66.000000], kept: [2, 55.333333], win: [6.0678, 38.610159], hollow: [2, 40.400000], hearth: [2, 103.052630],
     maud: [2, 70.571429], vow: [2, 130.000000], empty: [2, 117.862063], letters: [2, 107.000000], lantern: [2, 92.810816], lullaby: [2, 67.454535],
-    climb: [2, 95.333333], vigil: [2, 78.800000], road: [2, 93.428571], fallen: [2, 73.111111] };
+    climb: [2, 95.333333], vigil: [2, 78.800000], road: [2, 93.428571], fallen: [2, 73.111111], bell: [2, 118.363628], light: [2, 122.000000] };
   const bufs = new Map(); let now = null, low, ear, want = 0;
   const RESUME = new Set(['town', 'world', 'road', 'tower', 'climb', 'vigil']), spot = {}; // map music picks up where it left off after a shop or a fight
   function mark(s) { if (!s || !s.src || !RESUME.has(s.n)) return; const [a, b] = LOOP[s.n]; let p = s.off + ac.currentTime - s.t0; if (p > b) p = a + (p - a) % (b - a); spot[s.n] = [p, Date.now()]; }

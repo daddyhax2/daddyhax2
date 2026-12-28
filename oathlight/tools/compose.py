@@ -311,8 +311,111 @@ def road():  # The Duskmarch in daylight: walking home lighter
 def fallen():  # get up again
     a, A, _, _ = T['fallen']; s = Song(54, seed=83); section(s, 'cel', 'piano2', 'vla', 'low', 'solo', 'oohs', 'harp')
     s.tune('cel', 0, a, 92, -12); s.arp('piano2', 0, A, 40, [0, 2, 4, None, 5, None, 4, None], .5, 42, 3); s.tune('solo', 8, a, 92); s.pad('vla', 8, A, 55, 74, 56, 5); s.pad('oohs', 8, A, 57, 74, 54); s.bass('low', 8, A, 1, 62); s.arp('harp', 8, A, 45, ROLLH, .5, 44); return s, 0, 16
-SONGS = dict(oath=oath, promise=promise, dawn=dawn, town=town, world=world, tower=tower, battle=battle, boss=boss, kept=kept, win=win, hollow=hollow, hearth=hearth, maud=maud, vow=vow, empty=empty, letters=letters, lantern=lantern, lullaby=lullaby, climb=climb, vigil=vigil, road=road, fallen=fallen)
-LOUD = dict(oath=-19, promise=-20.5, dawn=-16.5, town=-20, world=-18, tower=-22, battle=-16.5, boss=-16, kept=-16, win=-18, hollow=-21, hearth=-20.5, maud=-20, vow=-19, empty=-21, letters=-19, lantern=-18.5, lullaby=-21.5, climb=-18.5, vigil=-19, road=-17, fallen=-20.5)
+# ---- deep chords: a wide analog-style pad under everything --------------------------
+# each chord lasts two beats: bass, then the voices from low to high
+DEEP = ['ab2 eb3 g3 c4 eb4 bb4', 'g2 d3 f3 c4 d4 bb4', 'f2 c3 ab3 c4 eb4 g4 c5', 'bb2 f3 ab3 eb4 g4 c5', 'c3 g3 bb3 d4 eb4 bb4', 'b2 g3 b3 d4 eb4 g4', 'bb2 g3 c4 eb4 f4 bb4', 'a2 g3 c4 eb4 g4 c5',
+        'ab2 eb3 g3 bb3 d4 g4 d5', 'g2 f3 b3 eb4 ab4 eb5', 'c3 g3 bb3 eb4 f4 d5', 'f2 c3 a3 eb4 g4 c5', 'f2 c3 ab3 eb4 g4 c5', 'db3 ab3 c4 eb4 f4 ab4', 'bb2 ab3 c4 eb4 ab4', 'bb2 ab3 d4 f4 b4']
+DTUNE = 'g5:1.5 eb5:.5 d5:1.5 f5:.5 | eb5:1 c5:1 g5:2 | g5:1.5 f5:.5 eb5:1 d5:1 | eb5:2 c5:1 eb5:1 | d5:1 g5:1 ab5:1.5 g5:.5 | g5:2 a5:1 c6:1 | c6:1.5 ab5:.5 f5:1 ab5:1 | eb5:1 c5:1 d5:2'
+def padsynth(s, total, sr=44100, seed=5):
+    """s.pads = [(beat, beats, midi notes, loudness, brightness Hz)] -> stereo loop with its tail wrapped round"""
+    r = np.random.default_rng(seed); L = int(total * sr); spb = 60 / s.bpm; out = np.zeros((L + sr * 4, 2)); tab = np.arange(2048) / 2048
+    for beat, ln, notes, vol, bright in s.pads:
+        a = int(beat * spb * sr); n = int((ln * spb + 1.1) * sr); t = np.arange(n) / sr; hold = ln * spb
+        env = np.minimum(1, t / .22) ** 1.5 * np.where(t < hold, 1, np.exp(-(t - hold) * 4.5)); wob = 1 + .0016 * np.sin(2 * np.pi * .37 * (t + a / sr)); wt = np.cumsum(wob) / sr
+        for i, p in enumerate(notes):
+            f = 440 * 2 ** ((p - 69) / 12); H = np.arange(1, max(2, min(48, int(9000 / f)))); w = sum(np.sin(2 * np.pi * h * tab + h * h * .7) / h / (1 + (h * f / bright) ** 1.6) for h in H); w = np.append(w, w[0]); g = vol * (.5 if i == 0 else 1 if i == len(notes) - 1 else .72)
+            for k in range(6):
+                det = 2 ** ((k - 2.5) * 3.6 / 1200 + r.normal() * .0004); ph = (r.random() + f * det * wt) % 1 * 2048; j = ph.astype(int); v = (w[j] + (w[j + 1] - w[j]) * (ph - j)) * env * g / 6; pan = .5 + (.42 * (k - 2.5) / 2.5 if i else .06 * (k - 2.5)); out[a:a + n, 0] += v * np.cos(pan * np.pi / 2); out[a:a + n, 1] += v * np.sin(pan * np.pi / 2)
+            if i == 0: v = np.sin(2 * np.pi * f / (1 if f < 70 else 2) * wt) * env * vol * .16; out[a:a + n] += v[:, None] * .7
+            elif i >= len(notes) - 3:  # a soft octave above: the glow
+                for k in (0, 1): out[a:a + n, k] += w[((f * 2 * (1 + (k - .5) * .004) * wt) % 1 * 2048).astype(int)] * env * g * .2
+    out[:len(out) - L] += out[L:]; return out[:L]
+def bell():  # what Tomkin is holding
+    s = Song(66, seed=97); section(s, 'piano', 'piano2', 'cel', 'solo', 'vln', 'vla', 'choir', 'oohs', 'low', 'horn', 'harp', 'timp', 'dr', 'cele'); s.pads = []; V = [[note(q) for q in c.split()] for c in DEEP]
+    def chords(bar, vol, b0, b1):
+        for i, c in enumerate(V): s.pads.append((bar * 4 + i * 2, 2, c, vol, b0 + (b1 - b0) * i / 15))
+    def lay(part, bar, lo, hi, v):  # the same voices, bowed or sung
+        c = s.ch[part]
+        for i, q in enumerate(V):
+            for p in q:
+                if lo <= p <= hi: s.n(c, bar * 4 + i * 2, 2.06, p, v)
+            for k in range(5): s.cc(c, bar * 4 + i * 2 + k * .5, 92 + 22 * np.sin(np.pi * k / 4))
+    chords(0, .9, 2100, 3600); s.tune('cele', 0, '-:4 | -:4 | -:4 | -:2 c6:1 eb6:1 | d6:4 | -:4 | -:2 ab5:1 c6:1 | b5:4', 46, breathe=False)
+    chords(8, .85, 2400, 3600); s.tune('piano', 8, DTUNE, 74, breathe=False); lay('vla', 8, 55, 76, 40)
+    for i, c in enumerate(V): s.n(s.ch['piano2'], 32 + i * 2, 2, c[0], 46); s.n(s.ch['piano2'], 32 + i * 2 + 1, 1.4, c[2], 36); s.n(s.ch['piano2'], 32 + i * 2 + 1.5, 1.2, c[3], 38)
+    s.roll('timp', 60, 64, 46, 14, 88); s.roll('dr', 61, 64, 49, 5, 66); s.boom(16, v=98); chords(16, 1.05, 3600, 6000); s.tune('vln', 16, DTUNE, 106); s.tune('horn', 16, DTUNE, 84, -12); lay('vla', 16, 55, 80, 74); lay('choir', 16, 55, 76, 46); s.boom(20, v=90)
+    for i, c in enumerate(V):
+        s.n(s.ch['low'], 64 + i * 2, 2, c[0], 76)
+        for k in range(4): s.n(s.ch['harp'], 64 + i * 2 + k * .5, 1.2, c[1:][min(k, len(c) - 2)] + 12, 50)
+    chords(24, .8, 3600, 1800); s.tune('cel', 24, DTUNE, 86, -12)
+    s.vox = []; s.voxgain = .95; W = [c if len(c) < 7 else c[:5] + c[6:] for c in V]; stack(s, 8, W, [2, 3], .55, ('m', 'u'), wide=.7); stack(s, 16, W, [1, 2, 3, 4, 5], .95, ('o', 'a'), takes=4, wide=1); sing(s, 16, DTUNE, .8, ('u', 'a'), -12, takes=3, wide=.5); stack(s, 24, W, [2, 3, 4], .6, ('a', 'u'), wide=.9)
+    return s, 0, 32
+# ---- the singers: wordless voices, built take by take ------------------------------
+FORM = {  # vowel: [(formant Hz, width, loudness dB)] for low voices, then high ones
+    'm': ([(250, 60, 0), (1100, 160, -24), (2300, 200, -34)], [(280, 60, 0), (1200, 180, -26), (2500, 220, -36)]),
+    'u': ([(350, 70, 0), (640, 90, -9), (2500, 160, -24), (3000, 200, -28)], [(380, 80, 0), (760, 100, -9), (2700, 180, -24), (3500, 240, -32)]),
+    'o': ([(430, 80, 0), (820, 100, -6), (2550, 160, -18), (3000, 200, -22)], [(480, 90, 0), (900, 110, -6), (2750, 180, -20), (3500, 240, -28)]),
+    'a': ([(660, 100, 0), (1100, 120, -4), (2600, 170, -12), (3100, 220, -17)], [(780, 110, 0), (1200, 130, -4), (2850, 190, -15), (3700, 260, -23)])}
+def voxsynth(s, total, sr=44100, seed=11):
+    """s.vox = [dict(line=[(beat, beats, midi)], vol, v=(vowel at the start, vowel it opens to), pan, takes, air)] -> stereo loop"""
+    r = np.random.default_rng(seed); L = int(total * sr); spb = 60 / s.bpm; M = L + sr * 3; bus = {}
+    tab = np.arange(4097) / 4096; src = sum(np.cos(2 * np.pi * h * tab) / h ** .95 for h in range(1, 46)); src /= np.abs(src).max()
+    smooth = lambda x, sec: np.interp(np.arange(len(x)), np.arange(0, len(x), 64), (lambda q, k: np.convolve(np.pad(q, k, 'edge'), np.hanning(2 * k + 1) / np.hanning(2 * k + 1).sum(), 'valid'))(x[::64], max(1, int(sec * sr / 64))))
+    for q in s.vox:
+        ln = q['line']; t0 = ln[0][0] * spb; T = (ln[-1][0] + ln[-1][1]) * spb - t0; n = int((T + .5) * sr); t = np.arange(n) / sr; tk = q.get('takes', 3)
+        for k in range(tk):  # every take is sung again, a little differently
+            p = np.empty(n); amp = np.zeros(n); vib = np.zeros(n); late = r.normal() * .014
+            for i, (b, d, m) in enumerate(ln):
+                a = max(0, int((b * spb - t0 + (late if i else 0)) * sr)); e = int((b + d) * spb * sr - t0 * sr); p[a:] = m; amp[a:e] = 1; amp[a:a + int(.05 * sr)] = .72 if i else 1
+                if d * spb > .7: x = np.clip((t[a:e] - t[a] - .4) / .6, 0, 1); vib[a:e] = x
+            p = smooth(p, .045) - .55 * np.exp(-t / .07) + r.normal() * .035 + smooth(r.normal(size=n) * 3.2, .22) * .5  # scoop in, never quite the same pitch
+            p += vib * q.get('vib', .16) * np.sin(2 * np.pi * (5.1 + r.normal() * .25) * t + r.random() * 6); amp = smooth(amp, .07) * np.minimum(1, t / .1) * (1 + .05 * vib * np.sin(2 * np.pi * 5.1 * t)); ph = np.cumsum(440 * 2 ** ((p - 69) / 12)) / sr + r.random(); j = ph % 1 * 4096; y = src[j.astype(int)] * (1 - j % 1) + src[j.astype(int) + 1] * (j % 1)
+            y = (y + r.normal(size=n) * q.get('air', .05) * (.6 + 1.2 * np.exp(-t / .15))) * amp * q['vol'] / tk ** .6; hi = int(np.mean([m for _, _, m in ln]) > 62); swell = np.clip(t / max(T * .55, .3), 0, 1); v0, v1 = q['v']; spread = 0 if tk == 1 else (k / (tk - 1) - .5) * 2 * q.get('wide', .8); pan = np.clip(q.get('pan', 0) + spread, -1, 1); at = int((t0 + (r.normal() * .011 if k else 0)) * sr) % L
+            for v, w in ((v0, 1 - swell), (v1, swell)):
+                z = bus.setdefault((v, hi), np.zeros((M, 2))); z[at:at + n, 0] += (y * w)[:M - at] * np.cos((pan + 1) * np.pi / 4); z[at:at + n, 1] += (y * w)[:M - at] * np.sin((pan + 1) * np.pi / 4)
+    out = np.zeros((M, 2)); N = 1 << int(np.ceil(np.log2(M))); f = np.fft.rfftfreq(N, 1 / sr)
+    for (v, hi), z in bus.items():  # one throat per vowel: vibrato moves the harmonics through it, as in a real voice
+        H = sum(10 ** ((db * .62 if F > 2000 else db) / 20) / (1 + ((f - F) / bw) ** 2) ** .8 for F, bw, db in FORM[v][hi]) + .012; H *= f ** 2 / (f ** 2 + 90 ** 2) / (1 + (f / 6500) ** 4); H /= np.sqrt(np.sum(H ** 2 / (1 + (f / 300) ** 2)) / np.sum(1 / (1 + (f / 300) ** 2)))
+        for c in (0, 1): out[:, c] += np.fft.irfft(np.fft.rfft(z[:, c], N) * H, N)[:M]
+    out[:M - L] += out[L:]; return out[:L]
+def stack(s, bar, V, parts, vol, vow, takes=3, wide=.85, step=2, breath=4, air=.05):  # one singer per chord note, breathing every few chords
+    for n, k in enumerate(parts):
+        cut = [0] + [a for a in range(breath - 2 * (n % 2), len(V), breath)] + [len(V)]  # neighbours breathe at different times
+        for a, z in zip(cut, cut[1:]):
+            ln = []
+            for i in range(a, z):
+                p = V[i][min(k, len(V[i]) - 1)] if k >= 0 else V[i][k]; b = bar * s.bb + i * step
+                if ln and ln[-1][2] == p: ln[-1] = (ln[-1][0], ln[-1][1] + step, p)
+                else: ln.append((b, step, p))
+            ln[-1] = (ln[-1][0], ln[-1][1] - (.22 if z < len(V) else .05), ln[-1][2]); s.vox.append(dict(line=ln, vol=vol * (.95 if k == 0 else 1), v=vow, takes=takes if k else 2, wide=.12 if k == 0 else wide, pan=0, air=air))
+def sing(s, bar, txt, vol, vow=('u', 'a'), tr=0, takes=2, pan=0, wide=.12, vib=.24, air=.09, fix=None):  # a line, broken into phrases at the rests
+    ns, _ = melody(txt, tr); ph = []
+    for t, d, p in ns:
+        q = (bar * s.bb + t, d, fix(p, t) if fix else p)
+        if ph and abs(ph[-1][-1][0] + ph[-1][-1][1] - q[0]) < .01: ph[-1].append(q)
+        else: ph.append([q])
+    for ln in ph: s.vox.append(dict(line=ln, vol=vol, v=vow, takes=takes, pan=pan, wide=wide, vib=vib, air=air))
+STACK = ['gb2 bb3 db4 f4 ab4', 'f2 ab3 c4 eb4 bb4', 'bb2 ab3 c4 f4 c5', 'ab2 gb3 bb3 eb4 bb4', 'eb3 gb3 bb3 db4 f4', 'a2 a3 db4 eb4 ab4', 'bb2 ab3 db4 f4 c5', 'db3 b3 eb4 f4 ab4',
+         'gb2 bb3 db4 f4 ab4', 'gb2 a3 db4 eb4 ab4', 'f2 ab3 db4 f4 c5', 'e3 bb3 db4 g4 bb4', 'eb3 gb3 db4 f4 ab4', 'ab2 gb3 db4 f4 bb4', 'ab2 gb3 c4 f4 a4', 'db3 ab3 c4 eb4 f4']
+LEAD = '-:1 f4:.5 ab4:.5 bb4:1 ab4:1 | f4:2 -:.5 eb4:.25 db4:.25 eb4:1 | -:.5 gb4:.5 ab4:.5 bb4:.5 db5:1 eb5:.5 db5:.5 | c5:1 bb4:.5 ab4:.5 f4:1.5 -:.5 | -:1 ab4:.5 bb4:.5 db5:1 eb5:1 | f5:1.5 eb5:.25 db5:.25 bb4:1.5 -:.5 | -:.5 ab4:.5 db5:1 f5:1 eb5:.5 db5:.5 | c5:1 a4:.5 gb4:.5 ab4:1.5 -:.5'
+def light():  # four people around one lamp, singing low so nobody wakes
+    s = Song(64, seed=101); section(s, 'guitar', 'piano2', 'low', 'vla', 'cel', 'dr', 'harp', 'glock'); s.vox = []; s.voxgain = 2.6; V = [[note(q) for q in c.split()] for c in STACK]
+    def keys(bar, v, pat=((0, 0), (.5, 2), (1, 3), (1.5, 1))):
+        for i, c in enumerate(V):
+            for b, k in pat: s.n(s.ch['guitar'], bar * 4 + i * 2 + b, 1.8, c[k] + (0 if k else 0), v)
+            for k in (1, 2, 3): s.n(s.ch['piano2'], bar * 4 + i * 2, 1.9, c[k], v - 34)
+    for part, a in ((1, 0), (2, 4), (3, 8), (4, 12)):  # the stack is built in front of you, one singer at a time
+        for j in range(a, 16, 4): stack(s, 0 + j / 2, V[j:j + 4], [part], .8, ('m', 'u'))
+    stack(s, 4, V[8:], [0], .8, ('m', 'u')); keys(0, 58)
+    stack(s, 8, V, [0, 1, 2, 3, 4], .74, ('u', 'o')); sing(s, 8, LEAD, 1.25); keys(8, 56); up3 = lambda p, t: next(q for q in range(p + 3, p + 13) if q % 12 in [v % 12 for v in V[int(t // 2)]])
+    stack(s, 16, V, [0, 1, 2, 3, 4], .95, ('o', 'a'), takes=5, wide=1); stack(s, 16, [[p + 12 for p in c] for c in V], [1, 2], .3, ('u', 'o'), takes=3, wide=1, air=.12); sing(s, 16, LEAD, 1.35, ('o', 'a')); sing(s, 16, LEAD, .62, ('u', 'a'), pan=0, wide=.7, fix=up3)
+    sing(s, 17, '-:2 bb4:.25 ab4:.25 gb4:.5 eb4:.9', .6, pan=-.75); sing(s, 19, '-:2 ab4:.25 bb4:.25 ab4:.5 f4:.9', .6, pan=.75); sing(s, 21, '-:2 db5:.25 bb4:.25 g4:.5 bb4:.9', .6, pan=-.75); sing(s, 23, '-:2 eb5:.25 f5:.25 eb5:.5 c5:.9', .6, pan=.75)
+    keys(16, 62); s.pad('vla', 16, [('GbM7'.replace('Gb', 'F#'), 4), ('A#m7', 4), ('D#m7', 4), ('A#m7', 4), ('F#', 4), ('C#', 4), ('D#m7', 4), ('G#7', 4)], 56, 77, 50, 4); s.hits('dr', 16, 8, '7.........5.....', [35], 74); s.hits('dr', 16, 8, '....6.......6...', [37], 58)
+    for i, c in enumerate(V): s.n(s.ch['low'], 64 + i * 2, 1.9, c[0], 66)
+    stack(s, 24, V, [1, 2, 3, 4], .9, ('u', 'a'), takes=4, wide=1); doo = ' '.join('%s:1.25 -:.25 %s:.4 -:.1' % (c.split()[0], c.split()[0]) for c in STACK); sing(s, 24, doo, 1.1, ('m', 'o'), takes=2, vib=.05); sing(s, 24, ' '.join(LEAD.split('|')[0:0]) or '-:8 ab4:.5 bb4:.5 db5:2 -:5 | f5:1.5 eb5:.5 db5:1.5 -:.5 -:8 -:4', .9)  # everything else drops out
+    return s, 0, 32
+SONGS = dict(oath=oath, promise=promise, dawn=dawn, town=town, world=world, tower=tower, battle=battle, boss=boss, kept=kept, win=win, hollow=hollow, hearth=hearth, maud=maud, vow=vow, empty=empty, letters=letters, lantern=lantern, lullaby=lullaby, climb=climb, vigil=vigil, road=road, fallen=fallen, bell=bell, light=light)
+LOUD = dict(oath=-19, promise=-20.5, dawn=-16.5, town=-20, world=-18, tower=-22, battle=-16.5, boss=-16, kept=-16, win=-18, hollow=-21, hearth=-20.5, maud=-20, vow=-19, empty=-21, letters=-19, lantern=-18.5, lullaby=-21.5, climb=-18.5, vigil=-19, road=-17, fallen=-20.5, bell=-18.5, light=-18.5)
 
 def hall(x, sr, wet):  # convolution with a made-up concert hall
     r = np.random.default_rng(1); n = int(sr * 2.8); t = np.arange(n) / sr; out = np.zeros_like(x); N = 1 << int(np.ceil(np.log2(len(x) + n)))
@@ -323,7 +426,11 @@ def build(name):
     s, intro, length = SONGS[name](); m, w = f'{TMP}/{name}.mid', f'{TMP}/{name}.wav'; s.midi(m, intro, length)
     subprocess.run(['fluidsynth', '-niq', '-F', w, '-r', '44100', '-g', '0.45', '-R', '1', '-C', '0', SF, m], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     with wave.open(w) as f: x = np.frombuffer(f.readframes(f.getnframes()), np.int16).reshape(-1, 2) / 32768
-    sr = 44100; spb = 60 / s.bpm * s.bb; I, L = intro * spb, length * spb; x = x[:int((I + 2 * L) * sr)]; x = hall(x, sr, .42 if name not in ('battle', 'boss', 'kept') else .26)
+    sr = 44100; spb = 60 / s.bpm * s.bb; I, L = intro * spb, length * spb; x = x[:int((I + 2 * L) * sr)]; 
+    base = np.sqrt(np.mean(x ** 2))
+    if getattr(s, 'vox', None): y = voxsynth(s, L); y *= base * s.voxgain / np.sqrt(np.mean(y ** 2)); y = np.concatenate([y, y])[:len(x)]; x = x.copy(); x[:len(y)] += y
+    if getattr(s, 'pads', None): y = padsynth(s, L); y *= base * 1.15 / np.sqrt(np.mean(y ** 2)); y = np.concatenate([y, y])[:len(x)]; x = x.copy(); x[:len(y)] += y
+    x = hall(x, sr, .42 if name not in ('battle', 'boss', 'kept') else .26)
     k = int(.25 * sr); e = np.array([np.mean(q ** 2) for q in np.array_split(x, len(x) // k)]); e = np.convolve(np.pad(e, 8, 'edge'), np.hanning(17) / np.hanning(17).sum(), 'valid')  # slow level-rider: keeps whispers audible on phones
     g = (np.sqrt(e) / np.sqrt(e.max()) + .03) ** -.42; x = x * np.interp(np.arange(len(x)), np.linspace(0, len(x), len(g)), g)[:, None]
     x *= 10 ** (LOUD[name] / 20) / np.sqrt(np.mean(x[int(I * sr):int((I + L) * sr)] ** 2)); x = np.where(np.abs(x) > .7, np.sign(x) * (.7 + .28 * np.tanh((np.abs(x) - .7) / .28)), x)
