@@ -1,6 +1,45 @@
 // library.js - every song in the player. Files: music/<id>.mp3, viz/<id>.json, art/<id>.png (or drawn live in covers.js)
 const ALBUMS = [
  {
+  "id": "band",
+  "name": "The Band Comes Back",
+  "sub": "Stacked voices with a live soul group",
+  "cover": "lightband",
+  "about": "Three songs from Still Lit with a full band behind the singers, and two new ones. Every song still has a moment where the band stops.",
+  "songs": [
+   {
+    "id": "lightband",
+    "name": "Keep the Light On, Full Band",
+    "sub": "Slow soul, 66 bpm",
+    "len": 154.9
+   },
+   {
+    "id": "burnband",
+    "name": "Leave It Burning, Full Band",
+    "sub": "Last dance in 12/8, 58 bpm",
+    "len": 146.8
+   },
+   {
+    "id": "porchband",
+    "name": "Porch Light, Full Band",
+    "sub": "Shuffle with hand claps, 88 bpm",
+    "len": 103.5
+   },
+   {
+    "id": "carry",
+    "name": "Carry Me Slow",
+    "sub": "Gospel waltz, 92 bpm",
+    "len": 139.0
+   },
+   {
+    "id": "stay",
+    "name": "Stay for Breakfast",
+    "sub": "Neo-soul, 82 bpm",
+    "len": 148.9
+   }
+  ]
+ },
+ {
   "id": "lit",
   "name": "Still Lit",
   "sub": "Five songs of stacked voices",
@@ -262,7 +301,7 @@ const ALBUMS = [
   ]
  }
 ];
-const MIXES = [{"id": "stack", "name": "Only the singers", "songs": ["allnight", "light", "burn", "porch", "slow", "twice", "tail"]}, {"id": "deep", "name": "Deep chords", "songs": ["bell", "twice", "slow", "promise", "oath", "vow", "halfway", "empty", "dawn"]}, {"id": "sing", "name": "Voices", "songs": ["halfway", "slow", "salt", "light", "bell"]}, {"id": "drive", "name": "Night drive", "songs": ["neon", "tail", "halfway", "rain", "climb", "boss", "pixel"]}, {"id": "calm", "name": "Wind down", "songs": ["lullaby", "ice", "rain", "hearth", "town", "letters", "vigil"]}];
+const MIXES = [{"id": "soul", "name": "Soul", "songs": ["lightband", "stay", "burnband", "carry", "porchband", "halfway"]}, {"id": "stack", "name": "Only the singers", "songs": ["allnight", "light", "burn", "porch", "slow", "twice", "tail"]}, {"id": "deep", "name": "Deep chords", "songs": ["bell", "twice", "slow", "promise", "oath", "vow", "halfway", "empty", "dawn"]}, {"id": "sing", "name": "Voices", "songs": ["halfway", "slow", "salt", "light", "bell"]}, {"id": "drive", "name": "Night drive", "songs": ["neon", "tail", "halfway", "rain", "climb", "boss", "pixel"]}, {"id": "calm", "name": "Wind down", "songs": ["lullaby", "ice", "rain", "hearth", "town", "letters", "vigil"]}];
 // words with the second each line starts
 const LYRICS = {"halfway": [[14.56, "Street lights hum on the avenue"],
  [21.62, "Every window thinking of you"],
