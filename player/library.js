@@ -11,37 +11,37 @@ const ALBUMS = [
     "id": "onetwelve",
     "name": "1:12 in the Morning",
     "sub": "Slow jam, 68 bpm",
-    "len": 0
+    "len": 198.1
    },
    {
     "id": "likenew",
     "name": "Like New",
     "sub": "Live band slow jam, 63 bpm",
-    "len": 0
+    "len": 221.1
    },
    {
     "id": "overhill",
     "name": "Over the Hill for You",
     "sub": "Big ballad in 12/8, 62 bpm",
-    "len": 0
+    "len": 216.9
    },
    {
     "id": "mend",
     "name": "Boys to Mend",
     "sub": "Piano and five voices, 60 bpm",
-    "len": 0
+    "len": 210.0
    },
    {
     "id": "fashion",
     "name": "Out of Fashion",
     "sub": "New jack swing, 104 bpm",
-    "len": 0
+    "len": 153.5
    },
    {
     "id": "edges",
     "name": "Smooth Edges",
     "sub": "Make-up song, 64 bpm",
-    "len": 0
+    "len": 237.3
    }
   ]
  },
