@@ -1,6 +1,51 @@
 // library.js - every song in the player. Files: music/<id>.mp3, viz/<id>.json, art/<id>.png (or drawn live in covers.js)
 const ALBUMS = [
  {
+  "id": "therapy",
+  "name": "Group Therapy",
+  "sub": "Nineties slow jams, with words",
+  "cover": "edges",
+  "about": "Six new songs in the manner of the great nineties vocal groups. Every title plays on a name you might know.",
+  "songs": [
+   {
+    "id": "onetwelve",
+    "name": "1:12 in the Morning",
+    "sub": "Slow jam, 68 bpm",
+    "len": 0
+   },
+   {
+    "id": "likenew",
+    "name": "Like New",
+    "sub": "Live band slow jam, 63 bpm",
+    "len": 0
+   },
+   {
+    "id": "overhill",
+    "name": "Over the Hill for You",
+    "sub": "Big ballad in 12/8, 62 bpm",
+    "len": 0
+   },
+   {
+    "id": "mend",
+    "name": "Boys to Mend",
+    "sub": "Piano and five voices, 60 bpm",
+    "len": 0
+   },
+   {
+    "id": "fashion",
+    "name": "Out of Fashion",
+    "sub": "New jack swing, 104 bpm",
+    "len": 0
+   },
+   {
+    "id": "edges",
+    "name": "Smooth Edges",
+    "sub": "Make-up song, 64 bpm",
+    "len": 0
+   }
+  ]
+ },
+ {
   "id": "band",
   "name": "The Band Comes Back",
   "sub": "Stacked voices with a live soul group",
@@ -301,9 +346,15 @@ const ALBUMS = [
   ]
  }
 ];
-const MIXES = [{"id": "soul", "name": "Soul", "songs": ["lightband", "stay", "burnband", "carry", "porchband", "halfway"]}, {"id": "stack", "name": "Only the singers", "songs": ["allnight", "light", "burn", "porch", "slow", "twice", "tail"]}, {"id": "deep", "name": "Deep chords", "songs": ["bell", "twice", "slow", "promise", "oath", "vow", "halfway", "empty", "dawn"]}, {"id": "sing", "name": "Voices", "songs": ["halfway", "slow", "salt", "light", "bell"]}, {"id": "drive", "name": "Night drive", "songs": ["neon", "tail", "halfway", "rain", "climb", "boss", "pixel"]}, {"id": "calm", "name": "Wind down", "songs": ["lullaby", "ice", "rain", "hearth", "town", "letters", "vigil"]}];
+const MIXES = [{"id": "nineties", "name": "Nineties", "songs": ["edges", "onetwelve", "likenew", "fashion", "mend", "overhill"]}, {"id": "soul", "name": "Soul", "songs": ["lightband", "stay", "burnband", "carry", "porchband", "halfway"]}, {"id": "stack", "name": "Only the singers", "songs": ["allnight", "light", "burn", "porch", "slow", "twice", "tail"]}, {"id": "deep", "name": "Deep chords", "songs": ["bell", "twice", "slow", "promise", "oath", "vow", "halfway", "empty", "dawn"]}, {"id": "sing", "name": "Voices", "songs": ["halfway", "slow", "salt", "light", "bell"]}, {"id": "drive", "name": "Night drive", "songs": ["neon", "tail", "halfway", "rain", "climb", "boss", "pixel"]}, {"id": "calm", "name": "Wind down", "songs": ["lullaby", "ice", "rain", "hearth", "town", "letters", "vigil"]}];
 // words with the second each line starts
-const LYRICS = {"halfway": [[14.56, "Street lights hum on the avenue"],
+const LYRICS = {"onetwelve": [[14.32, "City's asleep but I'm not"], [21.38, "Watching the numbers turn red"], [28.44, "You said you'd call when you stopped"], [35.49, "Now I hear rain overhead"], [42.55, "It's one twelve in the morning"], [49.61, "And I'm still up with your name"], [56.67, "If you're awake, come on over"], [63.73, "Baby, I'm feeling the same"], [70.79, "Shoes by the door where you left"], [77.85, "Two empty cups in the sink"], [84.91, "I could be strong and forget"], [91.96, "But I'm not strong like you think"], [99.02, "It's one twelve in the morning"], [106.08, "And I'm still up with your name"], [113.14, "If you're awake, come on over"], [120.2, "Baby, I'm feeling the same"], [127.26, "It's one twelve in the morning"], [134.32, "And I'm still up with your name"], [148.44, "Baby, I'm feeling the same"], [155.49, "It's one twelve in the morning"], [162.55, "And I'm still up with your name"], [169.61, "If you're awake, come on over"], [176.67, "Baby, I'm feeling the same"]],
+"likenew": [[15.44, "Ten years of scratches on this heart"], [23.06, "You held it up into the light"], [30.68, "You never saw a broken part"], [38.3, "You only saw what still was right"], [45.91, "You got me feeling like new"], [53.53, "Every old corner of me"], [61.15, "Nobody loves like you do"], [68.77, "Hold me where no one can see"], [76.39, "Kept every ticket, every song"], [84.01, "Folded away inside your coat"], [91.63, "I had been thinking I was wrong"], [99.25, "Then you could read me like a note"], [106.87, "You got me feeling like new"], [114.49, "Every old corner of me"], [122.1, "Nobody loves like you do"], [129.72, "Hold me where no one can see"], [137.34, "You got me feeling like new"], [152.58, "Nobody loves like you do"], [160.2, "Hold me where no one can see"], [167.82, "You got me feeling like new"], [175.44, "Every old corner of me"], [183.06, "Nobody loves like you do"], [190.68, "Hold me where no one can see"], [198.3, "You got me feeling like new"]],
+"overhill": [[15.68, "They said the road was washed away"], [23.43, "They said the bridge had fallen in"], [31.17, "I started walking anyway"], [38.91, "To hear you say my name again"], [46.65, "Over the hill for you"], [54.39, "Through every storm I've ever seen"], [62.14, "Over the hill for you"], [69.88, "There ain't a mountain in between"], [77.62, "My shoes are gone, my coat is thin"], [85.36, "The wind is telling me go home"], [93.1, "But I can see your window lit"], [100.85, "And I won't leave you there alone"], [108.59, "Over the hill for you"], [116.33, "Through every storm I've ever seen"], [124.07, "Over the hill for you"], [131.81, "There ain't a mountain in between"], [139.55, "Over the hill for you"], [147.3, "Through every storm I've ever seen"], [155.04, "Over the hill for you"], [170.52, "Over the hill for you"], [178.26, "Through every storm I've ever seen"], [186.01, "Over the hill for you"], [193.75, "There ain't a mountain in between"], [201.49, "Over the hill for you"]],
+"mend": [[8.2, "We were just kids out on the stairs"], [16.2, "Singing to brick and to snow"], [24.2, "Nobody taught us how to care"], [32.2, "Somebody should let us know"], [40.2, "We're only boys to mend"], [48.2, "Broken in all the same places"], [56.2, "Come sit with me, my friend"], [64.2, "Tears look the same on all faces"], [72.2, "Now we are men who never call"], [80.2, "Heavy stones inside each coat"], [88.2, "I've got a crack in every wall"], [96.2, "I've got a lump in my throat"], [104.2, "We're only boys to mend"], [112.2, "Broken in all the same places"], [120.2, "Come sit with me, my friend"], [128.2, "Tears look the same on all faces"], [136.2, "We're only boys to mend"], [144.2, "Broken in all the same places"], [152.2, "Come sit with me, my friend"], [160.2, "Tears look the same on all faces"], [168.2, "We're only boys to mend"], [176.2, "Broken in all the same places"], [184.2, "Come sit with me, my friend"], [192.2, "Tears look the same on all faces"]],
+"fashion": [[9.43, "You changed your number, changed your hair"], [14.05, "Changed all your friends on the way"], [18.66, "Now you come back like I'd still care"], [23.28, "What did you want me to say"], [27.89, "You went out of fashion"], [32.51, "And I went out on the town"], [37.12, "Baby, keep on passing"], [41.74, "I'm not turning back around"], [46.35, "I learned to dance all by myself"], [50.97, "I learned to sleep through the night"], [55.58, "Put all your letters on the shelf"], [60.2, "Turns out I'm doing all right"], [64.82, "You went out of fashion"], [69.43, "And I went out on the town"], [74.05, "Baby, keep on passing"], [78.66, "I'm not turning back around"], [101.74, "You went out of fashion"], [106.35, "And I went out on the town"], [110.97, "Baby, keep on passing"], [115.58, "I'm not turning back around"], [120.2, "You went out of fashion"], [124.82, "And I went out on the town"], [129.43, "Baby, keep on passing"], [134.05, "I'm not turning back around"], [138.66, "You went out of fashion"]],
+"edges": [[15.2, "I was a wall, I was a blade"], [22.7, "I cut the hands that reached for me"], [30.2, "You never ran, you never strayed"], [37.7, "You only held me patiently"], [45.2, "You smoothed out every edge"], [52.7, "You loved the anger out of me"], [60.2, "I'm making you a pledge"], [67.7, "I'll be as soft as I can be"], [75.2, "I built a house with no front door"], [82.7, "You found a window in the rain"], [90.2, "I don't know what I fought you for"], [97.7, "I'll never make you fight again"], [105.2, "You smoothed out every edge"], [112.7, "You loved the anger out of me"], [120.2, "I'm making you a pledge"], [127.7, "I'll be as soft as I can be"], [135.2, "You smoothed out every edge"], [142.7, "You loved the anger out of me"], [150.2, "I'm making you a pledge"], [157.7, "I'll be as soft as I can be"], [165.2, "You smoothed out every edge"], [172.7, "You loved the anger out of me"], [180.2, "I'm making you a pledge"], [187.7, "I'll be as soft as I can be"], [195.2, "You smoothed out every edge"], [202.7, "You loved the anger out of me"], [210.2, "I'm making you a pledge"], [217.7, "I'll be as soft as I can be"]],
+"halfway": [[14.56, "Street lights hum on the avenue"],
  [21.62, "Every window thinking of you"],
  [28.68, "Phone face down in the passenger seat"],
  [35.74, "Still I feel your name in the beat"],
