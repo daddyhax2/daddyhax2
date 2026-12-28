@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Oathlight</title>
+<meta name="claude:search" content="Oathlight is a playable retro pixel-art fantasy RPG in the style of late-1980s console role-playing games. Pick a party of four classes, explore a town, an overworld and a dark tower, fight turn-based battles and beat a giant moth boss. Works with keyboard, mouse or on-screen touch controls.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#7c2f45;color:#fff4dc;font:16px/1.4 "Trebuchet MS","Segoe UI",sans-serif;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+ background:linear-gradient(#8f3a4c 0 34%,#7c2f45 34% 67%,#66263e 67%)}
+main{display:grid;gap:14px;padding:12px 16px;justify-items:center;align-items:center;max-height:100%}
+.screen{background:#17101f;border-radius:14px;padding:12px;box-shadow:0 6px 0 #451a30,inset 0 0 0 3px #3a2438}
+canvas{display:block;image-rendering:pixelated;touch-action:none;cursor:pointer;
+ --w:min(100vw - 56px,(100dvh - 92px)*256/224);width:var(--w);height:calc(var(--w)*224/256)}
+.keys{margin:0;font-size:15px;text-align:center}
+kbd{font:inherit;font-weight:700;background:#fff4dc;color:#4a1a30;border-radius:5px;padding:1px 7px;box-shadow:0 2px 0 #451a30}
+.pads{display:none;width:100%;max-width:480px;justify-content:space-between;align-items:center;padding:0 6px}
+#pad{width:148px;height:148px;touch-action:none;position:relative;cursor:pointer}
+#pad::before,#pad::after{content:"";position:absolute;background:#2a1828;border-radius:10px;box-shadow:0 5px 0 #451a30}
+#pad::before{inset:0 33.3%}#pad::after{inset:33.3% 0;box-shadow:0 5px 0 #451a30}
+#pad i{position:absolute;z-index:1;width:0;height:0;border:9px solid transparent;opacity:.55}
+#pad i:nth-child(1){left:65px;top:6px;border-bottom-color:#fff4dc}#pad i:nth-child(2){left:65px;bottom:6px;border-top-color:#fff4dc}
+#pad i:nth-child(3){top:65px;left:6px;border-right-color:#fff4dc}#pad i:nth-child(4){top:65px;right:6px;border-left-color:#fff4dc}
+#pad[data-d=up] i:nth-child(1),#pad[data-d=down] i:nth-child(2),#pad[data-d=left] i:nth-child(3),#pad[data-d=right] i:nth-child(4){opacity:1}
+.ab{display:flex;gap:14px;align-items:center}
+.ab button{width:70px;height:70px;border-radius:50%;border:0;font-family:inherit;font-size:26px;font-weight:800;color:#4a1a30;background:#ffd166;box-shadow:0 6px 0 #451a30;touch-action:none;cursor:pointer}
+#btnB{background:#ff9a7c;transform:translateY(20px)}#btnA{transform:translateY(-12px)}
+.ab button.on{box-shadow:0 2px 0 #451a30;filter:brightness(1.12)}
+button:focus-visible{outline:3px solid #fff}
+@media(pointer:coarse),(max-width:520px){.keys{display:none}.pads{display:flex}canvas{--w:min(100vw - 40px,(100dvh - 240px)*256/224)}.screen{padding:8px}main{padding:8px 12px;gap:18px}}
+@media(pointer:coarse) and (orientation:landscape){.pads{display:contents}main{grid-template-columns:148px auto 148px;gap:12px}.screen{grid-column:2;grid-row:1}#pad{grid-column:1;grid-row:1}.ab{grid-column:3;grid-row:1;gap:6px}canvas{--w:min(100vw - 370px,(100dvh - 36px)*256/224)}}
+</style>
+</head>
+<body>
+<main>
+  <div class="screen"><canvas id="view" width="256" height="224" role="img" aria-label="Oathlight game screen"></canvas></div>
+  <p class="keys"><kbd>Arrows</kbd> move &nbsp; <kbd>Z</kbd> confirm, talk &nbsp; <kbd>X</kbd> back, menu &nbsp; hold <kbd>Z</kbd> in a fight to speed it up</p>
+  <div class="pads"><div id="pad"><i></i><i></i><i></i><i></i></div><div class="ab"><button id="btnB" type="button">B</button><button id="btnA" type="button">A</button></div></div>
+</main>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/field.js"></script>
+</body>
+</html>
