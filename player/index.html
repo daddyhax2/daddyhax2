@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Mothlight player</title>
+<meta name="claude:search" content="A pocket music player that looks like a small touch-screen device, with a cover flow, albums, mixes, search, liked songs and your own playlists. Plays 31 original songs: game music, sung songs with synced lyrics, and instrumentals. Dark plum screen with animated pixel-art covers and a visualizer. Also called a jukebox, MP3 player or iPod-style music app.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<main id="stage">
+  <section id="side" aria-hidden="true"><div id="big"></div><h1 id="sideName"></h1><p id="sideSub"></p><div id="sideWords"></div></section>
+  <div id="pod"><div id="screen">
+    <header id="status"><b id="clock">9:41</b><span id="pageName">Mothlight</span><i id="batt"></i></header>
+    <div id="view" tabindex="-1"></div>
+    <div id="mini" hidden><button id="miniOpen" aria-label="Open the song that is playing"><span id="miniArt"></span><span class="t"><b id="miniName"></b><small id="miniSub"></small></span></button><button id="miniPlay" class="ic" aria-label="Play or pause"></button><button id="miniNext" class="ic" aria-label="Next song"></button><i id="miniBar"></i></div>
+    <nav id="tabs"><button data-tab="home"></button><button data-tab="search"></button><button data-tab="library"></button></nav>
+    <section id="now" aria-label="Now playing"><div class="nowTop"><button id="nowClose" class="ic" aria-label="Close"></button><span id="nowFrom"></span><button id="nowMore" class="ic" aria-label="More for this song"></button></div>
+      <div id="nowMid"><div id="nowArt"></div><div id="words"></div><div id="queue"></div></div>
+      <div class="nowName"><div class="t"><b id="nowTitle"></b><small id="nowSub"></small></div><button id="nowLike" class="ic" aria-label="Like"></button></div>
+      <div id="seek" role="slider" tabindex="0" aria-label="Position in the song" aria-valuemin="0"><canvas id="wave"></canvas></div><div class="times"><span id="tNow">0:00</span><span id="tEnd">0:00</span></div>
+      <div class="ctl"><button id="shuf" class="ic" aria-label="Shuffle"></button><button id="prev" class="ic" aria-label="Previous song"></button><button id="play" aria-label="Play or pause"></button><button id="next" class="ic" aria-label="Next song"></button><button id="rep" class="ic" aria-label="Repeat"></button></div>
+      <div class="more"><button id="bWords">Lyrics</button><button id="bQueue">Up next</button><button id="bSleep">Sleep timer</button></div></section>
+    <div id="sheet" hidden><div id="sheetBox" role="dialog" aria-modal="true"></div></div><div id="toast" role="status"></div>
+  </div><button id="homeBtn" aria-label="Home"><i></i></button></div>
+</main><audio id="au" preload="metadata"></audio>
+<script src="library.js"></script><script src="covers.js"></script><script src="app.js"></script></body></html>
