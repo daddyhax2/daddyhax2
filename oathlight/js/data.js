@@ -73,22 +73,22 @@ const MAPS = {
       [18, 11, 'woman', 'Adela', ['Hit a monster with what it hates and it hurts far more. Wolves and spores hate fire. Bonewards can\'t stand holy light.', '{sad}Halden\'s boy sits on the step every night, looking at that dark tower.'], ['{happy}The lamps are staying lit all night. You did that.']],
       [9, 17, 'man', 'Joss', ['There\'s an old ogre up the northwest valley, sat on a chest. Frost-forged blade in there, they say.', 'He\'s slow, but one swing took the roof off my barn.'], ['{happy}Off to fix my barn roof, at last!']],
       [12, 11, 'bard', 'Lyle', ['~ It drinks the lamp, it drinks the flame, but winter\'s kiss will make it tame... ~', '~ It wears a bell. Nobody knows why. ~', 'Catchy? It\'s about the thing in the tower. Don\'t bring FIRE to it. That\'s the whole second verse.'], ['~ He promised a light and he kept it inside, and he flew it all home on the turn of the tide... ~', '{sad}Sorry. Got something in my eye. It\'s the song.']]] },
-  inn: { name: 'The Warm Spoon', music: 'town', room: 1, theme: 'inn', rows: [
+  inn: { name: 'The Warm Spoon', music: 'hearth', room: 1, theme: 'inn', rows: [
     '################', '#HHHHHHHHHHHHHH#', '#HHHHHHHHHHHHHH#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#######xx#######'],
     decor: [['shelf', 2, 2], ['window', 5, 2], ['painting', 11, 2, 'A little painting of Emberwatch with its light on. The frame has been dusted today.'], ['hearth', 8, 3, 'The soup smells of onions and good decisions.'], ['barInn', 2, 5], ['bedRed', 12, 4], ['candles', 13, 3], ['bedBlue', 14, 4], ['rug', 6, 7], ['table', 3, 8], ['stool', 2, 8], ['stool', 5, 8], ['table', 11, 8], ['stool', 10, 8], ['plant', 14, 9], ['barrel', 1, 3], ['barrel', 1, 9]], npcs: [[3, 4, 'marta', 'Marta', 'inn', 0, 1]] },
-  smith: { name: 'Dorn\'s Forge', music: 'town', room: 1, theme: 'smith', rows: [
+  smith: { name: 'Dorn\'s Forge', music: 'maud', room: 1, theme: 'smith', rows: [
     '################', '#HHHHHHHHHHHHHH#', '#HHHHHHHHHHHHHH#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#######xx#######'],
     decor: [['forge', 2, 4, 'Heat rolls off the coals. Your eyebrows file a complaint.'], ['anvil', 5, 6, 'A half-finished bell hook lies on the anvil. It has been there three days.'], ['coal', 1, 6], ['weapons', 6, 2], ['weapons', 11, 2], ['barSmith', 9, 5], ['swords', 14, 5], ['armorStand', 14, 3], ['crate', 14, 9], ['crate', 13, 9], ['barrel', 1, 9], ['barrel', 2, 9]], npcs: [[10, 4, 'dorn', 'Dorn', 'smith', 0, 1]] },
-  apoth: { name: 'Pell\'s Remedies', music: 'town', room: 1, theme: 'apoth', rows: [
+  apoth: { name: 'Pell\'s Remedies', music: 'hearth', room: 1, theme: 'apoth', rows: [
     '################', '#HHHHHHHHHHHHHH#', '#HHHHHHHHHHHHHH#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#######xx#######'],
     decor: [['potions', 1, 2], ['potions', 3, 2], ['herbs', 6, 2], ['potions', 8, 2], ['potions', 10, 2], ['books', 13, 2, '"Moths of the Duskmarch, Vol. 3". One page is folded: "They are not drawn to light. They are drawn home."'], ['cauldron', 3, 5, 'It bubbles. It might have winked.'], ['barApoth', 8, 5], ['plant', 14, 4], ['plant', 1, 9], ['rugBlue', 5, 8], ['table', 11, 8], ['stool', 13, 8], ['barrel', 1, 4]], npcs: [[9, 4, 'pell', 'Pell', 'apothecary', 0, 1]] },
-  elder: { name: 'Elder Maud\'s House', music: 'town', room: 1, theme: 'elder', rows: [
+  elder: { name: 'Elder Maud\'s House', music: 'maud', room: 1, theme: 'elder', rows: [
     '################', '#HHHHHHHHHHHHHH#', '#HHHHHHHHHHHHHH#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#######xx#######'],
     decor: [['books', 2, 2, 'Every book here is about the four beacons. Two of them disagree about who swore the oath first.'], ['books', 4, 2, 'Every book here is about the four beacons. Two of them disagree about who swore the oath first.'], ['window', 7, 2], ['books', 10, 2], ['hearth', 12, 3, 'A kettle, a cat-shaped dent in the cushion, no cat.'], ['desk', 5, 5, 'A map of four towers. Someone has drawn a small, worried face next to Emberwatch.'], ['rugBlue', 6, 8], ['telescope', 14, 6, 'It points at Emberwatch. The lens is fogged, as if somebody stood here a long time.'], ['globe', 2, 5], ['armchair', 13, 5], ['plant', 1, 9], ['candles', 1, 3]], npcs: [[9, 5, 'maud', 'Elder Maud', 'elder']] },
-  chapel: { name: 'Chapel of the Oath', music: 'town', room: 1, theme: 'chapel', rows: [
+  chapel: { name: 'Chapel of the Oath', music: 'vow', room: 1, theme: 'chapel', rows: [
     '################', '#HHHHHHHHHHHHHH#', '#HHHHHHHHHHHHHH#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#######xx#######'],
     decor: [['stained', 3, 2], ['stained', 7, 2], ['stained', 11, 2], ['banner', 5, 2], ['banner', 10, 2], ['altar', 6, 4, 'Four names are carved here. The newest one reads HALDEN, KEEPER OF EMBERWATCH.'], ['statue', 2, 4, 'st0'], ['statue', 4, 4, 'st1'], ['statue', 11, 4, 'st2'], ['statue', 13, 4, 'st3'], ['rug', 6, 7], ['pew', 2, 7], ['pew', 11, 7], ['pew', 2, 9], ['pew', 11, 9], ['candles', 1, 3], ['candles', 14, 3]], npcs: [[9, 5, 'osk', 'Brother Osk', 'osk']] },
-  cottage: { name: 'Halden\'s Cottage', music: 'town', room: 1, theme: 'cottage', rows: [
+  cottage: { name: 'Halden\'s Cottage', music: 'empty', room: 1, theme: 'cottage', rows: [
     '################', '#HHHHHHHHHHHHHH#', '#HHHHHHHHHHHHHH#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#######xx#######'],
     decor: [['hooks', 1, 2, 'Two coat hooks. The small one has a yellow raincoat. The big one is empty.'], ['crayon', 7, 2, 'crayon'], ['window', 4, 2, 'From here you can see the tower exactly. The sill is worn smooth by small elbows.'], ['shelf', 10, 2], ['hearthCold', 12, 3, 'Cold ash. Nobody has lit it in three nights.'], ['bedBig', 2, 5, 'Neatly made. Nobody has slept here since the beacon went dark.'], ['bedKid', 5, 5, 'The blanket has little moons on it. Under the pillow: a list titled THINGS TO TELL DAD.'], ['table', 9, 7, 'Two bowls are set out. One is still full.'], ['stool', 8, 7], ['stool', 11, 7], ['rug', 7, 9], ['toy', 3, 7, 'A wooden boat. The name on the hull says PROMISE.'], ['plant', 14, 9]], npcs: [] },
   tower1: { name: 'Emberwatch 1F', music: 'tower', bg: 'tower', inside: 1, rows: [
@@ -96,12 +96,12 @@ const MAPS = {
     foes: [[10, 9, ['bat', 'bat']], [13, 6, ['boneward']], [3, 9, ['sporecap', 'bat']], [18, 9, ['boneward', 'bat']]],
     chests: { '2,12': ['tonic', 3], '18,12': ['star'] },
     decor: [['page', 10, 3], ['column', 8, 9], ['column', 13, 9], ['banner', 7, 5], ['banner', 14, 5], ['bones', 2, 9], ['rubble', 7, 13], ['rubble', 13, 15], ['bones', 12, 11], ['web', 1, 5], ['web', 17, 11], ['rubble', 20, 9]] },
-  tower2: { name: 'Emberwatch 2F', music: 'tower', bg: 'tower', inside: 1, dark: 1, rows: [
+  tower2: { name: 'Emberwatch 2F', music: 'climb', bg: 'tower', inside: 1, dark: 1, rows: [
     '######################', '#........#####.......#', '#.######.#####.#####.#', '#.#C...#.......#...#.#', '#.####.#.#####.#.C.#.#', '#......#.#...#.###.#.#', '#.######.#.>.#.....#.#', '#........#...#.#####.#', '########.##.##.......#', '#......#..........####', '#.####.##########.####', '#.#..#......#........#', '#.#.C#.####.#.######.#', '#.#..#.#..#.#.#....#.#', '#.##.#.#..#...#.C..#.#', '#....#.##.#.###.####.#', '####.#......#........#', '#..........#####.....#', '##########<###########'],
     foes: [[9, 11, ['boneward', 'bat']], [18, 11, ['boneward', 'boneward']], [14, 9, ['bat', 'bat', 'bat']], [18, 6, ['sporecap', 'boneward']], [4, 7, ['boneward', 'boneward', 'bat']]],
     chests: { '3,3': ['kindle', 2], '17,4': ['gold', 180], '4,12': ['ether', 2], '16,14': ['tonic', 4] },
     decor: [['page', 11, 7], ['bones', 5, 5], ['rubble', 1, 9], ['bones', 14, 12], ['web', 1, 1], ['rubble', 19, 7], ['web', 11, 11], ['bones', 6, 17]] },
-  summit: { name: 'The Dead Beacon', music: 'tower', bg: 'summit', inside: 1, sky: 1, rows: [
+  summit: { name: 'The Dead Beacon', music: 'vigil', bg: 'summit', inside: 1, sky: 1, rows: [
     '                ', '  ############  ', '  #..........#  ', '  #..........#  ', '  #..........#  ', '  #..........#  ', '  #..........#  ', '  #..........#  ', '  #.S........#  ', '  #..........#  ', '  #######<####  ', '                '],
     decor: [['page', 9, 8]] },
 };
@@ -109,3 +109,12 @@ const MAPS = {
 const DOORS = { 'world@15,17': ['town', 14, 23, 'up'], 'world@25,3': ['tower1', 10, 18, 'up'], 'town@14,24': ['world', 15, 18, 'down'], 'town@15,24': ['world', 15, 18, 'down'], 'tower1@10,19': ['world', 25, 4, 'down'], 'tower1@11,19': ['world', 25, 4, 'down'], 'tower1@10,2': ['tower2', 10, 17, 'up'], 'tower2@10,18': ['tower1', 10, 3, 'down'], 'tower2@11,6': ['summit', 9, 9, 'up'], 'summit@9,10': ['tower2', 11, 7, 'down'] };
 for (const [id, x, y] of [['inn', 5, 6], ['chapel', 14, 5], ['smith', 23, 6], ['apoth', 5, 14], ['elder', 23, 14], ['cottage', 24, 20]]) { DOORS['town@' + x + ',' + y] = [id, 7, 9, 'up']; DOORS[id + '@7,10'] = DOORS[id + '@8,10'] = ['town', x, y + 1, 'down']; }
 Object.assign(WHO, { 'Elder Maud': 'maud', Guard: 'guard', Tomkin: 'tomkin', Adela: 'woman', Joss: 'man', Lyle: 'bard', Marta: 'marta', Dorn: 'dorn', Pell: 'pell', 'Brother Osk': 'osk', Halden: 'halden', Lampeater: 'moth', 'The Hollow King': 'hollow', '???': 'moth2' });
+
+/* the soundtrack, as the Music room on the title screen lists it: file, name, where you hear it, picture behind it */
+const TRACKS = [[
+  ['town', 'Brindle', 'The town', 'day'], ['hearth', 'The Warm Spoon', 'The inn and Pell\'s shop', 'keeper'], ['maud', 'The Years Before', 'Elder Maud, Dorn\'s forge', 'field'], ['vow', 'Four Keepers', 'Chapel of the Oath', 'beacons'], ['empty', 'Two Plates', 'Halden\'s cottage', 'keeper'],
+  ['world', 'The Duskmarch', 'The long road, at dusk', 'field'], ['road', 'Walking Home', 'The long road, by daylight', 'valley'], ['tower', 'Emberwatch', 'The tower, first floor', 'tower'], ['climb', 'The Last Stair', 'The tower, second floor', 'stairs'], ['vigil', 'Before It Wakes', 'The roof', 'summit'], ['dawn', 'Dawn', 'The beacon, lit', 'valley'],
+], [
+  ['oath', 'Oathlight', 'Title and prologue', 'beacons'], ['lantern', 'A Small Light', 'Tomkin at the gate', 'road'], ['letters', 'Keeper\'s Log', 'Halden\'s letters', 'stairs'], ['lullaby', 'Then I\'m a Moth', 'A night at the inn', 'keeper'], ['promise', 'The Promise', 'When it remembers', 'summit'],
+  ['battle', 'Steel and Kindle', 'Battle', 'forest'], ['win', 'Still Standing', 'Victory', 'day'], ['fallen', 'Get Up Again', 'Defeat', 'forest'], ['boss', 'Lampeater', 'The boss', 'summit'], ['kept', 'I Kept It Lit', 'The boss, halfway', 'summit'], ['hollow', 'The Hollow King', 'Afterwards', 'hollow'],
+]];

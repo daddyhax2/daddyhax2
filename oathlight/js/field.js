@@ -38,13 +38,14 @@ let iconC; const townIcon = () => iconC || (iconC = layer(g => { const a = decIm
 function miniMap(m, id, get) { const k = Math.min(Math.floor(118 / m.W), Math.floor(76 / m.H)) || 1; m.mk = k; return layer(g => { for (let y = 0; y < m.H; y++) for (let x = 0; x < m.W; x++) { const q = get(x, y), c = { '~': '#4a86d0', '#': m.inside ? (m.room ? '#54385c' : '#3a2f50') : '#b87c48', '^': '#a08898', f: '#3c8058', t: '#3c8058', '=': '#e0b878', o: '#c8b8c0', ':': '#f0d890', T: '#ff6f59', D: m.inside ? '#ffb04c' : '#ffd166', H: '#b98a8a', C: '#ffd166', '>': '#fff0b0', '<': '#fff0b0', x: '#ff6f59', S: '#7ce0d0', B: '#ff9a3c', ' ': null }[q]; if (c !== null) rect(g, c || (m.room ? '#c48858' : m.inside ? '#8c80a4' : '#78bc58'), x * k, y * k, k, k); } for (const [a, x, y] of m.decor || []) { const d = DEC[a]; if (d.win) { rect(g, '#7a4830', x * k, (y - 1) * k, d.w * k, 2 * k); rect(g, '#e8604c', x * k, (y - 2) * k, d.w * k, k); } else if (d.d && !d.flat && m.room) rect(g, '#7a4830', x * k, (y - d.d + 1) * k, d.w * k, d.d * k); } }, m.W * k, m.H * k); }
 
 /* ---------- entering maps ---------- */
+const mapSong = () => flag('boss') ? { summit: 'dawn', world: 'road' }[F.id] || F.map.music : F.map.music;
 function setMap(id, x, y, dir) {
   F.id = id; F.map = MAPS[id]; F.block = new Set(); F.npcs = []; for (const [k, a, b] of F.map.decor || []) { const d = DEC[k]; for (let j = 0; j < d.d; j++) for (let i = 0; i < d.w; i++) F.block.add((a + i) + ',' + (b - j)); }
   if (solid(x, y)) [x, y, dir] = id === 'town' ? [14, 21, 'up'] : [x, y, dir]; // saves from the first version
   F.stat = F.cache[id] || (F.cache[id] = renderMap(id)); Object.assign(F, { px: x, py: y, dir, mv: null, trail: [], step: 0 }); for (let i = 0; i < 24; i++) F.trail.push([x, y, dir]);
   const S = G.state; Object.assign(S, { map: id, x, y, dir }); const dead = S.slain[id] || [];
   F.foes = (F.map.foes || []).map(([a, b, l, still], i) => ({ i, x: a, y: b, ox: a, oy: b, hx: a, hy: b, l, still, dir: pick(['left', 'right', 'up', 'down']), t: rand(.3, 1.4), al: 0, cool: 0 })).filter(f => !dead.includes(f.i));
-  F.npcs = (F.map.npcs || []).map(([a, b, k, name, l, after, stay]) => ({ x: a, y: b, ox: a, oy: b, k, name, l, after, stay, dir: 'down', t: rand(1, 4) })); G.mode = 'field'; G.parts = []; Sound.music(id === 'summit' && flag('boss') ? 'dawn' : F.map.music); Sound.indoors(!!F.map.room);
+  F.npcs = (F.map.npcs || []).map(([a, b, k, name, l, after, stay]) => ({ x: a, y: b, ox: a, oy: b, k, name, l, after, stay, dir: 'down', t: rand(1, 4) })); G.mode = 'field'; G.parts = []; Sound.music(mapSong());
 }
 async function travel(id, x, y, dir) { F.busy = true; Sound.fx('door'); await wipeOut(); setMap(id, x, y, dir); autosave(); wipeIn(); toast(F.map.name); await wait(180); if (id === 'world') { Sound.warm('battle'); if (!flag('boss')) await banter('road'); } if (id === 'tower1' && !flag('boss')) await banter('tower'); if (id === 'summit') Sound.warm('boss', 'kept'); F.busy = false; }
 function autosave() { const S = G.state; if (!S) return; Object.assign(S, { x: F.px, y: F.py, dir: F.dir, map: F.id }); try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) { } }
@@ -80,11 +81,11 @@ async function encounter(f, adv) {
   for (;;) {
     await wipeOut('battle'); const c = at(f.x, f.y), bg = F.map.inside ? F.map.bg : c === 'f' ? 'forest' : flag('boss') ? 'day' : 'field', r = await battle(f.l, { adv, bg });
     if (r === 'lose') { const again = await defeat(snap); if (again) continue; return; }
-    await wipeOut(); G.mode = 'field'; B = null; Sound.music(F.map.music); if (r === 'win') { (G.state.slain[F.id] = G.state.slain[F.id] || []).push(f.i); F.foes = F.foes.filter(o => o !== f); } else { f.cool = 3; f.al = 0; } autosave(); await wipeIn(); return;
+    await wipeOut(); G.mode = 'field'; B = null; Sound.music(mapSong()); if (r === 'win') { (G.state.slain[F.id] = G.state.slain[F.id] || []).push(f.i); F.foes = F.foes.filter(o => o !== f); } else { f.cool = 3; f.al = 0; } autosave(); await wipeIn(); return;
   }
 }
 async function defeat(snap) { // no lost progress: retry the fight, or wake up at the inn
-  msg('The light goes out...'); await wait(900); const c = await ask({ w: 170, rh: 28, title: 'Defeated', cancel: false, items: [{ t: 'Retry fight' }, { t: 'Back to inn' }], kind: 'defeat' }); G.state = JSON.parse(snap); B.msg = '';
+  Sound.music('fallen', .5); msg('The light goes out...'); await wait(900); const c = await ask({ w: 170, rh: 28, title: 'Defeated', cancel: false, items: [{ t: 'Retry fight' }, { t: 'Back to inn' }], kind: 'defeat' }); G.state = JSON.parse(snap); B.msg = '';
   if (c === 0) return true; await wipeOut(); B = null; healAll(); setMap('inn', 6, 5, 'down'); autosave(); await wipeIn(); await say(['{sad}You were in a right state, loves. Joss carried you in. All four of you. Twice.', '{happy}You\'re patched up now. Mind the bats.'], 'Marta'); return false;
 }
 const healAll = () => { for (const h of G.state.party) { const s = stats(h); h.hp = s.hp; h.mp = s.mp; } };
@@ -109,7 +110,7 @@ async function light(x, y) {
 }
 async function inn() {
   const lv = Math.max(...G.state.party.map(h => h.lv)), cost = 5 + lv * 5; if (flag('boss')) await say('{happy}For the folk who lit the beacon? Free. Forever. Sit down before you fall down.', 'Marta'); else { await say('A bed and hot soup is ' + cost + ' gold, loves. Beasts wander back while you sleep, mind.', 'Marta'); if (await ask({ w: 150, rh: 28, items: [{ t: 'Stay', s: cost + 'g' }, { t: 'Leave' }] }) !== 0) return; if (G.state.gold < cost) return say('{sad}Bit short, love. Try selling something to a slime.', 'Marta'); G.state.gold -= cost; }
-  Sound.music(''); await wipeOut(); if (!flag('dream') && !flag('boss') && flag('gift')) { await wipeIn(); await dream(); } healAll(); G.state.slain = {}; Sound.fx('level'); await wait(700); Sound.music('town'); await wipeIn(); autosave(); await say('{happy}Morning! Well, it would be. HP and MP are full, and the game is saved.', 'Marta');
+  Sound.music(''); await wipeOut(); if (!flag('dream') && !flag('boss') && flag('gift')) { await wipeIn(); await dream(); } healAll(); G.state.slain = {}; Sound.fx('level'); await wait(700); Sound.music(mapSong()); await wipeIn(); autosave(); await say('{happy}Morning! Well, it would be. HP and MP are full, and the game is saved.', 'Marta');
 }
 const shopTip = f => push({ draw(g) { rect(g, '#1f1230', 0, 0, BW, BH); box(g, 4, 4, 248, 38); f(g); } });
 async function apothecary() { await say('{happy}Tonics, dewdrops, kindle! If it glows, don\'t drink it. Unless it\'s the dewdrop. Drink that.', 'Pell'); const ks = Object.keys(ITEMS); let i = 0; const tip = shopTip(g => { text(g, ITEMS[ks[i]].help, 14, 12); text(g, 'Gold ' + G.state.gold, 14, 26, GOLD); }); for (;;) { const r = await ask({ x: 4, y: 46, w: 248, h: 142, rh: 32, title: 'Buy', i, on: q => i = q, items: ks.map(k => ({ t: ITEMS[k].name + '  (have ' + (G.state.items[k] || 0) + ')', s: ITEMS[k].cost + 'g', off: G.state.gold < ITEMS[k].cost })) }); if (r < 0) break; G.state.gold -= ITEMS[ks[r]].cost; G.state.items[ks[r]] = (G.state.items[ks[r]] || 0) + 1; Sound.fx('coin'); } drop(tip); autosave(); }
@@ -154,9 +155,18 @@ function ending() { const S = G.state, t = S.time | 0; return new Promise(res =>
 
 /* ---------- title and party creation ---------- */
 async function title() {
-  G.mode = 'title'; Sound.music('oath'); Sound.indoors(false); Sound.warm('oath'); const s = loadSave(); let r; do { r = await ask({ w: 170, y: 78, rh: 30, cancel: false, kind: 'title', items: [{ t: 'Continue', off: !s }, { t: 'New game' }, { t: 'Options' }], i: s ? 0 : 1 }); if (r === 2) await options(); } while (r === 2);
+  G.mode = 'title'; Sound.music('oath'); Sound.warm('oath'); const s = loadSave(); let r; do { r = await ask({ w: 170, y: 76, rh: 25, cancel: false, kind: 'title', items: [{ t: 'Continue', off: !s }, { t: 'New game' }, { t: 'Options' }, { t: 'Music room' }], i: r ?? (s ? 0 : 1) }); if (r === 2) await options(); if (r === 3) await musicRoom(); } while (r > 1);
   if (r === 0) { await wipeOut(); G.state = s; setMap(s.map, s.x, s.y, s.dir); await wipeIn(); toast(F.map.name); F.busy = false; return; }
   const cls = await createParty(); if (!cls) return title(); await newGame(cls);
+}
+async function musicRoom() { // every track, playable any time
+  let page = 0, i = 0, cur = TRACKS[1][0]; const bars = new Array(32).fill(0), top = push({ top: 1, draw(g) {
+    const [, name, where, pic] = cur; g.save(); if (PICS[pic]) PICS[pic](g, G.t, .5 + Math.sin(G.t * .15) * .4, { party: ['knight', 'rogue', 'cleric', 'mage'] }); else drawScene(g, pic, G.t, Math.sin(G.t * .2) * 10, 0); g.restore(); g.globalAlpha = .6; rect(g, '#1a1030', 0, 128, VW, 64); g.globalAlpha = 1;
+    const d = Sound.spectrum(); for (let k = 0; k < 32; k++) { const v = (d[1 + (k ** 1.45 | 0)] || 0) / 255, h = Math.round((bars[k] = Math.max(v, bars[k] * .92)) * 44) + 1; rect(g, INK, 17 + k * 9, 187 - h, 8, h + 1); rect(g, k % 2 ? '#ff9a5c' : '#ffb870', 18 + k * 9, 188 - h, 6, h - 1); rect(g, '#fff4c8', 18 + k * 9, 188 - h, 6, 1); }
+    box(g, 54, 6, 212, 38); textC(g, name, VW / 2, 14, GOLD); textC(g, Opt.sound ? where : 'Sound is off. Turn it on in Options.', VW / 2, 28);
+  } });
+  for (;;) { const l = TRACKS[page]; i = await ask({ x: 4, y: 4, w: 248, rh: 26, cols: 2, i, title: page ? 'Story and battle   (B back)' : 'Places   (B back)', items: [...l.map(q => ({ t: q[1], c: q === cur ? MINT : undefined })), { t: page ? '< Places' : 'More >', c: GOLD }] }); if (i < 0) break; if (i === l.length) { page = 1 - page; i = 0; continue; } cur = l[i]; Sound.music(cur[0], .6); }
+  drop(top); Sound.music('oath');
 }
 async function newGame(cls) {
   const n = {}; G.state = { party: cls.map(c => newHero(c, CLASSES[c].names[n[c] = (n[c] ?? -1) + 1])), gold: 80, items: { tonic: 3, ether: 1, kindle: 1 }, flags: {}, slain: {}, known: {}, time: 0 }; F.busy = true; await wipeOut(); if (!G.bot) await prologue(); setMap('town', 14, 19, 'up'); await wipeIn();

@@ -20,7 +20,7 @@ Touch and mouse work too: menus live on the lower screen.
 | `js/engine.js` | Clock, tweens, input, windows, dialogue, particles |
 | `js/battle.js` | Battle rules, enemy AI, battle animation, camera |
 | `js/field.js` | Walking, shops, menus, title, main loop |
-| `music/`, `tools/compose.py` | The original score, and the script that composes and renders it |
+| `music/`, `tools/compose.py` | The original score (22 tracks, all playable from Music room on the title screen), and the script that composes and renders it |
 
 Chapter 1: a town with six interiors, an overworld, two tower floors, one boss, one optional ogre guarding a chest.
 Saves live in the browser (`localStorage`).

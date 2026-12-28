@@ -223,8 +223,96 @@ def hollow():  # lullaby gone wrong, for the thing at the end
     C = ['Bm', 'Cadd9', 'Bm', 'Fm', 'Em', 'C', 'F#', 'F#']; s.bass('low', 0, C, 1, 84); s.pad('choir', 0, C, 47, 66, 70); s.pad('trem', 0, C, 64, 82, 44, 3); s.tune('cele', 0, 'f#5:3 e5:.5 d5:.5 | c5:4 | f#5:3 e5:.5 d5:.5 | c5:4 | b4:2 g5:2 | e5:4 | c#5:2 a#4:2 | f#4:4', 60, breathe=False)
     for b in (0, 2, 4, 6): s.n(s.ch['bells'], b * 4, 4, 47, 70); s.n(s.ch['timp'], b * 4, 3, 35, 80)
     return s, 0, 8
-SONGS = dict(oath=oath, promise=promise, dawn=dawn, town=town, world=world, tower=tower, battle=battle, boss=boss, kept=kept, win=win, hollow=hollow)
-LOUD = dict(oath=-19, promise=-20.5, dawn=-16.5, town=-20, world=-18, tower=-22, battle=-16.5, boss=-16, kept=-16, win=-18, hollow=-21)
+# ---- album two: one voice per place, each with its own tune -------------------------
+# name: (melody A, chords A, melody B, chords B), written in sounding pitch
+T = dict(
+    hearth=('d5:1.5 b4:.5 g4:2 | a4:1 b4:.5 c5:.5 a4:2 | b4:1.5 g4:.5 e5:1.5 d5:.5 | b4:3 g4:1 | d5:1.5 e5:.5 d5:1 b4:1 | c5:1 e5:1 a4:2 | g4:2 f#4:1 a4:1 | g4:4', ['G', 'D/F#', 'Em7', 'CM7', 'G/B', 'Am7', ('Dsus4', 2), ('D', 2), 'G'],
+        'e5:2 g5:1.5 f#5:.5 | f#5:1.5 d5:.5 b4:2 | e5:1 g5:1 c6:1.5 b5:.5 | b5:2 d5:2 | c5:1 e5:1 a5:1.5 g5:.5 | g5:2 e5:1 b4:1 | c5:1 e5:1 d5:1 f#5:1 | g5:4', ['Em', 'Bm', 'CM7', 'G/B', 'Am7', 'Em7', ('C', 2), ('D', 2), 'Gadd9']),
+    maud=('a4:2 d5:1 | e5:2 c5:1 | d5:1.5 c5:.5 bb4:1 | a4:3 | bb4:1 d5:1 g5:1 | f5:2 d5:1 | d5:1 c5:1 bb4:1 | a4:2 c#5:1', ['Dm', 'Am/C', 'A#M7', 'F/A', 'Gm7', 'Dm/F', 'A#', 'A7'],
+        'f5:2 a5:1 | g5:2 e5:1 | f5:1.5 e5:.5 d5:1 | d5:3 | c5:1 f5:1 a5:1 | bb5:2 g5:1 | g5:1.5 f5:.5 e5:1 | e5:2 c#5:1', ['F', 'C/E', 'Dm', 'A#', 'F/A', 'Gm7', 'C7', 'A7']),
+    vow=('g4:2 c5:1 d5:1 | eb5:3 c5:1 | bb4:2 g4:1 eb5:1 | d5:4 | c5:2 ab4:1 f5:1 | eb5:2 c5:2 | c5:2 b4:1 d5:1 | c5:4', ['Cm', 'G#', 'D#/G', 'A#', 'Fm', 'Cm/D#', ('Gsus4', 2), ('G', 2), 'C'],
+        'eb5:1.5 f5:.5 ab5:2 | g5:1 f5:1 d5:2 | bb4:1 d5:1 g5:1.5 f5:.5 | eb5:4 | f5:1 ab5:1 c6:1.5 bb5:.5 | ab5:1 f5:1 d5:2 | g5:2 bb5:2 | c6:2 b5:2', ['G#', 'A#', 'Gm7', 'Cm', 'Fm7', 'A#7', 'D#', ('Gsus4', 2), ('G', 2)]),
+    empty=('b4:3 -:1 | g5:1.5 f#5:.5 e5:2 | d5:2 b4:1 g4:1 | a4:4 | c5:1 e5:1 a5:1.5 g5:.5 | g5:2 b4:2 | e5:2 g5:1 b4:1 | e5:2 d#5:2', ['Em', 'CM7', 'G/B', 'D/F#', 'Am7', 'Em/G', 'CM7', ('Bsus4', 2), ('B', 2)],
+        'e5:1 g5:1 c6:2 | b5:1 a5:1 f#5:2 | d5:1 f#5:1 a5:1.5 b5:.5 | g5:4 | g5:1 e5:1 c6:1.5 b5:.5 | a5:1.5 b5:.5 a5:1 d5:1 | g5:1 d5:1 b5:2 | a5:2 d#5:2', ['C', 'D', 'Bm7', 'Em', 'CM7', 'D', 'G', 'B7']),
+    letters=('c#5:1.5 a4:.5 f#5:2 | e5:1 d5:.5 c#5:.5 a4:2 | c#5:1 e5:1 a5:1.5 g#5:.5 | g#5:2 e5:1 b4:1 | d5:1 f#5:1 b5:1.5 a5:.5 | a5:2 f#5:1 c#5:1 | d5:1 f#5:1 a5:2 | g#5:1 f#5:1 f5:2', ['F#m', 'DM7', 'A', 'E/G#', 'Bm7', 'F#m/A', 'D', ('C#sus4', 2), ('C#', 2)],
+        'f#5:1 a5:1 d6:2 | c#6:.5 b5:.5 g#5:1 b5:2 | e5:1 g#5:1 c#6:2 | a5:3 f#5:1 | d6:1.5 c#6:.5 b5:1 f#5:1 | g#5:1 b5:1 e6:2 | c#6:3 a5:1 | g#5:2 f5:2', ['D', 'E', 'C#m', 'F#m', 'Bm7', 'E', 'A', 'C#']),
+    lantern=('e5:1 a5:1 c#6:1.5 b5:.5 | b5:2 g#5:1 e5:1 | a5:1.5 g#5:.5 f#5:1 e5:1 | f#5:4 | e5:1 a5:1 c#6:1 e6:1 | d6:1.5 c#6:.5 b5:2 | a5:1 b5:1 g#5:2 | a5:4', ['A', 'E/G#', 'F#m7', 'D', 'A/C#', 'Bm7', ('Esus4', 2), ('E', 2), 'Aadd9'],
+        'f#5:2 a5:1 d6:1 | c#6:.5 b5:.5 b5:1 g#5:2 | e5:1 g#5:1 b5:1 c#6:1 | a5:3 c#6:1 | d6:2 b5:1 f#5:1 | e5:1 a5:1 c#6:2 | d6:1 c#6:1 a5:1 f#5:1 | b5:2 a5:1 g#5:1', ['D', 'E/D', 'C#m7', 'F#m', 'Bm7', 'A/C#', 'D', ('Esus4', 3), ('E', 1)]),
+    lullaby=('c5:2 f5:1 | e5:2 c5:1 | d5:1 f5:1 a5:1 | a5:2 f5:1 | a5:1 f5:1 c5:1 | d5:1.5 f5:.5 bb5:1 | g5:1.5 f5:.5 e5:1 | f5:3', ['F', 'Am/E', 'Dm7', 'A#M7', 'F/C', 'Gm7', 'C7', 'F'],
+        'd5:1 f5:1 bb5:1 | bb5:1.5 a5:.5 g5:1 | c5:1 e5:1 a5:1 | f5:2 d5:1 | g5:1 bb5:1 d6:1 | c6:1.5 bb5:.5 g5:1 | a5:3 | g5:3', ['A#', 'C7/A#', 'Am7', 'Dm', 'Gm7', 'C7', 'F', 'C7']),
+    climb=('g4:3 a4:.5 bb4:.5 | d5:3 bb4:1 | c5:1.5 bb4:.5 g4:2 | d5:4 | eb5:1.5 d5:.5 bb4:1 g4:1 | c5:1 eb5:1 g5:2 | g5:1 a5:1 f#5:2 | g5:4', ['Gm', 'D#M7', 'Cm7', 'Gm/A#', 'D#', 'Cm', ('Dsus4', 2), ('D', 2), 'Gm'],
+        'bb5:2 g5:1 eb5:1 | a5:1.5 g5:.5 f5:2 | d5:1 f5:1 a5:2 | bb5:3 a5:.5 g5:.5 | g5:1 eb5:1 c6:2 | bb5:1.5 g5:.5 eb5:2 | d5:1 g5:1 a5:2 | f#5:4', ['D#', 'F', 'Dm', 'Gm', 'Cm7', 'D#', 'Dsus4', 'D']),
+    vigil=('g#4:2 c#5:1 e5:1 | e5:3 c#5:1 | a5:2 f#5:1 c#5:1 | g#5:2 d#5:2 | c#6:2 g#5:1 e5:1 | a5:2 e5:2 | d#5:1 f#5:1 a5:1 c#6:1 | c6:4', ['C#m', 'A', 'F#m', 'G#', 'C#m', 'A', 'F#m6', 'G#'], '', []),
+    road=('e5:1.5 d5:.5 c5:1 g5:1 | g5:1.5 f5:.5 d5:2 | c5:1 e5:1 g5:1 a5:1 | a5:3 g5:.5 f5:.5 | e5:1 g5:1 c6:1.5 b5:.5 | a5:1.5 g5:.5 f5:1 d5:1 | c5:1 d5:1 b4:1 d5:1 | c5:4', ['C', 'G/B', 'Am7', 'F', 'C/E', 'Dm7', ('Gsus4', 2), ('G', 2), 'C'],
+        'a5:1 c6:1 f6:2 | e6:.5 d6:.5 b5:1 d6:2 | g5:1 b5:1 e6:1.5 d6:.5 | c6:4 | d6:1.5 c6:.5 a5:1 f5:1 | g5:1 b5:1 d6:2 | f6:1.5 d6:.5 bb5:2 | d6:2 b5:2', ['F', 'G/F', 'Em7', 'Am', 'Dm7', 'G', 'A#', 'G']),
+    fallen=('e5:2 c5:1 a4:1 | c5:3 f5:1 | e5:2 g4:2 | b4:4 | d5:1 f5:1 a5:1.5 g5:.5 | e5:4 | c5:1 a4:1 f4:1 a4:1 | g#4:4', ['Am', 'F', 'C/E', 'G', 'Dm7', 'Am/C', 'F', 'E'], '', []))
+ROLLH = [0, 2, 4, 6, 7, 6, 4, 2]; RISE = [0, 1, 2, 3, 4, 5, 6, 7]; WALTZ = [0, 2, 4, 5, 4, 2]
+def swellin(s, bar, a=30, b=104, p=45):  # two beats of thunder into a downbeat
+    t = bar * s.bb
+    if 'timp' in s.ch: s.roll('timp', t - 2.5, t, p, a, b)
+    if 'dr' in s.ch: s.roll('dr', t - 3, t, 49, 6, b * .8)
+def tutti(s, bar, m, C, v, tr=0, low=1, harp=ROLLH):  # the whole orchestra leans in
+    C = up(C, tr); s.tune('vln', bar, m, v, tr); s.tune('horn', bar, m, v - 18, tr - 12); s.pad('vla', bar, C, 55, 79, v - 28, 5); s.pad('choir', bar, C, 56, 77, v - 24); s.bass('low', bar, C, low, v - 14); s.bass('cel', bar, C, 2, v - 20); s.arp('harp', bar, C, 50, harp, .5, v - 42); s.arp('piano2', bar, C, 38, PIA if s.bb == 4 else WALTZ, .5, v - 44, 2)
+def hearth():  # The Warm Spoon: soup, firelight, somebody left the door on the latch
+    a, A, b, B = T['hearth']; s = Song(76, seed=41); section(s, 'guitar', 'clar', 'cel', 'vla', 'low', 'solo', 'harp', 'piano', 'piano2', 'oohs')
+    s.arp('guitar', 0, A, 43, PIA, .5, 60, 2); s.tune('clar', 0, a, 82, -12); s.bass('low', 0, A, 2, 44)
+    s.arp('guitar', 8, A, 43, PIA, .5, 60, 2); s.tune('solo', 8, a, 84); s.tune('cel', 8, 'b3:4 | f#3:2 d4:2 | g3:2 b3:2 | e4:4 | d4:2 b3:2 | c4:2 e4:2 | d4:2 c4:2 | b3:4', 66); s.pad('vla', 8, A, 55, 74, 44); s.bass('low', 8, A, 2, 52)
+    s.tune('solo', 16, b, 98); s.tune('cel', 16, 'g3:2 b3:2 | f#3:2 d4:2 | g3:2 e4:2 | d4:2 b3:2 | e4:2 c4:2 | b3:2 e4:2 | g3:2 a3:2 | b3:4', 80); s.pad('vla', 16, B, 55, 76, 62, 5); s.pad('oohs', 16, B, 57, 74, 48); s.arp('harp', 16, B, 50, ROLLH, .5, 52); s.arp('piano2', 16, B, 43, PIA, .5, 44, 2); s.bass('low', 16, B, 1, 64)
+    s.tune('piano', 24, a, 58, breathe=False); s.arp('guitar', 24, A, 43, [0, None, 4, None, 5, None, 4, None], .5, 50, 2.5); s.pad('vla', 24, A, 55, 72, 36, 3)
+    return s, 0, 32
+def maud():  # an old teacher counting the students who came back
+    a, A, b, B = T['maud']; s = Song(84, 3, 43); section(s, 'piano', 'piano2', 'harp', 'oboe', 'vln', 'vla', 'cel', 'low', 'horn', 'choir')
+    s.tune('piano', 0, a, 62, breathe=False); s.arp('piano2', 0, A, 41, WALTZ, .5, 40, 2.4); s.tune('oboe', 8, a, 84); s.arp('harp', 8, A, 41, WALTZ, .5, 56, 2); s.pad('vla', 8, A, 55, 72, 46); s.bass('low', 8, A, 2, 50); s.tune('cel', 8, 'f3:3 | c4:3 | f4:2 d4:1 | c4:3 | d4:3 | a3:3 | bb3:2 d4:1 | e4:3', 62)
+    tutti(s, 16, b, B, 98, harp=WALTZ); s.tune('cel', 24, a, 88, -12); s.arp('harp', 24, A, 41, WALTZ, .5, 50, 2); s.pad('vla', 24, A, 57, 74, 42, 3); s.bass('low', 24, A, 2, 44)
+    return s, 0, 32
+def vow():  # Chapel of the Oath
+    a, A, b, B = T['vow']; s = Song(60, seed=47); section(s, 'organ', 'choir', 'oohs', 'vln', 'vla', 'low', 'cel', 'horn', 'harp', 'timp', 'dr', 'piano2', 'bells')
+    s.pad('organ', 0, A, 43, 62, 50); s.tune('oohs', 0, a, 80); s.n(s.ch['bells'], 0, 4, 60, 50); s.tune('choir', 8, a, 92); s.tune('choir', 8, a, 80, -12); s.pad('organ', 8, A, 43, 64, 54); s.pad('vla', 8, A, 55, 74, 48); s.bass('low', 8, A, 2, 60); swellin(s, 16, p=43)
+    s.boom(16, v=108); tutti(s, 16, b, B, 106); s.pad('organ', 16, B, 43, 62, 54); s.boom(20, v=94)
+    s.tune('cel', 24, a, 84, -12); s.pad('oohs', 24, A, 58, 74, 48); s.arp('harp', 24, A, 48, PIA, .5, 42, 2); s.n(s.ch['bells'], 96, 4, 60, 44)
+    return s, 0, 32
+def empty():  # Halden's cottage: two plates on the table
+    a, A, b, B = T['empty']; s = Song(58, seed=53); section(s, 'piano', 'piano2', 'cel', 'solo', 'vla', 'low', 'oohs', 'cele', 'harp')
+    s.tune('piano', 0, a, 60, breathe=False); s.arp('piano2', 0, A, 40, [0, 2, 4, None, 5, None, 4, None], .5, 38, 3)
+    s.tune('cel', 8, a, 90, -12); s.arp('piano2', 8, A, 40, PIA, .5, 42, 2.4); s.pad('vla', 8, A, 55, 72, 40)
+    s.tune('solo', 16, b, 94); s.tune('cel', 16, 'g3:2 e4:2 | f#3:2 d4:2 | d4:2 b3:2 | b3:4 | e4:2 g3:2 | f#3:2 a3:2 | b3:2 d4:2 | d#4:2 b3:2', 80); s.pad('vla', 16, B, 55, 76, 60, 5); s.pad('oohs', 16, B, 59, 76, 52); s.arp('piano2', 16, B, 40, PIA, .5, 48, 2); s.arp('harp', 16, B, 52, ROLLH, .5, 44); s.bass('low', 16, B, 1, 62)
+    E = ['CM7', 'D/C', 'Am7', ('Bsus4', 2), ('B', 2)]; s.tune('cele', 24, 'b5:3 a5:.5 g5:.5 | a5:2 f#5:1 d5:1 | e5:1 g5:1 c6:2 | b5:4', 56, breathe=False); s.arp('piano2', 24, E, 40, [0, 2, 4, None, 5, None, 4, None], .5, 36, 3); s.pad('vla', 24, E, 55, 72, 34, 3)  # the promise, half remembered
+    return s, 0, 28
+def letters():  # the keeper's pages
+    a, A, b, B = T['letters']; s = Song(64, seed=59); section(s, 'solo', 'harp', 'piano2', 'vla', 'cel', 'low', 'oohs', 'vln', 'horn', 'choir', 'timp', 'dr')
+    s.tune('solo', 0, a, 88); s.arp('piano2', 0, A, 42, PIA, .5, 44, 2.4); s.pad('vla', 2, A[2:], 55, 73, 38); s.tune('vln', 8, a, 92); s.tune('cel', 8, 'a3:4 | f#3:2 a3:2 | e4:2 c#4:2 | b3:4 | f#4:2 d4:2 | c#4:4 | f#3:2 a3:2 | c#4:2 g#3:2', 78); s.pad('oohs', 8, A, 57, 74, 54); s.pad('vla', 8, A, 55, 74, 54); s.arp('harp', 8, A, 50, ROLLH, .5, 50); s.bass('low', 8, A, 2, 60); swellin(s, 16, 24, 96, 44)
+    s.boom(16, v=100); tutti(s, 16, b, B, 104); E = ['F#m', 'DM7', 'Bm7', ('C#sus4', 2), ('C#', 2)]; s.tune('cel', 24, 'c#4:1.5 a3:.5 f#4:2 | e4:1 d4:.5 c#4:.5 a3:2 | d4:1 f#4:1 b4:1.5 a4:.5 | g#4:4', 84); s.arp('piano2', 24, E, 42, PIA, .5, 42, 2.4); s.pad('vla', 24, E, 55, 73, 40)
+    return s, 0, 28
+def lantern():  # a small light, handed up to you
+    a, A, b, B = T['lantern']; s = Song(74, seed=61); s.chan('box', 'box', 60, 124, 60); section(s, 'cele', 'harp', 'vla', 'vln', 'cel', 'low', 'horn', 'choir', 'piano2', 'timp', 'dr', 'flute')
+    s.tune('box', 0, a, 112, breathe=False); s.tune('cele', 0, a, 64, breathe=False); s.arp('harp', 0, A, 45, PIA, .5, 60, 2); s.pad('vla', 4, A[4:], 57, 74, 38); s.tune('vln', 8, a, 90); s.tune('horn', 8, a, 68, -12); s.pad('vla', 8, A, 55, 76, 58, 5); s.tune('cele', 8, a, 48, 12, breathe=False); s.arp('harp', 8, A, 45, ROLLH, .5, 54); s.bass('low', 8, A, 2, 62); s.bass('cel', 8, A, 2, 56); swellin(s, 16)
+    s.boom(16, v=104); tutti(s, 16, b, B, 106); s.tune('flute', 16, b, 70); s.tune('box', 24, 'e5:1 a5:1 c#6:1.5 b5:.5 | b5:2 g#5:1 e5:1 | a5:1 b5:1 g#5:2 | a5:4', 106, breathe=False); E = ['A', 'E/G#', ('Bm7', 2), ('E', 2), 'Aadd9']; s.arp('harp', 24, E, 45, PIA, .5, 56, 2); s.pad('vla', 24, E, 57, 74, 40)
+    return s, 0, 28
+def lullaby():  # somebody else's evening
+    a, A, b, B = T['lullaby']; s = Song(66, 3, 67); s.chan('box', 'box', 60, 122, 80); section(s, 'harp', 'oohs', 'vla', 'solo', 'cel', 'low', 'piano2')
+    s.tune('box', 0, a, 108, breathe=False); s.arp('harp', 0, A, 41, WALTZ, .5, 58, 2); s.tune('oohs', 8, a, 84); s.tune('box', 8, a, 50, 12, breathe=False); s.arp('harp', 8, A, 41, WALTZ, .5, 48, 2); s.pad('vla', 8, A, 55, 72, 42); s.bass('low', 8, A, 2, 44)
+    s.tune('solo', 16, b, 86); s.pad('oohs', 16, B, 57, 74, 54); s.pad('vla', 16, B, 55, 74, 54); s.arp('harp', 16, B, 46, WALTZ, .5, 50, 2); s.bass('cel', 16, B, 2, 60); s.arp('piano2', 16, B, 41, WALTZ, .5, 40, 2); return s, 0, 24
+def climb():  # Emberwatch 2F: the stairs only go one way
+    a, A, b, B = T['climb']; s = Song(72, seed=71); section(s, 'cel', 'low', 'pizz', 'piano2', 'horn', 'choir', 'vln', 'vla', 'harp', 'timp', 'taiko', 'dr', 'trem', 'oohs')
+    beat = lambda bar, n, v: s.hits('timp', bar, n, '8.4.............', [43], v); s.arp('pizz', 0, A, 43, [0, 2, 3, 2, 4, 3, 2, 3], .5, 58, .8); beat(0, 8, 58); s.tune('cel', 0, a, 90, -12); s.bass('low', 0, A, 1, 56)
+    s.arp('pizz', 8, A, 43, [0, 2, 3, 2, 4, 3, 2, 3], .5, 66, .8); beat(8, 8, 74); s.tune('horn', 8, a, 98); s.pad('choir', 8, A, 50, 67, 58); s.pad('trem', 8, A, 58, 76, 46); s.bass('low', 8, A, 1, 72); s.arp('piano2', 8, A, 38, PIA, .5, 46, 2); swellin(s, 16, 30, 112, 38)
+    s.boom(16, v=116); tutti(s, 16, b, B, 110); s.hits('taiko', 16, 8, '9.....5.7...5...', [38], 86); s.boom(20, v=104)
+    E = ['Gm', 'D#M7', 'Cm7', 'D']; s.arp('pizz', 24, E, 43, [0, 2, 3, 2, 4, 3, 2, 3], .5, 54, .8); s.tune('oohs', 24, 'g5:3 f5:.5 eb5:.5 | d5:4 | eb5:2 c5:2 | d5:4', 66); beat(24, 4, 56); s.bass('low', 24, E, 1, 52); return s, 0, 28
+def vigil():  # the roof, before it wakes
+    a, A, _, _ = T['vigil']; s = Song(50, seed=73); section(s, 'piano', 'piano2', 'low', 'choir', 'cel', 'trem', 'vln', 'vla', 'horn', 'harp', 'timp', 'taiko', 'dr', 'bells')
+    s.tune('piano', 0, a, 62, breathe=False); s.bass('low', 0, A, 1, 72); s.pad('trem', 4, A[4:], 60, 78, 40, 3); s.pad('choir', 2, A[2:], 49, 66, 48, 3)
+    for k in (0, 4): s.n(s.ch['timp'], k * 4, 3, 37, 84); s.n(s.ch['taiko'], k * 4, 3, 36, 70); s.n(s.ch['bells'], k * 4, 4, 61, 56)
+    swellin(s, 8, 20, 112, 44); s.boom(8, v=118); tutti(s, 8, a, A, 104); s.boom(12, v=110); return s, 0, 16
+def road():  # The Duskmarch in daylight: walking home lighter
+    a, A, b, B = T['road']; s = Song(84, seed=79); section(s, 'flute', 'harp', 'vla', 'vln', 'horn', 'choir', 'cel', 'low', 'piano2', 'timp', 'taiko', 'dr', 'brass', 'solo')
+    s.tune('solo', 0, a, 88); s.arp('harp', 0, A, 48, PIA, .5, 56, 2); s.pad('vla', 0, A, 55, 74, 42); s.bass('low', 0, A, 2, 50); s.tune('horn', 8, a, 94, -12); s.tune('flute', 8, a, 80, 12); s.pad('vla', 8, A, 55, 76, 60, 5); s.arp('harp', 8, A, 48, ROLLH, .5, 60); s.bass('low', 8, A, 2, 64); s.bass('cel', 8, A, 2, 60); s.hits('dr', 8, 8, '5...3.3.5...3334', [38], 34); swellin(s, 16, p=43)
+    s.boom(16, v=110); tutti(s, 16, b, B, 106); s.hits('dr', 16, 8, '6...4.4.6...4445', [38], 40); s.hits('timp', 16, 8, '8.......5.....4.', [43], 78); swellin(s, 24, p=45)
+    s.boom(24, v=118); tutti(s, 24, a, A, 112, 2); s.pad('brass', 24, up(A, 2), 46, 66, 68); s.tune('flute', 24, a, 78, 14); s.hits('timp', 24, 8, '9.......6...5.5.', [38], 86); s.hits('taiko', 24, 8, '8.....5.6.......', [38], 72); return s, 0, 32
+def fallen():  # get up again
+    a, A, _, _ = T['fallen']; s = Song(54, seed=83); section(s, 'cel', 'piano2', 'vla', 'low', 'solo', 'oohs', 'harp')
+    s.tune('cel', 0, a, 92, -12); s.arp('piano2', 0, A, 40, [0, 2, 4, None, 5, None, 4, None], .5, 42, 3); s.tune('solo', 8, a, 92); s.pad('vla', 8, A, 55, 74, 56, 5); s.pad('oohs', 8, A, 57, 74, 54); s.bass('low', 8, A, 1, 62); s.arp('harp', 8, A, 45, ROLLH, .5, 44); return s, 0, 16
+SONGS = dict(oath=oath, promise=promise, dawn=dawn, town=town, world=world, tower=tower, battle=battle, boss=boss, kept=kept, win=win, hollow=hollow, hearth=hearth, maud=maud, vow=vow, empty=empty, letters=letters, lantern=lantern, lullaby=lullaby, climb=climb, vigil=vigil, road=road, fallen=fallen)
+LOUD = dict(oath=-19, promise=-20.5, dawn=-16.5, town=-20, world=-18, tower=-22, battle=-16.5, boss=-16, kept=-16, win=-18, hollow=-21, hearth=-20.5, maud=-20, vow=-19, empty=-21, letters=-19, lantern=-18.5, lullaby=-21.5, climb=-18.5, vigil=-19, road=-17, fallen=-20.5)
 
 def hall(x, sr, wet):  # convolution with a made-up concert hall
     r = np.random.default_rng(1); n = int(sr * 2.8); t = np.arange(n) / sr; out = np.zeros_like(x); N = 1 << int(np.ceil(np.log2(len(x) + n)))
@@ -239,11 +327,12 @@ def build(name):
     k = int(.25 * sr); e = np.array([np.mean(q ** 2) for q in np.array_split(x, len(x) // k)]); e = np.convolve(np.pad(e, 8, 'edge'), np.hanning(17) / np.hanning(17).sum(), 'valid')  # slow level-rider: keeps whispers audible on phones
     g = (np.sqrt(e) / np.sqrt(e.max()) + .03) ** -.42; x = x * np.interp(np.arange(len(x)), np.linspace(0, len(x), len(g)), g)[:, None]
     x *= 10 ** (LOUD[name] / 20) / np.sqrt(np.mean(x[int(I * sr):int((I + L) * sr)] ** 2)); x = np.where(np.abs(x) > .7, np.sign(x) * (.7 + .28 * np.tanh((np.abs(x) - .7) / .28)), x)
+    p, q, f = round((I + 2) * sr), round((I + 2 + L) * sr), int(.3 * sr); p0, q0 = p, q; w1 = np.sin(np.linspace(0, np.pi / 2, f))[:, None]; x = x.copy(); x[q - f:q] = x[q - f:q] * np.cos(np.linspace(0, np.pi / 2, f))[:, None] ** 2 + x[p - f:p] * w1 ** 2; k = min(len(x) - q, int(.4 * sr)); x[q:q + k] = x[p:p + k]  # melt the end of the loop into its start, and run on past it
     n = int((I + L + 2.4) * sr); y = (np.clip(x[:n], -1, 1) * 32767).astype('<i2')
     with wave.open(w, 'wb') as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(sr); f.writeframes(y.tobytes())
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w, '-c:a', 'libmp3lame', '-b:a', '112k', f'{OUT}/{name}.mp3'], check=True)
     a = x[int((I + 2) * sr):int((I + 4) * sr)]; b = x[int((I + L + 2) * sr):int((I + L + 4) * sr)]; k = min(len(a), len(b))
     env = [round(20 * np.log10(np.sqrt(np.mean(q ** 2)) + 1e-9)) for q in np.array_split(x[:int((I + L) * sr)], 12)]
-    print(f'{name:8} loop {L:5.1f}s peak {np.abs(x).max():.2f} loud curve {env} channels {len(s.ch)}', flush=True); return name, [round(I + 2, 4), round(I + 2 + L, 4)]
+    print(f'{name:8} loop {L:5.1f}s peak {np.abs(x).max():.2f} loud curve {env} channels {len(s.ch)}', flush=True); return name, [round(p0 / sr, 6), round(q0 / sr, 6)]
 if __name__ == '__main__':
     names = sys.argv[1:] or list(SONGS); print(json.dumps(dict(build(n) for n in names)))

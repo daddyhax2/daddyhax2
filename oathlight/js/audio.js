@@ -3,17 +3,23 @@
 const Sound = (() => {
   let inside = false, ac, master, musicBus, sfxBus, noise, songName = '';
   // the score lives in ../music (made by tools/compose.py). Each file: intro, then a section that loops between these two times.
-  const LOOP = { oath: [2, 100.8235], promise: [2, 98], town: [2, 66.2857], dawn: [2, 103.0526], world: [2, 68.2069], hollow: [2, 40.4], tower: [2, 70.5714], battle: [2, 62.7595], win: [6.0678, 38.6102], boss: [2, 66], kept: [2, 55.3333] };
-  const bufs = new Map(); let now = null, low, want = 0;
+  const LOOP = {
+    oath: [2, 100.823537], promise: [2, 98.000000], dawn: [2, 103.052630], town: [2, 66.285714], world: [2, 68.206893], tower: [2, 70.571429],
+    battle: [2, 62.759501], boss: [2, 66.000000], kept: [2, 55.333333], win: [6.0678, 38.610159], hollow: [2, 40.400000], hearth: [2, 103.052630],
+    maud: [2, 70.571429], vow: [2, 130.000000], empty: [2, 117.862063], letters: [2, 107.000000], lantern: [2, 92.810816], lullaby: [2, 67.454535],
+    climb: [2, 95.333333], vigil: [2, 78.800000], road: [2, 93.428571], fallen: [2, 73.111111] };
+  const bufs = new Map(); let now = null, low, ear, want = 0;
+  const RESUME = new Set(['town', 'world', 'road', 'tower', 'climb', 'vigil']), spot = {}; // map music picks up where it left off after a shop or a fight
+  function mark(s) { if (!s || !s.src || !RESUME.has(s.n)) return; const [a, b] = LOOP[s.n]; let p = s.off + ac.currentTime - s.t0; if (p > b) p = a + (p - a) % (b - a); spot[s.n] = [p, Date.now()]; }
   async function load(n) {
     if (bufs.has(n)) { const p = bufs.get(n); bufs.delete(n); bufs.set(n, p); return p; }
-    const p = fetch('music/' + n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(d => ac.decodeAudioData(d)).catch(() => null); bufs.set(n, p); while (bufs.size > 3) bufs.delete(bufs.keys().next().value); return p;
+    const p = fetch('music/' + n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(d => ac.decodeAudioData(d)).catch(() => null); bufs.set(n, p); while (bufs.size > 4) bufs.delete(bufs.keys().next().value); return p;
   }
   const VOL = .9;
   function fadeOut(s, t) { if (!s) return; if (s.el) { const e = s.el; let v = e.volume; const id = setInterval(() => { v -= .06; if (v <= 0) { e.pause(); clearInterval(id); } else e.volume = v; }, t * 60); return; } s.g.gain.cancelScheduledValues(ac.currentTime); s.g.gain.setTargetAtTime(0, ac.currentTime, t / 3); s.src.stop(ac.currentTime + t * 2); }
   async function play(n, fade) {
-    const id = ++want, old = now; now = null; fadeOut(old, fade); if (!n) return; const buf = await load(n); if (id !== want) return; const [a, b] = LOOP[n];
-    if (buf) { const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = buf; src.loop = true; src.loopStart = a; src.loopEnd = b; g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(VOL, ac.currentTime + (old ? Math.min(fade, .8) : .05)); src.connect(g).connect(low); src.start(); now = { src, g }; }
+    const id = ++want, old = now; now = null; mark(old); fadeOut(old, fade); if (!n) return; const buf = await load(n); if (id !== want) return; const [a, b] = LOOP[n];
+    if (buf) { const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = buf; src.loop = true; src.loopStart = a; src.loopEnd = b; g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(VOL, ac.currentTime + (old ? Math.min(fade, .8) : .05)); src.connect(g).connect(low); const q = RESUME.has(n) && spot[n], off = q && Date.now() - q[1] < 240000 ? q[0] : 0; src.start(0, off); now = { src, g, n, off, t0: ac.currentTime }; }
     else { const el = new Audio('music/' + n + '.mp3'); el.volume = api.on ? .7 : 0; el.ontimeupdate = () => { if (el.currentTime >= b) el.currentTime -= b - a; }; el.play().catch(() => { }); now = { el }; } // opened straight from disk, fetch is not allowed
   }
   function tone(type, f, t, d, v, bus, slide) {
@@ -33,12 +39,13 @@ const Sound = (() => {
   };
   const api = {
     on: true,
-    unlock() { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); musicBus = ac.createGain(); sfxBus = ac.createGain(); low = ac.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 20000; low.connect(musicBus); musicBus.gain.value = .8; musicBus.connect(master); sfxBus.connect(master); master.connect(ac.destination); noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; api.set(api.on); if (songName) { play(songName, .1); api.indoors(inside); } } if (ac.state === 'suspended' && !document.hidden) ac.resume(); } catch (e) { ac = null; } },
+    unlock() { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); musicBus = ac.createGain(); sfxBus = ac.createGain(); low = ac.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 20000; low.connect(musicBus); musicBus.gain.value = .8; musicBus.connect(master); ear = ac.createAnalyser(); ear.fftSize = 512; ear.smoothingTimeConstant = .82; low.connect(ear); sfxBus.connect(master); master.connect(ac.destination); noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; api.set(api.on); if (songName) { play(songName, .1); api.indoors(inside); } } if (ac.state === 'suspended' && !document.hidden) ac.resume(); } catch (e) { ac = null; } },
     set(v) { api.on = v; if (master) master.gain.value = v ? .8 : 0; if (now && now.el) now.el.volume = v ? .7 : 0; },
     music(n = '', fade = 1.2) { if (n === songName) return; songName = n; if (ac) play(n, fade); },
     indoors(v) { inside = v; if (ac) low.frequency.setTargetAtTime(v ? 900 : 20000, ac.currentTime, .25); }, // the same tune, heard through a wall
     warm(...n) { if (ac) n.forEach(load); },
     fx(n, p) { if (ac && api.on && ac.state === 'running' && FX[n]) FX[n](ac.currentTime, p); },
+    spectrum() { if (!ear) return []; const d = new Uint8Array(ear.frequencyBinCount); ear.getByteFrequencyData(d); return d; },
     pause(h) { if (ac) { h ? ac.suspend() : ac.resume(); if (now && now.el) h ? now.el.pause() : now.el.play().catch(() => { }); } },
   };
   return api;
