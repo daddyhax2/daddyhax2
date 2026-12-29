@@ -20,7 +20,7 @@ export const day = (d, y = false) => new Date(`${d}T12:00`).toLocaleDateString('
 export const plural = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? '' : 's'}`;
 export async function api(path, opts) {
   let r; try { r = await fetch(`/api/${path}`, opts); } catch { throw new Error('CardVault isn’t running. Start it again, then retry.'); }
-  const j = await r.json(); if (!r.ok) throw new Error(j.error); return j;
+  const j = await r.json(); if (r.status === 401 && path !== 'login') dispatchEvent(new Event('locked')); if (!r.ok) throw new Error(j.error); return j;
 }
 export const post = (path, b, method = 'POST') => api(path, { method, body: b instanceof Blob ? b : JSON.stringify(b) });
 let timer;

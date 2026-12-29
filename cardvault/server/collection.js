@@ -4,6 +4,7 @@ import { FIRST_DAY, latestDay, readDay, schedule, shift } from './archive.js';
 import { describe, saveSports, SPORTS, syncedCats, syncGame, updateMarket } from './catalog.js';
 import * as sports from './sources/sports.js';
 import * as ebay from './sources/ebay.js';
+import { check } from './alerts.js';
 
 export const today = () => new Date().toLocaleDateString('sv');
 const note = (kind, name, pid, qty, price = null, cost = null) => db.prepare('INSERT INTO log (day, kind, pid, name, qty, price, cost) VALUES (?,?,?,?,?,?,?)').run(today(), kind, pid, name, qty, price, cost);
@@ -118,6 +119,7 @@ export async function refresh() {
       }
     }
     await refreshKeyed();
+    check();
     for (const c of cats) if (c !== SPORTS && Date.now() - Number(getMeta(`synced:${c}`)) > 7 * 864e5) await syncGame(c).catch(() => {}); // new sets
   } catch (e) { refreshState.error = e.message; } finally { refreshState.running = false; }
   fillHistory();

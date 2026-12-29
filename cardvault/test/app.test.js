@@ -87,3 +87,76 @@ test('http: validation, image allowlist, path traversal, cross-site', async (t) 
   assert.equal(await st('/api/take', { method: 'POST', body: '{"ids":[1]}', headers: { origin: 'https://evil.test' } }), 403);
   assert.equal(await st('/api/scan', { method: 'POST', body: 'nope' }), 400);
 });
+
+const alerts = await import('../server/alerts.js'), auth = await import('../server/auth.js'), sets = await import('../server/sets.js');
+test('sets: versions share a slot, secret cards are separate, cost uses the cheapest version', () => {
+  const add = (pid, n, price) => { db.prepare('INSERT INTO products VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').run(...cat.toRow({ productId: pid, categoryId: 3, groupId: 50, name: `C${n}`, extendedData: [{ name: 'Number', value: n }] }, 'Tiny')); if (price) db.prepare('INSERT INTO market VALUES (?,?,?,?,?,?,?)').run(pid, 'Normal', price, price, price, null, null); };
+  for (let i = 1; i <= 12; i++) add(1000 + i, `${String(i).padStart(3, '0')}/012`, i === 12 ? null : 2);
+  add(1100, '002/012', 1); add(1101, '015/012', 500);
+  col.add({ pid: 1001, sub: 'Normal' });
+  const s = sets.sets().find((x) => x.grp === 50);
+  assert.deepEqual(s.main, { total: 12, owned: 1, cost: 19, unpriced: 1 }); assert.equal(s.all.cost, 519); assert.equal(s.all.total, 13);
+});
+test('alerts: targets fire once, big moves count, thin prices are skipped', () => {
+  db.prepare("INSERT INTO targets (pid, sub, dir, price) VALUES (4,'Normal','above',4.5), (4,'Normal','below',2)").run();
+  const kinds = alerts.check().map((e) => `${e.pid}:${e.kind}`);
+  assert.ok(kinds.includes('4:above')); assert.ok(!kinds.includes('4:below')); assert.ok(kinds.includes('1:spike'));
+  assert.equal(alerts.check().length, 0);
+  db.prepare("UPDATE market SET low = 1 WHERE pid = 1").run(); setMeta('marketDay', '2026-01-03');
+  assert.ok(!alerts.check().some((e) => e.pid === 1));
+});
+test('other devices need the passcode', async (t) => {
+  const http = await import('node:http');
+  const srv = createApp().listen(0, '127.0.0.1'); t.after(() => srv.close()); await new Promise((r) => srv.once('listening', r));
+  // A Host other than localhost is treated as another device.
+  const go = (path, { method = 'GET', body, headers = {} } = {}) => new Promise((ok, no) => { const q = http.request({ port: srv.address().port, host: '127.0.0.1', path, method, headers: { host: '192.168.1.5:4321', ...headers } }, (r) => { r.resume(); r.on('end', () => ok(r)); }); q.on('error', no); q.end(body); });
+  const code = async (...a) => (await go(...a)).statusCode;
+  for (const p of ['/api/overview', '/api/export.csv', '/img?u=x', '/api//overview', '/api/phone']) assert.equal(await code(p), 401, p);
+  assert.equal(await code('/'), 200);
+  assert.equal(await code('/api/login', { method: 'POST', body: '{"passcode":""}' }), 401);
+  auth.setPasscode('hunter22');
+  assert.equal(await code('/api/login', { method: 'POST', body: '{"passcode":"nope"}' }), 401);
+  const r = await go('/api/login', { method: 'POST', body: '{"passcode":"hunter22"}' }), cookie = r.headers['set-cookie'][0]; assert.match(cookie, /HttpOnly; SameSite=Strict/);
+  const headers = { cookie: cookie.split(';')[0] };
+  assert.equal(await code('/api/overview', { headers }), 200);
+  assert.equal(await code('/api/phone', { method: 'POST', body: '{"on":false}', headers }), 403);
+  auth.setPasscode('another1'); assert.equal(await code('/api/overview', { headers }), 401);
+  for (let i = 0; i < 8; i++) await code('/api/login', { method: 'POST', body: '{"passcode":"x"}' });
+  assert.equal(await code('/api/login', { method: 'POST', body: '{"passcode":"another1"}' }), 429);
+  assert.equal(await code('/api/overview', { headers: { host: 'localhost', 'x-forwarded-for': '8.8.8.8' } }), 401);
+});
+
+const { plan } = await import('../public/plan.js'), backup = await import('../server/backup.js'), packs = await import('../server/packs.js'), fun = await import('../server/fun.js');
+test('sell planner: reaches the goal, skips favorites, keeps one of each when selling spares', () => {
+  const it = (id, price, x = {}) => ({ id, price, qty: 1, high: { price }, ...x }), o = { fee: 10, order: 0 };
+  const few = plan([it(1, 100), it(2, 60), it(3, 20), it(4, 500, { watched: true })], 100, o);
+  assert.deepEqual(few.picks.map((p) => p.item.id), [1, 3]); assert.ok(few.reached);
+  assert.deepEqual(plan([it(1, 100, { high: { price: 200 } }), it(2, 60)], 50, { ...o, mode: 'time' }).picks.map((p) => p.item.id), [2]);
+  const spare = plan([it(1, 100, { qty: 3 }), it(2, 60)], 1000, { ...o, mode: 'spare' }); assert.equal(spare.picks.length, 2); assert.equal(spare.reached, false);
+});
+test('packs count what the pulls are worth', () => {
+  packs.open({ day: '2026-01-02', name: 'Box', cost: 20, pulls: [{ pid: 1, sub: 'Holofoil' }, { pid: 4, sub: 'Normal' }] });
+  const l = packs.list(); assert.equal(l.value, 17); assert.equal(l.wins, 0); assert.equal(l.packs[0].pulls.length, 2);
+});
+test('time machine uses that day’s prices', () => {
+  const a = fun.timeAt('2026-01-01'), b = fun.timeAt('2026-01-02'); assert.ok(a.value < b.value); assert.equal(b.value, b.now); assert.equal(a.up[0].card.pid, 1);
+});
+test('backup and restore bring everything back, and bad files change nothing', () => {
+  const file = backup.snapshot(), before = col.overview().value, n = db.prepare('SELECT COUNT(*) n FROM holdings').get().n;
+  for (const bad of ['nope', '{}', JSON.stringify({ ...JSON.parse(file), holdings: [{ id: 1, pid: 999999, sub: 'x', qty: 1, added: 'x' }] })]) assert.throws(() => backup.restore(bad));
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM holdings').get().n, n);
+  db.exec('DELETE FROM holdings; DELETE FROM packs; DELETE FROM products WHERE pid=1');
+  backup.restore(file); assert.equal(col.overview().value, before); assert.equal(packs.list().packs.length, 1);
+  assert.throws(() => backup.read('../collection.db'));
+  backup.daily(); assert.ok(backup.list().length >= 1);
+});
+test('badges stay earned', () => {
+  const a = fun.badges(); assert.ok(a.fresh.includes('slab1')); assert.equal(fun.badges().fresh.length, 0);
+});
+
+test('grading sums: break-even chance matches the expected value', async () => {
+  const { gradeMath } = await import('../public/grade.js'), base = { raw: 100, ten: 400, nine: 90, cost: 30, fee: 10, order: 0 };
+  const g = gradeMath({ ...base, chance: 50 }); assert.equal(g.now, 90); assert.equal(g.win, 330); assert.equal(g.miss, 51); assert.ok(Math.abs(g.gain - 100.5) < 1e-9);
+  assert.ok(Math.abs(gradeMath({ ...base, chance: g.need * 100 }).gain) < 1e-9);
+  assert.equal(gradeMath({ ...base, ten: 105, chance: 100 }).need, null);
+});

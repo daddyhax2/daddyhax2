@@ -1,5 +1,8 @@
 import { $, api, art, chart, cut, day, el, guard, money, move, pct, pills, post, RANGES, tilt, toast } from './ui.js';
 import { takePhoto } from './camera.js';
+import { targetForm } from './more.js';
+import { gradeCheck } from './stack.js';
+import { verdict } from './play.js';
 const sheet = $('#sheet');
 export const CONDITIONS = ['Near Mint', 'Lightly Played', 'Moderately Played', 'Heavily Played', 'Damaged'];
 const GRADES = ['', 'PSA 10', 'PSA 9', 'PSA 8', 'PSA 7', 'BGS 10', 'BGS 9.5', 'BGS 9', 'CGC 10', 'CGC 9', 'SGC 10', 'SGC 9', 'TAG 10'];
@@ -58,8 +61,8 @@ export async function openCard(pid, { holding = null, photo = null, sub = null }
     sell.replaceChildren(el('div', { class: 'sellrow' }, p, n, el('button', { class: 'btn hot', type: 'button', onclick: guard(async () => { await post('take', { ids: [holding.id], kind: 'sold', qty: n.value, price: p.value }); sheet.close(); toast('Sale recorded.'); changed(); }) }, 'Record sale')));
   } }, 'I sold this'), el('button', { class: 'btn', type: 'button', onclick: guard(async (e) => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to remove'; return; } await post('take', { ids: [holding.id], kind: 'removed' }); sheet.close(); toast(`${card.name} removed.`); changed(); }) }, 'Remove'));
   detail.replaceChildren(el('div', {}, stage, el('div', { class: 'tools2' }, card.cat && !card.sealed ? el('button', { class: 'btn', type: 'button', onclick: guard(async () => { const b = await takePhoto('Lay the card flat on a plain, dark surface'); if (b) inspect(b); }) }, 'Check condition') : null, canFoil ? el('button', { class: 'btn', type: 'button', onclick: foil }, 'Holo or reverse?') : null), check),
-    el('div', {}, el('h1', { style: 'padding-right:44px' }, card.name), el('p', { class: 'soft', style: 'margin:6px 0 16px' }, [card.game, card.set, card.number, card.rarity].filter(Boolean).join(' · ')), price, moves, options,
-      owned.length ? el('p', { class: 'note small' }, `You own ${owned.map((o) => `${o.qty} ${o.grade || o.sub}`).join(', ')}.`) : null, form, sell, hist, ebay));
+    el('div', {}, el('h1', { style: 'padding-right:44px' }, card.name), el('p', { class: 'soft', style: 'margin:6px 0 16px' }, [card.game, card.set, card.number, card.rarity].filter(Boolean).join(' · ')), price, moves, verdict(card, d.standing, subs.at(-1)), options,
+      owned.length ? el('p', { class: 'note small' }, `You own ${owned.map((o) => `${o.qty} ${o.grade || o.sub}`).join(', ')}.`) : null, form, sell, hist, subs.length ? el('section', {}, el('h2', {}, 'Price alert'), targetForm(pid, () => finish)) : null, subs.length && !card.sealed && !holding?.grade ? gradeCheck(() => subs.find((s) => s.sub === finish)?.now, d.slabs) : null, ebay));
   draw(); if (photo && card.cat && !card.sealed) inspect(photo);
 }
 

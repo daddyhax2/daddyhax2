@@ -12,9 +12,13 @@ npm test
 - **Search:** market price of any card, with Add to collection. Each game downloads once.
 - **Scan:** photo to card. You confirm the match.
 - **Portfolio:** binder pages, one by one, market movers, trade check, bulk edits, CSV import and export.
+- **Sets:** how much of each set you own, what's missing and what finishing it would cost.
+- **Showcase, time machine, sell planner, pack log, scan a stack, year in review, badges:** under Portfolio.
+- **Alerts:** price targets, big daily moves, 3 month highs and lows.
 - **Stats:** gain, what you'd keep after eBay fees, where the value sits, highs and lows, activity.
 
-Your collection is stored in `data/` on your computer. Back that folder up, or use Export.
+Your collection is stored in `data/` on your computer. A small copy is saved every day in `data/backups` (the last 30
+are kept). Stats has buttons to download one and to restore.
 
 ## Prices
 
@@ -27,8 +31,8 @@ Your collection is stored in `data/` on your computer. Back that folder up, or u
 Copy `.env.example` to `.env` to add keys. The SportsCardsPro and eBay connections follow the
 published formats but **have not been run against the live services yet**.
 
-New prices appear once a day, shortly after 20:00 UTC. Past prices go back to February 2024: daily for the last 90 days,
-then weekly, then monthly. They come from downloaded archives kept in `data/archive` (around 350 MB).
+New prices appear once a day, shortly after 20:00 UTC. Past prices go back to February 2024: daily for the last month,
+then every few days, then weekly, then monthly. They come from downloaded archives kept in `data/archive` (around 350 MB).
 
 - No invented prices. A card with no price says so and counts as $0. A slab never uses the raw card's price.
 - Prices are for Near Mint. Nothing here prices played cards, so worn cards are worth less than shown.
@@ -44,7 +48,17 @@ simulated photos. Treat the answer as a hint.
 
 Scanning struggles with tiny or old-style title fonts (early Magic especially), graded slabs and sports cards.
 
+## On your phone
+
+Stats, then "Use it on your phone". Choose a passcode, scan the code on the same wifi, and add it to your home screen.
+The computer running CardVault needs no passcode; every other device does. The connection is plain HTTP, so use it on
+your home wifi only. Taking photos opens the phone's own camera.
+
+For alerts as phone notifications, install the ntfy app, subscribe to a topic with a long random name, and set
+`NTFY_URL=https://ntfy.sh/that-name` in `.env`. Card names and prices then pass through ntfy, and anyone who knows
+the topic name can read them.
+
 ## Before other people use it
 
-There are no accounts or logins; it is a single-person app. A public or paid version also needs
+There is one passcode and no accounts; it is a single-person app. A public or paid version also needs
 commercial permission from each price source.

@@ -1,7 +1,10 @@
 import { $, api, art, chart, countTo, cut, day, el, flow, guard, money, move, pct, pills, plural, post, RANGES, signed, tilt, toast, tone } from './ui.js';
 import { openCard, CONDITIONS } from './card.js';
+import { backupSection, badgesPage, packsPage, sellPage, timePage, toolStrip } from './play.js';
+import { stackPage } from './stack.js';
 import { openViewer } from './viewer.js';
 import { takePhoto } from './camera.js';
+import { alertsPage, badge, lockScreen, phoneSection, setsPage } from './more.js';
 const view = $('#view'), saved = JSON.parse(localStorage.cardvault ?? '{}');
 const st = { range: 30, hide: false, cat: '', sort: 'value', min: 5, fee: 13.25, order: .4, ...saved, find: '', q: '', shown: 0, results: null, photo: null, trade: [[], []] };
 const keep = () => { const { range, hide, cat, sort, min, fee, order } = st; localStorage.cardvault = JSON.stringify({ range, hide, cat, sort, min, fee, order }); };
@@ -79,8 +82,8 @@ async function portfolio() {
     bulk.replaceChildren(el('b', {}, `${ids.length} picked`), el('button', { class: 'btn', onclick: () => { shown.forEach((h) => picked.add(h.id)); limit = shown.length; grid.replaceChildren(...shown.map(card)); tools(); } }, 'Pick all'), cond, el('button', { class: 'btn', disabled: !ids.length, onclick: guard(async (e) => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = `Tap again to remove ${ids.length}`; return; } await post('take', { ids, kind: 'removed' }); toast(`${plural(ids.length, 'entry').replace('entrys', 'entries')} removed.`); portfolio(); }) }, 'Remove'), el('button', { class: 'btn', onclick: () => { choosing = false; picked.clear(); tools(); draw(); } }, 'Done')); };
   const pick = (label, value, opts, set) => { const s = el('select', { class: 'field', 'aria-label': label, onchange: () => { set(s.value); draw(); } }, opts.map(([v, t]) => el('option', { value: v, selected: String(value) === String(v) }, t))); return s; };
   if (st.only != null && !c.byGame.some((g) => g.cat === st.only)) st.only = null;
-  view.replaceChildren(el('div', { class: 'phead' }, el('div', {}, el('p', { class: 'soft' }, plural(c.cards + c.sealed, 'card')), el('div', { class: 'total mid' }, secret(money(c.value)))), el('div', { class: 'acts' }, el('button', { class: 'btn hot', onclick: () => openViewer(shown, 'pages') }, 'Binder pages'), el('button', { class: 'btn hot', onclick: () => openViewer(shown, 'one') }, 'One by one'), el('a', { class: 'btn', href: '#movers' }, 'Market movers'), el('a', { class: 'btn', href: '#trade' }, 'Trade check'), el('button', { class: 'btn', onclick: () => { choosing = true; tools(); draw(); } }, 'Select'), el('button', { class: 'btn', onclick: importFile }, 'Import'), el('a', { class: 'btn', href: '/api/export.csv', download: true }, 'Export'))),
-    el('div', { class: 'tools' }, el('input', { class: 'field grow', type: 'search', placeholder: 'Search your collection', 'aria-label': 'Search your collection', value: st.find, oninput: (e) => { st.find = e.target.value; draw(); } }), pick('Game', st.only ?? '', [['', 'All games'], ...c.byGame.map((g) => [g.cat, g.game])], (v) => { st.only = v === '' ? null : Number(v); }), pick('Sort', st.sort, [['value', 'Most valuable'], ['up', 'Rising today'], ['down', 'Falling today'], ['new', 'Newest'], ['name', 'Name'], ['set', 'Set and number']], (v) => { st.sort = v; keep(); })), bulk, grid, end);
+  view.replaceChildren(el('div', { class: 'phead' }, el('div', {}, el('p', { class: 'soft' }, plural(c.cards + c.sealed, 'card')), el('div', { class: 'total mid' }, secret(money(c.value)))), el('div', { class: 'acts' }, el('button', { class: 'btn hot', onclick: () => openViewer(shown, 'pages') }, 'Binder pages'), el('button', { class: 'btn hot', onclick: () => openViewer(shown, 'one') }, 'One by one'), el('button', { class: 'btn', onclick: () => { choosing = true; tools(); draw(); } }, 'Select'), el('button', { class: 'btn', onclick: importFile }, 'Import'), el('a', { class: 'btn', href: '/api/export.csv', download: true }, 'Export'))),
+    toolStrip(c.items), el('div', { class: 'tools' }, el('input', { class: 'field grow', type: 'search', placeholder: 'Search your collection', 'aria-label': 'Search your collection', value: st.find, oninput: (e) => { st.find = e.target.value; draw(); } }), pick('Game', st.only ?? '', [['', 'All games'], ...c.byGame.map((g) => [g.cat, g.game])], (v) => { st.only = v === '' ? null : Number(v); }), pick('Sort', st.sort, [['value', 'Most valuable'], ['up', 'Rising today'], ['down', 'Falling today'], ['new', 'Newest'], ['name', 'Name'], ['set', 'Set and number']], (v) => { st.sort = v; keep(); })), bulk, grid, end);
   draw();
 }
 async function movers() {
@@ -122,6 +125,7 @@ async function stats() {
     kids.push(el('div', { class: 'cols' }, el('section', {}, el('h2', {}, 'Near their 3 month high'), rows(spread.filter((x) => x.off <= .03).sort((a, b) => b.up - a.up), (x) => `Up ${pct(x.up)} from its low on ${day(x.i.low.day)}`)), el('section', {}, el('h2', {}, 'Furthest below their high'), rows(spread.filter((x) => x.off > .03).sort((a, b) => b.off - a.off), (x) => `Down ${pct(x.off)} from ${money(x.i.high.price)} on ${day(x.i.high.day)}`))));
   }
   if (log.log.length) kids.push(el('section', {}, el('h2', {}, 'Activity'), el('div', { class: 'scroll' }, el('table', {}, log.log.map((l) => el('tr', {}, el('td', {}, `${day(l.day)} · ${l.kind} ${l.qty} ${l.name}`), el('td', {}, l.price != null ? money(l.price * l.qty) : '')))))));
+  kids.push(await phoneSection(), await backupSection());
   kids.push(el('section', {}, el('h2', {}, 'Price sources'), src.map((s) => el('div', { class: 'src' }, el('b', {}, s.label), el('span', { class: s.on ? 'up' : 'soft' }, s.on ? 'On' : 'Needs a key'), el('p', { class: 'soft small' }, s.on ? s.covers : `${s.covers}. Add ${s.needs} to the .env file.`))))); view.replaceChildren(...kids);
 }
 function importFile() {
@@ -131,18 +135,20 @@ function importFile() {
 let following = false, missed = null;
 async function follow() {
   if (following) return; following = true; const box = $('#work'), fill = el('i'), text = el('span'), was = { on: false };
-  try { for (;;) { const s = await api('status'), y = s.sync.find((x) => x.running); const job = s.import.running && y ? [`Downloading the card list`, y.done, y.total] : s.import.running ? ['Importing your cards', s.import.done, s.import.total] : s.history.running ? ['Loading past prices', s.history.done, s.history.total] : null;
+  try { for (;;) { const s = await api('status'); badge(s.alerts); const y = s.sync.find((x) => x.running); const job = s.import.running && y ? [`Downloading the card list`, y.done, y.total] : s.import.running ? ['Importing your cards', s.import.done, s.import.total] : s.history.running ? ['Loading past prices', s.history.done, s.history.total] : null;
     if (s.import.total && !s.import.running && s.import.added + s.import.missed.length && missed !== s.import.total) { missed = s.import.total; if (was.on) { toast(`${s.import.added} cards imported${s.import.missed.length ? `, ${s.import.missed.length} not matched` : ''}.`); calmRoute(); } }
     if (!job) { box.replaceChildren(); if (was.on) { calmRoute(); if (s.import.missed.length) box.replaceChildren(el('details', { class: 'note' }, el('summary', {}, `${s.import.missed.length} rows couldn’t be matched. Add these by hand.`), el('div', { class: 'scroll' }, s.import.missed.map((m) => el('p', { class: 'small' }, m))))); } break; }
     if (!was.on) box.replaceChildren(el('div', { class: 'note' }, text, el('div', { class: 'bar' }, fill))); was.on = true; const p = job[2] ? job[1] / job[2] : 0; fill.style.transform = `scaleX(${p})`; text.textContent = `${job[0]}: ${Math.round(p * 100)}%`; await new Promise((r) => setTimeout(r, 700)); } } catch { /* the page itself reports connection trouble */ } finally { following = false; }
 }
 const calmRoute = () => { if (location.hash !== '#search' && !document.activeElement?.matches('input, select')) route(); }; // never redraw under someone typing
-const pages = { '#home': home, '#search': search, '#portfolio': portfolio, '#stats': stats, '#movers': movers, '#trade': trade };
+const pages = { '#home': home, '#search': search, '#portfolio': portfolio, '#stats': stats, '#movers': movers, '#trade': trade, '#sets': setsPage, '#alerts': alertsPage, '#sell': () => sellPage({ fee: st.fee, order: st.order, min: st.min }), '#time': timePage, '#packs': packsPage, '#badges': badgesPage, '#stack': stackPage };
 async function route() {
-  const h = pages[location.hash] ? location.hash : '#home', tab = { '#movers': '#portfolio', '#trade': '#portfolio' }[h] ?? h;
+  const at = location.hash.split('/')[0], h = pages[at] ? at : '#home', tab = ['#home', '#search', '#stats', '#alerts'].includes(h) ? h : '#portfolio';
   document.querySelectorAll('nav a').forEach((a) => (a.getAttribute('href') === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-  try { await pages[h](); } catch (e) { view.replaceChildren(el('div', { class: 'empty' }, el('h1', {}, 'That didn’t load'), el('p', { class: 'soft' }, e.message), el('button', { class: 'btn', onclick: route }, 'Try again'))); }
+  $('#bell').toggleAttribute('aria-current', h === '#alerts');
+  try { await pages[h](); } catch (e) { if (document.body.classList.contains('locked')) return; view.replaceChildren(el('div', { class: 'empty' }, el('h1', {}, 'That didn’t load'), el('p', { class: 'soft' }, e.message), el('button', { class: 'btn', onclick: route }, 'Try again'))); }
 }
-addEventListener('hashchange', () => { view.style.animation = 'none'; void view.offsetWidth; view.style.animation = ''; scrollTo(0, 0); route(); });
+addEventListener('hashchange', () => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); view.style.animation = 'none'; void view.offsetWidth; view.style.animation = ''; scrollTo(0, 0); route(); });
 addEventListener('collection', () => { if (location.hash !== '#search') route(); follow(); });
+addEventListener('locked', () => { if (!document.body.classList.contains('locked')) lockScreen(() => { route(); follow(); }); });
 route(); follow();

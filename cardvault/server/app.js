@@ -9,9 +9,16 @@ import * as transfer from './transfer.js';
 import * as sports from './sources/sports.js';
 import * as ebay from './sources/ebay.js';
 import { vision } from './vision.js';
+import * as alerts from './alerts.js';
+import * as auth from './auth.js';
+import * as phone from './phone.js';
+import * as sets from './sets.js';
+import * as packs from './packs.js';
+import * as backup from './backup.js';
+import * as fun from './fun.js';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 export const CONDITIONS = ['Near Mint', 'Lightly Played', 'Moderately Played', 'Heavily Played', 'Damaged'];
 
 class Bad extends Error { constructor(m, status = 400) { super(m); this.status = status; } }
@@ -37,7 +44,7 @@ async function image(res, u) {
 }
 const routes = {
   'GET /api/overview': () => col.overview(),
-  'GET /api/status': () => ({ refresh: col.refreshState, history: col.backfill, import: transfer.state, sync: [...cat.jobs].map(([id, j]) => ({ cat: id, ...j })) }),
+  'GET /api/status': () => ({ refresh: col.refreshState, history: col.backfill, import: transfer.state, alerts: alerts.unseen(), sync: [...cat.jobs].map(([id, j]) => ({ cat: id, ...j })) }),
   'POST /api/refresh': () => { col.refresh(); return { ok: true }; },
   'GET /api/games': async () => { const have = new Set(cat.syncedCats()); return (await cat.games()).map((g) => ({ ...g, ready: g.id === cat.SPORTS ? sports.configured() : have.has(g.id), art: have.has(g.id) ? cat.topArt(g.id) : [] })); },
   'POST /api/sync': async (req) => { const id = Number((await json(req)).cat); if (!(await cat.games()).some((g) => g.id === id && id)) throw new Bad('Unknown game'); cat.syncGame(id); return { ok: true }; },
@@ -54,8 +61,9 @@ const routes = {
     let card = need(q.get('pid'));
     if (card.pid < 0 && sports.configured()) { cat.saveSports(await sports.card(-card.pid)); card = cat.product(card.pid); }
     const subs = card.subs.map((s) => s.sub).filter((s) => !s.startsWith('graded:'));
-    return { card, history: col.seriesOf(card.pid), watched: !!db.prepare('SELECT 1 FROM watch WHERE pid=?').get(card.pid),
-      owned: db.prepare('SELECT * FROM holdings WHERE pid=?').all(card.pid).map((h) => ({ ...h, report: undefined })), links: Object.fromEntries((subs.length ? subs : ['Normal']).map((s) => [s, ebay.soldLink(card, s)])), ebay: ebay.configured() };
+    return { card, history: col.seriesOf(card.pid), standing: fun.standing(card.pid), watched: !!db.prepare('SELECT 1 FROM watch WHERE pid=?').get(card.pid),
+      owned: db.prepare('SELECT * FROM holdings WHERE pid=?').all(card.pid).map((h) => ({ ...h, report: undefined })), links: Object.fromEntries((subs.length ? subs : ['Normal']).map((s) => [s, ebay.soldLink(card, s)])), ebay: ebay.configured(),
+      slabs: { ten: ebay.soldLink(card, 'PSA 10'), nine: ebay.soldLink(card, 'PSA 9'), prices: Object.fromEntries(card.subs.filter((s) => /PSA (9|10)$/.test(s.sub)).map((s) => [s.sub.replace('graded:', ''), s.now])) } };
   },
   'GET /api/sold': async (_, q) => (ebay.configured() ? { connected: true, ...(await ebay.sold(need(q.get('pid')), q.get('sub'))) } : { connected: false }),
   'POST /api/watch': async (req) => {
@@ -79,6 +87,39 @@ const routes = {
     const b = await body(req, 5e7), n = b.length > 4 ? b.readUInt32BE(0) : 0; if (!n || n + 4 >= b.length) throw new Bad('Two photos are needed.');
     return photo(vision('foil', [b.subarray(4, 4 + n), b.subarray(4 + n)], await picture(need(q.get('pid')))));
   },
+  'GET /api/sets': () => ({ sets: sets.sets() }),
+  'GET /api/set': (_, q) => sets.one(Number(q.get('cat')), Number(q.get('grp'))) ?? (() => { throw new Bad('Set not found', 404); })(),
+  'GET /api/time': (_, q) => { const d = q.get('day') ?? ''; if (!/^\d{4}-\d\d-\d\d$/.test(d)) throw new Bad('Pick a day.'); return fun.timeAt(d); },
+  'GET /api/badges': () => fun.badges(),
+  'GET /api/packs': () => packs.list(),
+  'POST /api/packs': async (req) => {
+    const b = await json(req), name = String(b.name ?? '').trim().slice(0, 120), cost = money(b.cost, 'Cost'), pulls = [].concat(b.pulls ?? []).slice(0, 400).map((p) => ({ pid: need(p.pid).pid, sub: String(p.sub).slice(0, 60) }));
+    if (!name) throw new Bad('What did you open?'); if (cost == null) throw new Bad('Enter what it cost.');
+    const id = packs.open({ day: col.today(), name, pid: b.pid ? need(b.pid).pid : null, cost, pulls });
+    if (b.keep) { for (const p of pulls) col.add({ ...p }); col.fillHistory(); } return { id };
+  },
+  'DELETE /api/packs': (_, q) => ({ done: packs.remove(Number(q.get('id'))) }),
+  'GET /api/backups': () => ({ backups: backup.list() }),
+  'POST /api/restore': async (req, q) => { let text; try { text = q.get('name') ? backup.read(q.get('name')) : (await body(req, 5e7)).toString('utf8'); const cards = backup.restore(text); col.fillHistory(); return { cards }; } catch (e) { throw new Bad(e.message, e.status); } },
+  'GET /api/alerts': () => alerts.list(),
+  'POST /api/seen': () => { alerts.seen(); return { ok: true }; },
+  'POST /api/targets': async (req) => {
+    const b = await json(req), card = need(b.pid), sub = String(b.sub), price = money(b.price, 'Target price');
+    if (!price) throw new Bad('Enter a target price.'); const m = card.subs.find((s) => s.sub === sub); if (!m) throw new Bad('That finish has no price to track.');
+    // Above today's price means "tell me when it climbs there"; below means "when it falls there".
+    if (price === m.now) throw new Bad('That is today’s price. Pick a higher or lower one.');
+    const dir = price > m.now ? 'above' : 'below';
+    db.prepare('INSERT INTO targets (pid, sub, dir, price) VALUES (?,?,?,?)').run(card.pid, sub, dir, price); return { dir };
+  },
+  'DELETE /api/targets': (_, q) => { db.prepare('DELETE FROM targets WHERE id=?').run(Number(q.get('id'))); return { ok: true }; },
+  'GET /api/phone': (req) => ({ local: auth.isLocal(req), passcode: auth.hasPasscode(), ...phone.status() }),
+  'POST /api/phone': async (req) => {
+    if (!auth.isLocal(req)) throw new Bad('Change this on the computer running CardVault.', 403);
+    const b = await json(req), code = String(b.passcode ?? '');
+    if (code) { if (code.length < 6 || code.length > 200) throw new Bad('Use at least 6 characters.'); auth.setPasscode(code); }
+    if (b.on && !auth.hasPasscode()) throw new Bad('Choose a passcode first.');
+    await phone.turn(!!b.on, createApp); return { local: true, passcode: auth.hasPasscode(), ...phone.status() };
+  },
   'GET /api/sources': () => [{ label: 'TCGCSV', covers: 'TCGplayer market prices for every card game, updated daily, with history back to February 2024', on: true },
     { label: 'SportsCardsPro', covers: 'Sports cards, raw and graded', on: sports.configured(), needs: 'SPORTSCARDSPRO_TOKEN' }, { label: 'eBay sold listings', covers: 'Real sales from the last 90 days, and slab prices', on: ebay.configured(), needs: 'EBAY_CLIENT_ID and EBAY_CLIENT_SECRET' }],
 };
@@ -88,8 +129,15 @@ export function createApp() {
     try {
       // Browsers always send Origin on cross-site writes; refuse those.
       if (req.method !== 'GET' && req.headers.origin && URL.parse(req.headers.origin)?.host !== req.headers.host) throw new Bad('Cross-site request refused', 403);
+      if (url.pathname === '/api/login' && req.method === 'POST') {
+        const got = auth.login((await json(req)).passcode ?? '', req.socket.remoteAddress);
+        if (got === 'wait') throw new Bad('Too many tries. Wait 15 minutes.', 429); if (!got) throw new Bad('Wrong passcode.', 401);
+        return res.writeHead(200, { 'Content-Type': 'application/json', 'Set-Cookie': got }).end('{"ok":true}');
+      }
+      if (/^\/(api\/|img)/.test(url.pathname) && !auth.isLocal(req) && !auth.signedIn(req)) throw new Bad('Passcode needed', 401);
       if (url.pathname === '/img') return await image(res, url.searchParams.get('u') ?? '');
       if (url.pathname === '/api/export.csv') return res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="cardvault-${col.today()}.csv"` }).end(transfer.exportCSV());
+      if (url.pathname === '/api/backup.json') return res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Disposition': `attachment; filename="cardvault-${col.today()}.json"` }).end(backup.snapshot());
       const route = routes[`${req.method} ${url.pathname}`];
       if (route) { const out = await route(req, url.searchParams); return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(out)); }
       const file = normalize(join(PUBLIC, url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname)));
